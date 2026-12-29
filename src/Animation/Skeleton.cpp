@@ -49,4 +49,33 @@ void Skeleton::ComputeBonePalette(
     }
 }
 
+math::Mat4 Skeleton::ComputeSocketWorldMatrix(
+    const AttachmentSocket& socket,
+    const std::vector<math::Mat4>& globalBoneTransforms
+) {
+    if (socket.boneIndex < 0 || static_cast<size_t>(socket.boneIndex) >= globalBoneTransforms.size()) {
+        return math::IdentityMat4();
+    }
+    const math::Mat4& boneGlobal = globalBoneTransforms[static_cast<size_t>(socket.boneIndex)];
+    const math::Mat4 t = math::Translate(math::IdentityMat4(), socket.localOffset);
+    const math::Quat q = math::QuatFromEulerRadians(math::Vec3(
+        math::Radians(socket.localRotationDegrees.x),
+        math::Radians(socket.localRotationDegrees.y),
+        math::Radians(socket.localRotationDegrees.z)
+    ));
+    return boneGlobal * t * math::ToMat4(q);
+}
+
+math::Mat4 Skeleton::ComputeLookAtBoneRotation(
+    const math::Vec3& boneWorldPos,
+    const math::Vec3& targetWorldPos
+) {
+    const math::Vec3 dir = math::Normalize(targetWorldPos - boneWorldPos);
+    if (math::LengthSquared(dir) <= math::kEpsilon * math::kEpsilon) {
+        return math::IdentityMat4();
+    }
+    const math::Vec3 up = (std::fabs(dir.y) < 0.99f) ? math::Vec3(0.0f, 1.0f, 0.0f) : math::Vec3(1.0f, 0.0f, 0.0f);
+    return glm::inverse(math::LookAt(math::Vec3(0.0f), dir, up));
+}
+
 }  // namespace frameflow::animation

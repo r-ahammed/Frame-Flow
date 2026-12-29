@@ -220,6 +220,9 @@ constexpr const char* kPostFragmentShader = R"glsl(
 #version 450 core
 in vec2 vUV;
 uniform sampler2D uHdrSceneTex;
+uniform sampler2D uBloomTex;
+uniform int uBloomEnabled;
+uniform float uBloomIntensity;
 uniform float uExposure;
 uniform float uVignetteStrength;
 
@@ -236,6 +239,9 @@ vec3 AcesToneMap(vec3 x) {
 
 void main() {
     vec3 hdrColor = texture(uHdrSceneTex, vUV).rgb;
+    if (uBloomEnabled != 0) {
+        hdrColor += texture(uBloomTex, vUV).rgb * uBloomIntensity;
+    }
     vec3 mapped = AcesToneMap(hdrColor * uExposure);
 
     // Subtle vignette
@@ -246,6 +252,34 @@ void main() {
     // Gamma correction
     mapped = pow(mapped, vec3(1.0 / 2.2));
     FragColor = vec4(mapped, 1.0);
+}
+)glsl";
+
+constexpr const char* kBloomBlurFragmentShader = R"glsl(
+#version 450 core
+in vec2 vUV;
+uniform sampler2D uSourceTex;
+uniform vec2 uTexelOffset;
+uniform int uExtractBright;
+uniform float uThreshold;
+
+out vec4 FragColor;
+
+void main() {
+    if (uExtractBright != 0) {
+        vec3 col = texture(uSourceTex, vUV).rgb;
+        float brightness = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        FragColor = vec4((brightness > uThreshold) ? col : vec3(0.0), 1.0);
+        return;
+    }
+
+    const float weights[5] = float[](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+    vec3 result = texture(uSourceTex, vUV).rgb * weights[0];
+    for (int i = 1; i < 5; ++i) {
+        result += texture(uSourceTex, vUV + uTexelOffset * float(i)).rgb * weights[i];
+        result += texture(uSourceTex, vUV - uTexelOffset * float(i)).rgb * weights[i];
+    }
+    FragColor = vec4(result, 1.0);
 }
 )glsl";
 
@@ -343,6 +377,7 @@ bool Renderer::Initialize(int viewportWidth, int viewportHeight) {
     if (!litShader_.CompileFromSource(kLitVertexShader, kLitFragmentShader) ||
         !shadowShader_.CompileFromSource(kShadowVertexShader, kShadowFragmentShader) ||
         !postProcessShader_.CompileFromSource(kPostVertexShader, kPostFragmentShader) ||
+        !bloomBlurShader_.CompileFromSource(kPostVertexShader, kBloomBlurFragmentShader) ||
         !outlineShader_.CompileFromSource(kOutlineVertexShader, kOutlineFragmentShader) ||
         !gizmoShader_.CompileFromSource(kGizmoVertexShader, kGizmoFragmentShader)) {
         core::LogError("Renderer", "Failed to initialize renderer shaders.");
@@ -420,9 +455,12 @@ void Renderer::Shutdown() {
     checkerTexture_.Shutdown();
     whiteTexture_.Shutdown();
     shadowFbo_.Shutdown();
+    bloomPongFbo_.Shutdown();
+    bloomPingFbo_.Shutdown();
 
     gizmoShader_.Shutdown();
     outlineShader_.Shutdown();
+    bloomBlurShader_.Shutdown();
     postProcessShader_.Shutdown();
     shadowShader_.Shutdown();
     litShader_.Shutdown();
@@ -552,14 +590,68 @@ void Renderer::ApplyPostProcess(
         return;
     }
 
-    targetFbo.Bind();
     glDisable(GL_DEPTH_TEST);
+
+    // Half-resolution bloom bright-pass + separable Gaussian blur (VRAM-friendly for 4 GB RTX 3050)
+    unsigned int bloomTexId = whiteTexture_.GetId();
+    if (settings.bloomEnabled && bloomBlurShader_.IsValid()) {
+        const int halfW = std::max(1, targetFbo.GetWidth() / 2);
+        const int halfH = std::max(1, targetFbo.GetHeight() / 2);
+        auto& ping = const_cast<Framebuffer&>(bloomPingFbo_);
+        auto& pong = const_cast<Framebuffer&>(bloomPongFbo_);
+        if (ping.Resize(halfW, halfH) && pong.Resize(halfW, halfH)) {
+            if (!ping.IsHdr()) {
+                ping.Create(halfW, halfH, true);
+                pong.Create(halfW, halfH, true);
+            }
+
+            // 1. Bright pass -> ping
+            ping.Bind();
+            glClear(GL_COLOR_BUFFER_BIT);
+            bloomBlurShader_.Bind();
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, hdrColorTextureId);
+            bloomBlurShader_.SetInt("uSourceTex", 0);
+            bloomBlurShader_.SetInt("uExtractBright", 1);
+            bloomBlurShader_.SetFloat("uThreshold", settings.bloomThreshold);
+            glBindVertexArray(fullscreenVao_);
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+
+            // 2. Horizontal + Vertical Gaussian blur passes
+            bloomBlurShader_.SetInt("uExtractBright", 0);
+            const float dx = 1.0f / static_cast<float>(halfW);
+            const float dy = 1.0f / static_cast<float>(halfH);
+            for (int pass = 0; pass < 2; ++pass) {
+                pong.Bind();
+                glBindTexture(GL_TEXTURE_2D, ping.GetColorAttachmentId());
+                glUniform2f(glGetUniformLocation(bloomBlurShader_.GetId(), "uTexelOffset"), dx, 0.0f);
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+
+                ping.Bind();
+                glBindTexture(GL_TEXTURE_2D, pong.GetColorAttachmentId());
+                glUniform2f(glGetUniformLocation(bloomBlurShader_.GetId(), "uTexelOffset"), 0.0f, dy);
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+            }
+            glBindVertexArray(0);
+            bloomBlurShader_.Unbind();
+            ping.Unbind();
+            bloomTexId = ping.GetColorAttachmentId();
+        }
+    }
+
+    targetFbo.Bind();
     glClear(GL_COLOR_BUFFER_BIT);
 
     postProcessShader_.Bind();
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, hdrColorTextureId);
     postProcessShader_.SetInt("uHdrSceneTex", 0);
+
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, bloomTexId);
+    postProcessShader_.SetInt("uBloomTex", 1);
+    postProcessShader_.SetInt("uBloomEnabled", settings.bloomEnabled ? 1 : 0);
+    postProcessShader_.SetFloat("uBloomIntensity", settings.bloomIntensity);
     postProcessShader_.SetFloat("uExposure", settings.exposure);
     postProcessShader_.SetFloat("uVignetteStrength", settings.vignetteStrength);
 

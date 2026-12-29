@@ -24,6 +24,9 @@ struct RenderEnvironmentSettings {
     bool fogEnabled = true;
     float exposure = 1.1f;
     float vignetteStrength = 0.18f;
+    bool bloomEnabled = true;
+    float bloomThreshold = 1.0f;
+    float bloomIntensity = 0.35f;
 };
 
 /**
@@ -103,10 +106,13 @@ private:
     Shader litShader_;
     Shader shadowShader_;
     Shader postProcessShader_;
+    Shader bloomBlurShader_;
     Shader outlineShader_;
     Shader gizmoShader_;
 
     Framebuffer shadowFbo_;
+    Framebuffer bloomPingFbo_;
+    Framebuffer bloomPongFbo_;
     Texture2D whiteTexture_;
     Texture2D checkerTexture_;
     Texture2D defaultNormalTexture_;

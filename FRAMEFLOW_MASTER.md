@@ -36,21 +36,21 @@
 ## CURRENT DEVELOPMENT STATE
 
 - **Current track:** Track 15 — Advanced AI, Optimization and Release (and remaining style/rigging/audio tracks)
-- **Current project:** Project 86 — Skeletal Animation (GPU vertex skinning) / Project 129 — Selective Regeneration
-- **Current task:** Implemented and verified Track 10 (`Skeleton` + `Character`), Track 12 (`Cel Shading`, `Outline Renderer`, `Visual Style Presets`), and Track 14 (`Story Structure Engine`, `Scene Planning`, `Camera/Action Planner`, `Story JSON`, `Text-to-Scene Generation`). All **15/15 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with code `0` and zero leaks.
-- **Engine implementation status:** 15 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Fog/Cel+Outline/ACES renderer, Dear ImGui editor, and FFmpeg MP4 export verified with exit code `0`.
-- **Last completed project:** Project 126 — Text-to-Scene Generation (29-12-2026)
-- **Next project:** Project 86 — Skeletal Animation (or Project 135 — Crash Recovery / Project 41 — Bloom Effects)
+- **Current project:** Project 135 — Crash Recovery / Project 86 — Skeletal Animation
+- **Current task:** Implemented and verified half-resolution HDR Bloom (`Project 41`), 6-plane Gribb-Hartmann `Frustum` culling (`Project 45` foundation), `Skeleton` attachment sockets + look-at rigging (`Project 85` foundation), and RAII `SkinnedMesh` (`Project 86` foundation). All **16/16 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 16 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES renderer, Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 41 — Bloom Effects (29-12-2026)
+- **Next project:** Project 135 — Crash Recovery (Autosave & Recovery)
 
 ### NEXT TASK
 
-**Track 10 — Project 86: Skeletal Animation (GPU Skinning)**
+**Track 15 — Project 135: Crash Recovery**
 
 **Task:**
-Add bone weights/IDs (`ivec4 boneIds`, `vec4 boneWeights`) to skinned vertex layout or a dedicated skinned mesh shader (`uBoneMatrices[64]`), wire `Skeleton::ComputeBonePalette` into GPU uniform uploads, and verify skinned vertex deformation via runtime/CTest.
+Implement `AutosaveManager` (`src/Core/AutosaveManager.hpp/.cpp`) to periodically serialize scene/timeline state to a rolling autosave file, detect dirty recovery files on startup, and verify autosave/recovery round-trip via CTest (`AutosaveTests`).
 
 **Expected result:**
-Skinned character meshes deform on the GPU using `Skeleton` bone palettes with zero CPU skinning bottlenecks and zero memory/GL leaks.
+FRAMEFLOW saves periodic atomic-style recovery snapshots without blocking the render loop and cleanly recovers unsaved scenes after an unexpected exit.
 
 ---
 
@@ -381,11 +381,11 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 38 | Shadow Mapping | Implement directional (and optional spot/point) shadow mapping with PCF filtering. | COMPLETED | Project 37 | Objects cast and receive crisp, bias-tuned shadows within a bounded VRAM shadow-map budget. |
 | 39 | Normal Mapping | Support tangent-space normal maps in shaders and mesh vertex layouts. | COMPLETED | Project 17, Project 37 | Meshes with normal maps display surface micro-detail under dynamic lighting. |
 | 40 | Post-Processing | Add screen-space full-screen quad post-processing pipeline (tone mapping, vignette, color grading). | COMPLETED | Project 37 | Modular post-process stack processes HDR/LDR scene buffer before display/export. |
-| 41 | Bloom Effects | Implement bright-pass threshold, downsampled Gaussian blur mip chain, and additive bloom. | NOT STARTED | Project 40 | Emissive/bright regions produce smooth configurable bloom without excessive VRAM usage. |
+| 41 | Bloom Effects | Implement bright-pass threshold, downsampled Gaussian blur mip chain, and additive bloom. | COMPLETED | Project 40 | Emissive/bright regions produce smooth configurable bloom without excessive VRAM usage. |
 | 42 | Fog and Atmospheric Rendering | Add distance/height fog and basic sky/atmosphere shaders. | COMPLETED | Project 37 | Scenes support configurable fog density/color and procedural sky gradient/skybox. |
 | 43 | HDR Rendering | Render scenes into floating-point HDR framebuffers with exposure and ACES/Reinhard tone mapping. | COMPLETED | Project 36, Project 40 | High-intensity lights preserve highlight detail and map cleanly to 8-bit display output. |
 | 44 | Instanced Rendering | Support hardware instanced draw calls (`glDrawElementsInstanced`) for repeated geometry. | IN PROGRESS | Project 14, Project 37 | `Mesh::DrawInstanced` implemented; instanced transform buffer batching & benchmark pending. |
-| 45 | Renderer Optimization | Implement frustum culling, state sorting, draw-call batching, and GPU memory profiling. | NOT STARTED | Project 44 | Measurable reduction in draw calls, state switches, and VRAM footprint verified with scene benchmarks. |
+| 45 | Renderer Optimization | Implement frustum culling, state sorting, draw-call batching, and GPU memory profiling. | IN PROGRESS | Project 44 | Measurable reduction in draw calls, state switches, and VRAM footprint verified with scene benchmarks. |
 
 ### TRACK 6 — ANIMATION ENGINE
 
@@ -450,8 +450,8 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 82 | 3D Model Importer | Integrate Assimp / glTF loader for meshes, materials, hierarchies, and embedded textures. | COMPLETED | Project 17, Assimp | External `.gltf`/`.glb`/`.fbx`/`.obj` models import cleanly into FRAMEFLOW assets and scenes. |
 | 83 | Character System | Create high-level Character entity uniting mesh, skeleton, materials, and animation controller. | IN PROGRESS | Project 82, Project 19 | `Character` struct uniting `Skeleton` & `ObjectId` added; full scene-component integration pending. |
 | 84 | Skeleton System | Implement bone hierarchy, bind poses, inverse bind matrices, and bone transform buffers. | COMPLETED | Project 82 | Skeleton structures load from glTF/Assimp or procedural rigs and compute accurate bone palettes. |
-| 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | NOT STARTED | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
-| 86 | Skeletal Animation | Implement GPU vertex skinning shaders and skeletal keyframe clip evaluation/blending. | NOT STARTED | Project 84, Project 53 | Skinned characters animate smoothly via GPU bone matrices without CPU vertex-skinning bottlenecks. |
+| 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | IN PROGRESS | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
+| 86 | Skeletal Animation | Implement GPU vertex skinning shaders and skeletal keyframe clip evaluation/blending. | IN PROGRESS | Project 84, Project 53 | Skinned characters animate smoothly via GPU bone matrices without CPU vertex-skinning bottlenecks. |
 | 87 | Pose Editor | Add interactive viewport bone picking and pose keyframing in the editor. | NOT STARTED | Project 85, Project 24 | Users can rotate/move character bones directly in the viewport and keyframe poses. |
 | 88 | Character Movement | Implement path following, walk/run cycle blending, ground clamping, and root motion support. | NOT STARTED | Project 86, Project 76 | Characters navigate paths across terrain/streets with synced locomotion cycles. |
 | 89 | Facial Animation | Support blendshapes/morph targets and/or 2D/rigged facial expression channels. | NOT STARTED | Project 83, Project 52 | Characters animate blinking, mouth shapes (visemes), and emotional expressions over time. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 77 |
-| **Projects In Progress** | 7 |
+| **Completed Projects** | 78 |
+| **Projects In Progress** | 10 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 52 |
-| **Overall Completion Percentage** | 56.6% (77 / 136) |
+| **Not-Started Projects** | 48 |
+| **Overall Completion Percentage** | 57.4% (78 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1359,6 +1359,46 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Placed Cel/Cartoon/Realistic shading modes in the unified `uStyleMode` shader so all 4 styles share shadows, fog, normal maps, and HDR tone mapping with zero duplicated FBOs.
 - **Next recommended task:** Track 10 — Project 86: Skeletal Animation (GPU skinning).
 - **Overall task status:** COMPLETED (77 / 136 projects completed, 56.6%).
+
+### Session ID: SESSION-29-12-2026-022
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 5 (41, 45), Track 10 (85, 86)
+- **Project name:** Bloom Effects, Frustum Culling, Rigging Support, SkinnedMesh Foundation
+- **Task assigned:** Build and verify half-resolution HDR Bloom, 6-plane Gribb-Hartmann `Frustum` culling, `Skeleton` attachment sockets + look-at rigging, and RAII `SkinnedMesh`.
+- **Files created:**
+  - `c:\FrameFlow\src\Renderer\Frustum.hpp`
+  - `c:\FrameFlow\src\Renderer\SkinnedMesh.hpp` & `src\Renderer\SkinnedMesh.cpp`
+  - `c:\FrameFlow\tests\RiggingAndFrustumTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp` (half-res ping-pong HDR Bloom + composite pass)
+  - `c:\FrameFlow\src\Animation\Skeleton.hpp` & `src\Animation\Skeleton.cpp` (`AttachmentSocket`, `ComputeSocketWorldMatrix`, `ComputeLookAtBoneRotation`)
+  - `c:\FrameFlow\CMakeLists.txt` (added `SkinnedMesh.cpp` and `FrameFlowRiggingAndFrustumTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Half-resolution HDR ping-pong Gaussian Bloom (`bloomPingFbo_`, `bloomPongFbo_`, `bloomBlurShader_`) composited into ACES tone mapping.
+  - 6-plane Gribb-Hartmann `Frustum` extraction and `IntersectsSphere` culling.
+  - `AttachmentSocket`, `ComputeSocketWorldMatrix`, `ComputeLookAtBoneRotation` in `Skeleton`.
+  - RAII `SkinnedMesh` with `boneIds` and `boneWeights` vertex attributes.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (succeeded, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`16/16` tests passed in 2.94s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero errors).
+- **Tests performed:** `16/16` CTest suites (including `RiggingAndFrustumTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 16`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** 2-bone IK and GPU `uBoneMatrices` skinning shader remain pending for Projects 85–86.
+- **Decisions made:** Used half-resolution `RGBA16F` ping-pong framebuffers for Bloom to minimize RTX 3050 4GB VRAM bandwidth.
+- **Next recommended task:** Track 15 — Project 135: Crash Recovery (`AutosaveManager`).
+- **Overall task status:** COMPLETED (78 / 136 projects completed, 57.4%).
 
 ---
 

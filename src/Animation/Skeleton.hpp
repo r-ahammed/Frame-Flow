@@ -16,6 +16,13 @@ struct Bone {
     math::Mat4 inverseBindMatrix{1.0f};
 };
 
+struct AttachmentSocket {
+    std::string name;
+    int boneIndex = -1;
+    math::Vec3 localOffset{0.0f};
+    math::Vec3 localRotationDegrees{0.0f};
+};
+
 /**
  * @brief Hierarchical bone skeleton computing skinning bone palettes from local poses.
  */
@@ -41,6 +48,16 @@ public:
         std::vector<math::Mat4>& outGlobalTransforms,
         std::vector<math::Mat4>& outFinalSkinningMatrices
     ) const;
+
+    static math::Mat4 ComputeSocketWorldMatrix(
+        const AttachmentSocket& socket,
+        const std::vector<math::Mat4>& globalBoneTransforms
+    );
+
+    static math::Mat4 ComputeLookAtBoneRotation(
+        const math::Vec3& boneWorldPos,
+        const math::Vec3& targetWorldPos
+    );
 
 private:
     std::vector<Bone> bones_;

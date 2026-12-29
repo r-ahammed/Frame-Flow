@@ -149,9 +149,9 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 ## I. Current Development Status
 
 ### Working Now
-- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`15/15` CTest suites passing).
-- **Anime Cel Shading, Outlines & Style Presets:** Live switching in `View -> Visual Style` (`RealisticLit`, `AnimeCel` with inverted-hull ink outlines, `Cartoon3D`, `MinecraftVoxel`).
-- **Skeleton System (`FrameFlowAnimation`):** Bone hierarchy & skinning matrix palette evaluation (`SkeletonTests`).
+- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`16/16` CTest suites passing).
+- **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
+- **Skeleton, Sockets & Look-At Rigging (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
 - **3D Model Importer (`FrameFlowAssets`, Assimp):** Imports `.obj`/`.gltf`/`.glb`/`.fbx` meshes with smooth normals, tangents, UVs, and materials.
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
@@ -160,12 +160,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Keyframe Animation Engine & 4-Pass HDR Renderer + Dear ImGui Editor:** Full live viewport, hierarchy, inspector, asset browser, timeline, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- GPU vertex skinning shader, Bloom, Particle engine, Crash Recovery, and multi-track audio mixdown.
+- GPU vertex skinning shader (`uBoneMatrices`), Particle engine, Crash Recovery (`AutosaveManager`), and multi-track audio mixdown.
 
 ---
 
 ## J. Next Task
 
-**Track 10 — Project 86: Skeletal Animation (GPU Skinning)**
+**Track 15 — Project 135: Crash Recovery**
 
-Next, we will wire bone weights and `uBoneMatrices` into a GPU skinning shader so rigged characters deform smoothly on your RTX 3050!
+Next, we will add `AutosaveManager` to periodically snapshot your scene and recover unsaved work cleanly after an unexpected exit!

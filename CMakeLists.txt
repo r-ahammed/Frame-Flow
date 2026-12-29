@@ -70,6 +70,7 @@ target_link_libraries(FrameFlowPlatform
 add_library(FrameFlowRenderer STATIC
     src/Renderer/Shader.cpp
     src/Renderer/Mesh.cpp
+    src/Renderer/SkinnedMesh.cpp
     src/Renderer/Texture2D.cpp
     src/Renderer/Material.cpp
     src/Renderer/Framebuffer.cpp
@@ -405,3 +406,16 @@ set_target_properties(FrameFlowStoryGeneratorTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME StoryGeneratorTests COMMAND FrameFlowStoryGeneratorTests)
+
+add_executable(FrameFlowRiggingAndFrustumTests
+    tests/RiggingAndFrustumTests.cpp
+)
+target_link_libraries(FrameFlowRiggingAndFrustumTests
+    PRIVATE
+        FrameFlowAnimation
+        FrameFlowRenderer
+)
+set_target_properties(FrameFlowRiggingAndFrustumTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME RiggingAndFrustumTests COMMAND FrameFlowRiggingAndFrustumTests)
