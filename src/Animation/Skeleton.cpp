@@ -1,5 +1,8 @@
 #include "Animation/Skeleton.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 namespace frameflow::animation {
 
 int Skeleton::AddBone(
@@ -76,6 +79,53 @@ math::Mat4 Skeleton::ComputeLookAtBoneRotation(
     }
     const math::Vec3 up = (std::fabs(dir.y) < 0.99f) ? math::Vec3(0.0f, 1.0f, 0.0f) : math::Vec3(1.0f, 0.0f, 0.0f);
     return glm::inverse(math::LookAt(math::Vec3(0.0f), dir, up));
+}
+
+TwoBoneIKResult Skeleton::SolveTwoBoneIK(
+    const math::Vec3& rootPos,
+    const math::Vec3& targetPos,
+    const math::Vec3& polePos,
+    float upperLength,
+    float lowerLength
+) {
+    TwoBoneIKResult result{};
+    const float l1 = std::max(0.001f, upperLength);
+    const float l2 = std::max(0.001f, lowerLength);
+
+    const math::Vec3 toTarget = targetPos - rootPos;
+    const float rawDist = math::Length(toTarget);
+    const float minReach = std::fabs(l1 - l2) + 0.001f;
+    const float maxReach = (l1 + l2) - 0.001f;
+
+    result.targetReachable = (rawDist >= std::fabs(l1 - l2) && rawDist <= (l1 + l2));
+    const float dist = std::clamp(rawDist, minReach, std::max(minReach, maxReach));
+
+    const math::Vec3 dir = (rawDist > math::kEpsilon)
+        ? (toTarget / rawDist)
+        : math::Vec3(0.0f, -1.0f, 0.0f);
+
+    const math::Vec3 toPole = polePos - rootPos;
+    math::Vec3 poleOrtho = toPole - dir * math::Dot(toPole, dir);
+    if (math::LengthSquared(poleOrtho) <= math::kEpsilon * math::kEpsilon) {
+        const math::Vec3 fallback = (std::fabs(dir.y) < 0.99f)
+            ? math::Vec3(0.0f, 1.0f, 0.0f)
+            : math::Vec3(1.0f, 0.0f, 0.0f);
+        poleOrtho = fallback - dir * math::Dot(fallback, dir);
+    }
+    const math::Vec3 bendDir = math::Normalize(poleOrtho);
+
+    const float cosAlpha = std::clamp(
+        (l1 * l1 + dist * dist - l2 * l2) / (2.0f * l1 * dist),
+        -1.0f,
+        1.0f
+    );
+    const float sinAlpha = std::sqrt(std::max(0.0f, 1.0f - cosAlpha * cosAlpha));
+
+    result.midJointPos = rootPos + (dir * cosAlpha + bendDir * sinAlpha) * l1;
+    result.endJointPos = rootPos + dir * dist;
+    result.upperRotation = ComputeLookAtBoneRotation(rootPos, result.midJointPos);
+    result.lowerRotation = ComputeLookAtBoneRotation(result.midJointPos, result.endJointPos);
+    return result;
 }
 
 }  // namespace frameflow::animation

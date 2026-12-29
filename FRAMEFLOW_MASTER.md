@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 10 — Character & Rigging / Track 13 — Weather & Realistic Cinematic Engine
-- **Current project:** Project 85 — Rigging Support (2-bone IK) / Project 111 — Weather System
-- **Current task:** Upgraded the Dear ImGui Studio GUI (`EditorUI`): Studio Dark Theme (`ApplyStudioDarkTheme`), bottom Status Bar, Viewport Style quick-switcher, Environment & Post-FX Inspector (Bloom, Fog, Exposure, Vignette), Hierarchy & Asset Browser search filters + type badges, `File -> New From Template` (`Survival Camp`, `Forest Biome`, `Abandoned City`, `Desert Outpost`), and enhanced Timeline ruler sub-ticks, playhead cap, track type tags, and clip tooltips. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager`, Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 117 — Audio Engine (29-12-2026)
-- **Next project:** Project 85 — Rigging Support (2-bone IK solver)
+- **Current track:** Track 10 — Character and Rigging Engine / Track 13 — Realistic Cinematic Engine
+- **Current project:** Project 111 — Weather System / Project 135 — Crash Recovery
+- **Current task:** Implemented and verified analytical 2-bone Law-of-Cosines IK solver (`Skeleton::SolveTwoBoneIK`) with pole-vector targeting and reach clamping, completing **Project 85 — Rigging Support**. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `Skeleton` (sockets, look-at, 2-bone IK), `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager`, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 85 — Rigging Support (29-12-2026)
+- **Next project:** Project 135 — Crash Recovery (Editor Startup Recovery & Autosave Wiring)
 
 ### NEXT TASK
 
-**Track 10 — Project 85: Rigging Support (2-Bone IK)**
+**Track 15 — Project 135: Crash Recovery (Editor Wiring)**
 
 **Task:**
-Add an analytical 2-bone law-of-cosines IK solver (`Skeleton::SolveTwoBoneIK`) to `src/Animation/Skeleton.hpp/.cpp` with pole-vector targeting, and verify joint positions and bend constraints via `RiggingAndFrustumTests`.
+Wire `AutosaveManager` into `Application` and `EditorUI` (periodic scene autosave when modified, clean snapshot discard on normal exit, and startup recovery prompt modal when a recovery snapshot exists), and verify via `AutosaveAndParticleTests` + runtime launch/close.
 
 **Expected result:**
-Limbs (arms/legs) reach 3D IK targets cleanly using analytical 2-bone IK without iterative drift or allocations.
+FRAMEFLOW automatically saves recovery snapshots in the background, discards them on clean exit, and prompts to restore unsaved scenes after an unexpected crash.
 
 ---
 
@@ -450,7 +450,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 82 | 3D Model Importer | Integrate Assimp / glTF loader for meshes, materials, hierarchies, and embedded textures. | COMPLETED | Project 17, Assimp | External `.gltf`/`.glb`/`.fbx`/`.obj` models import cleanly into FRAMEFLOW assets and scenes. |
 | 83 | Character System | Create high-level Character entity uniting mesh, skeleton, materials, and animation controller. | IN PROGRESS | Project 82, Project 19 | `Character` struct uniting `Skeleton` & `ObjectId` added; full scene-component integration pending. |
 | 84 | Skeleton System | Implement bone hierarchy, bind poses, inverse bind matrices, and bone transform buffers. | COMPLETED | Project 82 | Skeleton structures load from glTF/Assimp or procedural rigs and compute accurate bone palettes. |
-| 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | IN PROGRESS | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
+| 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | COMPLETED | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
 | 86 | Skeletal Animation | Implement GPU vertex skinning shaders and skeletal keyframe clip evaluation/blending. | COMPLETED | Project 84, Project 53 | Skinned characters animate smoothly via GPU bone matrices without CPU vertex-skinning bottlenecks. |
 | 87 | Pose Editor | Add interactive viewport bone picking and pose keyframing in the editor. | NOT STARTED | Project 85, Project 24 | Users can rotate/move character bones directly in the viewport and keyframe poses. |
 | 88 | Character Movement | Implement path following, walk/run cycle blending, ground clamping, and root motion support. | NOT STARTED | Project 86, Project 76 | Characters navigate paths across terrain/streets with synced locomotion cycles. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 93 |
-| **Projects In Progress** | 11 |
+| **Completed Projects** | 94 |
+| **Projects In Progress** | 10 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 32 |
-| **Overall Completion Percentage** | 68.4% (93 / 136) |
+| **Overall Completion Percentage** | 69.1% (94 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1578,6 +1578,39 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 10 — Project 85: Rigging Support (`Skeleton::SolveTwoBoneIK`).
 - **Overall task status:** COMPLETED (93 / 136 projects completed, 68.4%).
 
+### Session ID: SESSION-29-12-2026-029
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 (85)
+- **Project name:** Rigging Support (Analytical 2-Bone IK Solver)
+- **Task assigned:** Implement `Skeleton::SolveTwoBoneIK` with pole-vector targeting and reach clamping, and verify via `RiggingAndFrustumTests`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Animation\Skeleton.hpp` & `src\Animation\Skeleton.cpp` (`TwoBoneIKResult`, `Skeleton::SolveTwoBoneIK`)
+  - `c:\FrameFlow\tests\RiggingAndFrustumTests.cpp` (reachable/unreachable 2-bone IK + bone-length + pole-vector assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Analytical Law-of-Cosines 2-bone IK solver (`Skeleton::SolveTwoBoneIK`) preserving bone lengths, bending toward pole vector, and clamping unreachable targets cleanly.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`20/20` tests passed in 1.98s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `20/20` CTest suites (including updated `RiggingAndFrustumTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 20`, `ErrLen=0`).
+- **Bugs discovered:** Initial compile missed `#include <algorithm>` in `Skeleton.cpp`; fixed immediately.
+- **Bugs fixed:** Added `#include <algorithm>` and `#include <cmath>` to `Skeleton.cpp`.
+- **Remaining issues:** Editor startup recovery modal wiring (`AutosaveManager`) remains pending.
+- **Decisions made:** Used analytical Law-of-Cosines IK instead of iterative FABRIK/CCD for 2-bone limbs so limb solves are O(1), allocation-free, and exact.
+- **Next recommended task:** Track 15 — Project 135: Crash Recovery (Editor Startup Recovery & Autosave Wiring).
+- **Overall task status:** COMPLETED (94 / 136 projects completed, 69.1%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -1617,6 +1650,39 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Synced full `RenderEnvironmentSettings` from `EditorState` into `Application` so users can tune Bloom, Fog, Exposure, and Visual Style live in the GUI.
 - **Next recommended task:** Track 10 — Project 85: Rigging Support (`Skeleton::SolveTwoBoneIK`).
 - **Overall task status:** COMPLETED (93 / 136 projects completed, 68.4%).
+
+### Session ID: SESSION-29-12-2026-029
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 (85)
+- **Project name:** Rigging Support (Analytical 2-Bone IK Solver)
+- **Task assigned:** Implement `Skeleton::SolveTwoBoneIK` with pole-vector targeting and reach clamping, and verify via `RiggingAndFrustumTests`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Animation\Skeleton.hpp` & `src\Animation\Skeleton.cpp` (`TwoBoneIKResult`, `Skeleton::SolveTwoBoneIK`)
+  - `c:\FrameFlow\tests\RiggingAndFrustumTests.cpp` (reachable/unreachable 2-bone IK + bone-length + pole-vector assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Analytical Law-of-Cosines 2-bone IK solver (`Skeleton::SolveTwoBoneIK`) preserving bone lengths, bending toward pole vector, and clamping unreachable targets cleanly.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`20/20` tests passed in 1.98s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `20/20` CTest suites (including updated `RiggingAndFrustumTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 20`, `ErrLen=0`).
+- **Bugs discovered:** Initial compile missed `#include <algorithm>` in `Skeleton.cpp`; fixed immediately.
+- **Bugs fixed:** Added `#include <algorithm>` and `#include <cmath>` to `Skeleton.cpp`.
+- **Remaining issues:** Editor startup recovery modal wiring (`AutosaveManager`) remains pending.
+- **Decisions made:** Used analytical Law-of-Cosines IK instead of iterative FABRIK/CCD for 2-bone limbs so limb solves are O(1), allocation-free, and exact.
+- **Next recommended task:** Track 15 — Project 135: Crash Recovery (Editor Startup Recovery & Autosave Wiring).
+- **Overall task status:** COMPLETED (94 / 136 projects completed, 69.1%).
 
 ---
 

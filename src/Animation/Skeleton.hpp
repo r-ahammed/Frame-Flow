@@ -23,6 +23,14 @@ struct AttachmentSocket {
     math::Vec3 localRotationDegrees{0.0f};
 };
 
+struct TwoBoneIKResult {
+    math::Vec3 midJointPos{0.0f};
+    math::Vec3 endJointPos{0.0f};
+    math::Mat4 upperRotation{1.0f};
+    math::Mat4 lowerRotation{1.0f};
+    bool targetReachable = true;
+};
+
 /**
  * @brief Hierarchical bone skeleton computing skinning bone palettes from local poses.
  */
@@ -57,6 +65,14 @@ public:
     static math::Mat4 ComputeLookAtBoneRotation(
         const math::Vec3& boneWorldPos,
         const math::Vec3& targetWorldPos
+    );
+
+    static TwoBoneIKResult SolveTwoBoneIK(
+        const math::Vec3& rootPos,
+        const math::Vec3& targetPos,
+        const math::Vec3& polePos,
+        float upperLength,
+        float lowerLength
     );
 
 private:

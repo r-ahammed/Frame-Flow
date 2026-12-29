@@ -52,6 +52,27 @@ int main() {
     Expect(NearlyEqual(Vec3(lookFwd), Vec3(1.0f, 0.0f, 0.0f), 1e-4f),
            "LookAt constraint aims -Z forward toward +X target");
 
+    // 3. Analytical 2-Bone IK tests
+    {
+        const Vec3 root(0.0f, 2.0f, 0.0f);
+        const Vec3 target(0.0f, 0.6f, 0.8f);
+        const Vec3 pole(0.0f, 1.3f, 2.0f);
+        const float l1 = 1.0f;
+        const float l2 = 1.0f;
+
+        const auto ik = Skeleton::SolveTwoBoneIK(root, target, pole, l1, l2);
+        Expect(ik.targetReachable, "Reachable 2-bone IK target is marked reachable");
+        Expect(NearlyEqual(ik.endJointPos, target, 1e-3f), "2-bone IK end joint reaches target");
+        Expect(std::fabs(Distance(root, ik.midJointPos) - l1) < 1e-3f, "Upper bone length preserved");
+        Expect(std::fabs(Distance(ik.midJointPos, ik.endJointPos) - l2) < 1e-3f, "Lower bone length preserved");
+        Expect(ik.midJointPos.z > 0.0f, "Pole vector bends mid joint toward +Z");
+
+        const auto unreachable = Skeleton::SolveTwoBoneIK(root, Vec3(0.0f, 2.0f, 10.0f), pole, l1, l2);
+        Expect(!unreachable.targetReachable, "Out-of-reach target is flagged unreachable");
+        Expect(std::fabs(Distance(root, unreachable.endJointPos) - (l1 + l2)) < 0.01f,
+               "Unreachable target clamps smoothly to max reach");
+    }
+
     if (gFailures > 0) {
         std::cerr << "[RiggingAndFrustumTests] " << gFailures << " assertion(s) failed.\n";
         return 1;

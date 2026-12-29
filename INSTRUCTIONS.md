@@ -155,7 +155,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **GPU Skeletal Skinning, Render Queue & LRU Frame Cache:** `kSkinnedVertexShader` (`uBoneMatrices[64]`), FIFO `RenderQueue`, and memory-bounded `FrameCache` with dependency-hash invalidation.
 - **Crash Recovery & Particle Engine (`FrameFlowCore`, `FrameFlowRenderer`):** Atomic `AutosaveManager` recovery snapshots + preallocated RAII `ParticleSystem` (`Sparks`, `Smoke`, `Rain`, `Snow`, `Ash` presets).
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
-- **Skeleton, Sockets & Look-At Rigging (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
+- **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
 - **3D Model Importer (`FrameFlowAssets`, Assimp):** Imports `.obj`/`.gltf`/`.glb`/`.fbx` meshes with smooth normals, tangents, UVs, and materials.
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
@@ -164,12 +164,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Keyframe Animation Engine & Studio Dear ImGui Editor:** Studio dark theme, bottom status bar, Viewport style switcher, live Environment & Post-FX controls (Bloom, Fog, Exposure, Vignette), Hierarchy/Asset search filters, `File -> New From Template` presets, Timeline sub-ticks & tooltips, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- 2-bone IK solver, startup recovery dialog, and visual timeline audio automation curves.
+- Startup recovery dialog (`AutosaveManager` UI wiring) and visual timeline audio automation curves.
 
 ---
 
 ## J. Next Task
 
-**Track 10 — Project 85: Rigging Support (2-Bone IK)**
+**Track 15 — Project 135: Crash Recovery (Editor Wiring)**
 
-Next, we will add an analytical 2-bone IK solver (`Skeleton::SolveTwoBoneIK`) so character limbs reach 3D targets cleanly!
+Next, we will wire `AutosaveManager` into the main editor loop so FRAMEFLOW saves periodic recovery snapshots and prompts to restore unsaved scenes after a crash!
