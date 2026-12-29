@@ -6,7 +6,10 @@
 #include "Renderer/Material.hpp"
 #include "Renderer/Mesh.hpp"
 #include "Renderer/Shader.hpp"
+#include "Renderer/SkinnedMesh.hpp"
 #include "Renderer/Texture2D.hpp"
+
+#include <vector>
 
 namespace frameflow::renderer {
 
@@ -70,6 +73,20 @@ public:
         const RenderEnvironmentSettings* envSettings = nullptr
     ) const;
 
+    void DrawSkinnedMesh(
+        const SkinnedMesh& mesh,
+        const Material& material,
+        const std::vector<math::Mat4>& bonePalette,
+        const math::Mat4& model,
+        const math::Mat4& view,
+        const math::Mat4& projection,
+        const math::Vec3& cameraPos,
+        const DirectionalLight& dirLight,
+        const PointLight& pointLight,
+        const math::Mat4* lightSpaceMatrix = nullptr,
+        const RenderEnvironmentSettings* envSettings = nullptr
+    ) const;
+
     // Pass 3: Post-Processing (ACES Tone Mapping + Gamma + Vignette)
     void ApplyPostProcess(
         unsigned int hdrColorTextureId,
@@ -104,6 +121,7 @@ public:
 
 private:
     Shader litShader_;
+    Shader skinnedLitShader_;
     Shader shadowShader_;
     Shader postProcessShader_;
     Shader bloomBlurShader_;

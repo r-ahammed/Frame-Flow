@@ -149,7 +149,8 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 ## I. Current Development Status
 
 ### Working Now
-- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`17/17` CTest suites passing).
+- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`18/18` CTest suites passing).
+- **GPU Skeletal Skinning, Render Queue & LRU Frame Cache:** `kSkinnedVertexShader` (`uBoneMatrices[64]`), FIFO `RenderQueue`, and memory-bounded `FrameCache` with dependency-hash invalidation.
 - **Crash Recovery & Particle Engine (`FrameFlowCore`, `FrameFlowRenderer`):** Atomic `AutosaveManager` recovery snapshots + preallocated RAII `ParticleSystem` (`Sparks`, `Smoke`, `Rain`, `Snow`, `Ash` presets).
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets & Look-At Rigging (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
@@ -161,12 +162,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Keyframe Animation Engine & 4-Pass HDR Renderer + Dear ImGui Editor:** Full live viewport, hierarchy, inspector, asset browser, timeline, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- GPU vertex skinning shader (`uBoneMatrices`), startup recovery dialog, and multi-track audio mixdown.
+- Minecraft Block Character Creator (`BlockCharacterBuilder`), startup recovery dialog, and multi-track audio mixdown.
 
 ---
 
 ## J. Next Task
 
-**Track 10 — Project 86: Skeletal Animation (GPU Skinning)**
+**Track 11 — Project 91: Block Character Creator**
 
-Next, we will add a GPU skinning shader (`uBoneMatrices[64]`) so rigged characters deform smoothly on your RTX 3050!
+Next, we will build `BlockCharacterBuilder` to procedurally generate articulated 6-part Minecraft-style character rigs with walk/wave animation presets!

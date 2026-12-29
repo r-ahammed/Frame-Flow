@@ -63,6 +63,63 @@ void main() {
 }
 )glsl";
 
+constexpr const char* kSkinnedVertexShader = R"glsl(
+#version 450 core
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aNormal;
+layout (location = 2) in vec2 aTexCoord;
+layout (location = 3) in vec3 aColor;
+layout (location = 4) in ivec4 aBoneIds;
+layout (location = 5) in vec4 aBoneWeights;
+
+const int MAX_BONES = 64;
+uniform mat4 uBoneMatrices[MAX_BONES];
+uniform mat4 uModel;
+uniform mat4 uView;
+uniform mat4 uProjection;
+uniform mat3 uNormalMatrix;
+uniform mat4 uLightSpaceMatrix;
+
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec2 vTexCoord;
+out vec3 vColor;
+out vec4 vLightSpacePos;
+out mat3 vTBN;
+
+void main() {
+    mat4 skinMatrix = mat4(0.0);
+    float totalWeight = 0.0;
+    for (int i = 0; i < 4; ++i) {
+        int boneId = aBoneIds[i];
+        float w = aBoneWeights[i];
+        if (boneId >= 0 && boneId < MAX_BONES && w > 0.0) {
+            skinMatrix += uBoneMatrices[boneId] * w;
+            totalWeight += w;
+        }
+    }
+    if (totalWeight <= 0.0001) {
+        skinMatrix = mat4(1.0);
+    }
+
+    vec4 localPos = skinMatrix * vec4(aPos, 1.0);
+    vec3 localNormal = mat3(skinMatrix) * aNormal;
+
+    vec4 worldPos = uModel * localPos;
+    vWorldPos = worldPos.xyz;
+    vec3 N = normalize(uNormalMatrix * localNormal);
+    vec3 upHint = abs(N.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 T = normalize(cross(upHint, N));
+    vec3 B = cross(N, T);
+    vTBN = mat3(T, B, N);
+    vNormal = N;
+    vTexCoord = aTexCoord;
+    vColor = aColor;
+    vLightSpacePos = uLightSpaceMatrix * worldPos;
+    gl_Position = uProjection * uView * worldPos;
+}
+)glsl";
+
 constexpr const char* kLitFragmentShader = R"glsl(
 #version 450 core
 struct MaterialUniforms {
@@ -375,6 +432,7 @@ bool Renderer::Initialize(int viewportWidth, int viewportHeight) {
     glDepthFunc(GL_LESS);
 
     if (!litShader_.CompileFromSource(kLitVertexShader, kLitFragmentShader) ||
+        !skinnedLitShader_.CompileFromSource(kSkinnedVertexShader, kLitFragmentShader) ||
         !shadowShader_.CompileFromSource(kShadowVertexShader, kShadowFragmentShader) ||
         !postProcessShader_.CompileFromSource(kPostVertexShader, kPostFragmentShader) ||
         !bloomBlurShader_.CompileFromSource(kPostVertexShader, kBloomBlurFragmentShader) ||
@@ -463,6 +521,7 @@ void Renderer::Shutdown() {
     bloomBlurShader_.Shutdown();
     postProcessShader_.Shutdown();
     shadowShader_.Shutdown();
+    skinnedLitShader_.Shutdown();
     litShader_.Shutdown();
     initialized_ = false;
 }
@@ -518,6 +577,60 @@ void Renderer::EndShadowPass() const {
     shadowFbo_.Unbind();
 }
 
+namespace {
+void BindLitPassUniforms(
+    const Shader& shader,
+    const Framebuffer& shadowFbo,
+    const math::Mat4& model,
+    const math::Mat4& view,
+    const math::Mat4& projection,
+    const math::Vec3& cameraPos,
+    const DirectionalLight& dirLight,
+    const PointLight& pointLight,
+    const math::Mat4* lightSpaceMatrix,
+    const RenderEnvironmentSettings* envSettings
+) {
+    const math::Mat3 normalMat = math::NormalMatrix(model);
+    shader.SetMat4("uModel", math::ValuePtr(model));
+    shader.SetMat4("uView", math::ValuePtr(view));
+    shader.SetMat4("uProjection", math::ValuePtr(projection));
+    shader.SetMat3("uNormalMatrix", math::ValuePtr(normalMat));
+    shader.SetVec3("uCameraPos", cameraPos.x, cameraPos.y, cameraPos.z);
+
+    const math::Vec3 dirNorm = math::Normalize(dirLight.direction);
+    shader.SetVec3("uDirLight.direction", dirNorm.x, dirNorm.y, dirNorm.z);
+    shader.SetVec3("uDirLight.color", dirLight.color.x, dirLight.color.y, dirLight.color.z);
+    shader.SetFloat("uDirLight.intensity", dirLight.intensity);
+    shader.SetFloat("uDirLight.ambientStrength", dirLight.ambientStrength);
+
+    shader.SetVec3("uPointLight.position", pointLight.position.x, pointLight.position.y, pointLight.position.z);
+    shader.SetVec3("uPointLight.color", pointLight.color.x, pointLight.color.y, pointLight.color.z);
+    shader.SetFloat("uPointLight.intensity", pointLight.intensity);
+    shader.SetFloat("uPointLight.constant", pointLight.constant);
+    shader.SetFloat("uPointLight.linear", pointLight.linear);
+    shader.SetFloat("uPointLight.quadratic", pointLight.quadratic);
+
+    if (lightSpaceMatrix != nullptr && shadowFbo.IsValid()) {
+        shader.SetMat4("uLightSpaceMatrix", math::ValuePtr(*lightSpaceMatrix));
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, shadowFbo.GetDepthAttachmentId());
+        shader.SetInt("uShadowMap", 1);
+        shader.SetInt("uUseShadows", 1);
+    } else {
+        const math::Mat4 id = math::IdentityMat4();
+        shader.SetMat4("uLightSpaceMatrix", math::ValuePtr(id));
+        shader.SetInt("uUseShadows", 0);
+    }
+
+    const RenderEnvironmentSettings defaultEnv{};
+    const RenderEnvironmentSettings& env = envSettings ? *envSettings : defaultEnv;
+    shader.SetVec3("uFogColor", env.fogColor.x, env.fogColor.y, env.fogColor.z);
+    shader.SetFloat("uFogDensity", env.fogDensity);
+    shader.SetInt("uFogEnabled", env.fogEnabled ? 1 : 0);
+    shader.SetInt("uStyleMode", static_cast<int>(env.style));
+}
+}  // namespace
+
 void Renderer::DrawMesh(
     const Mesh& mesh,
     const Material& material,
@@ -535,50 +648,51 @@ void Renderer::DrawMesh(
     }
 
     material.Bind(whiteTexture_, &defaultNormalTexture_);
-
-    const Shader* shader = material.shader;
-    const math::Mat3 normalMat = math::NormalMatrix(model);
-    shader->SetMat4("uModel", math::ValuePtr(model));
-    shader->SetMat4("uView", math::ValuePtr(view));
-    shader->SetMat4("uProjection", math::ValuePtr(projection));
-    shader->SetMat3("uNormalMatrix", math::ValuePtr(normalMat));
-    shader->SetVec3("uCameraPos", cameraPos.x, cameraPos.y, cameraPos.z);
-
-    const math::Vec3 dirNorm = math::Normalize(dirLight.direction);
-    shader->SetVec3("uDirLight.direction", dirNorm.x, dirNorm.y, dirNorm.z);
-    shader->SetVec3("uDirLight.color", dirLight.color.x, dirLight.color.y, dirLight.color.z);
-    shader->SetFloat("uDirLight.intensity", dirLight.intensity);
-    shader->SetFloat("uDirLight.ambientStrength", dirLight.ambientStrength);
-
-    shader->SetVec3("uPointLight.position", pointLight.position.x, pointLight.position.y, pointLight.position.z);
-    shader->SetVec3("uPointLight.color", pointLight.color.x, pointLight.color.y, pointLight.color.z);
-    shader->SetFloat("uPointLight.intensity", pointLight.intensity);
-    shader->SetFloat("uPointLight.constant", pointLight.constant);
-    shader->SetFloat("uPointLight.linear", pointLight.linear);
-    shader->SetFloat("uPointLight.quadratic", pointLight.quadratic);
-
-    if (lightSpaceMatrix != nullptr && shadowFbo_.IsValid()) {
-        shader->SetMat4("uLightSpaceMatrix", math::ValuePtr(*lightSpaceMatrix));
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, shadowFbo_.GetDepthAttachmentId());
-        shader->SetInt("uShadowMap", 1);
-        shader->SetInt("uUseShadows", 1);
-    } else {
-        const math::Mat4 id = math::IdentityMat4();
-        shader->SetMat4("uLightSpaceMatrix", math::ValuePtr(id));
-        shader->SetInt("uUseShadows", 0);
-    }
-
-    const RenderEnvironmentSettings defaultEnv{};
-    const RenderEnvironmentSettings& env = envSettings ? *envSettings : defaultEnv;
-    shader->SetVec3("uFogColor", env.fogColor.x, env.fogColor.y, env.fogColor.z);
-    shader->SetFloat("uFogDensity", env.fogDensity);
-    shader->SetInt("uFogEnabled", env.fogEnabled ? 1 : 0);
-    shader->SetInt("uStyleMode", static_cast<int>(env.style));
+    BindLitPassUniforms(
+        *material.shader, shadowFbo_, model, view, projection, cameraPos,
+        dirLight, pointLight, lightSpaceMatrix, envSettings);
 
     mesh.Draw();
-    shader->Unbind();
+    material.shader->Unbind();
     CheckGlErrors("Renderer::DrawMesh");
+}
+
+void Renderer::DrawSkinnedMesh(
+    const SkinnedMesh& mesh,
+    const Material& material,
+    const std::vector<math::Mat4>& bonePalette,
+    const math::Mat4& model,
+    const math::Mat4& view,
+    const math::Mat4& projection,
+    const math::Vec3& cameraPos,
+    const DirectionalLight& dirLight,
+    const PointLight& pointLight,
+    const math::Mat4* lightSpaceMatrix,
+    const RenderEnvironmentSettings* envSettings
+) const {
+    if (!initialized_ || !mesh.IsValid() || !skinnedLitShader_.IsValid()) {
+        return;
+    }
+
+    Material skinnedMat = material;
+    skinnedMat.shader = &skinnedLitShader_;
+    skinnedMat.Bind(whiteTexture_, &defaultNormalTexture_);
+
+    const std::size_t uploadCount = std::min<std::size_t>(bonePalette.size(), kMaxSkeletonBones);
+    const math::Mat4 identity = math::IdentityMat4();
+    for (std::size_t i = 0; i < static_cast<std::size_t>(kMaxSkeletonBones); ++i) {
+        const std::string uniformName = "uBoneMatrices[" + std::to_string(i) + "]";
+        const math::Mat4& m = (i < uploadCount) ? bonePalette[i] : identity;
+        skinnedLitShader_.SetMat4(uniformName.c_str(), math::ValuePtr(m));
+    }
+
+    BindLitPassUniforms(
+        skinnedLitShader_, shadowFbo_, model, view, projection, cameraPos,
+        dirLight, pointLight, lightSpaceMatrix, envSettings);
+
+    mesh.Draw();
+    skinnedLitShader_.Unbind();
+    CheckGlErrors("Renderer::DrawSkinnedMesh");
 }
 
 void Renderer::ApplyPostProcess(

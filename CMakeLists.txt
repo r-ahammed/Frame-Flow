@@ -125,6 +125,8 @@ target_link_libraries(FrameFlowAnimation
 add_library(FrameFlowVideo STATIC
     src/Video/Timeline.cpp
     src/Video/VideoExporter.cpp
+    src/Video/RenderQueue.cpp
+    src/Video/FrameCache.cpp
 )
 target_link_libraries(FrameFlowVideo
     PUBLIC
@@ -434,3 +436,15 @@ set_target_properties(FrameFlowAutosaveAndParticleTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME AutosaveAndParticleTests COMMAND FrameFlowAutosaveAndParticleTests)
+
+add_executable(FrameFlowRenderQueueAndCacheTests
+    tests/RenderQueueAndCacheTests.cpp
+)
+target_link_libraries(FrameFlowRenderQueueAndCacheTests
+    PRIVATE
+        FrameFlowVideo
+)
+set_target_properties(FrameFlowRenderQueueAndCacheTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME RenderQueueAndCacheTests COMMAND FrameFlowRenderQueueAndCacheTests)
