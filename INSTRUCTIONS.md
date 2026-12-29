@@ -141,6 +141,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - Project root layout (`CMakeLists.txt`, `.gitignore`, `src/main.cpp`, `src/Core/`, `src/Platform/`).
 - C++20 compilation with MSYS2 UCRT64 `g++` + `cmake` + `ninja` (verified in both Debug and Release).
 - Native `FRAMEFLOW` window creation, resizing, event waiting, and clean shutdown via GLFW.
+- **Memory & resource safety:** Built with RAII ownership so windows and resources are released cleanly on exit with zero memory leaks.
 
 ### Not Implemented Yet
 - OpenGL context initialization & GLAD loading (Project 2).

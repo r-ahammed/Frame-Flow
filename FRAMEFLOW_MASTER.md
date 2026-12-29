@@ -158,6 +158,7 @@ Prioritize:
 5. **Efficient scene management** — frustum culling, dirty-flag transform propagation, spatial chunking.
 6. **Avoiding unnecessary allocations** — reuse buffers and scratch containers in hot loops.
 7. **Avoiding unnecessarily expensive real-time rendering techniques** — prefer offline/queued high-quality passes where appropriate, and keep interactive viewport rendering responsive on RTX 3050 Laptop 4 GB VRAM.
+8. **Zero memory and resource leaks (CRITICAL)** — enforce strict RAII ownership (`std::unique_ptr`, `std::vector`, custom RAII GPU/OS wrappers), deterministic teardown of all OpenGL objects (VAOs, VBOs, EBOs, FBOs, textures, shaders), GLFW windows, audio buffers, and file/process handles, with zero dangling allocations on exit or scene reload.
 
 ---
 
@@ -735,6 +736,33 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 1 — Project 2: OpenGL Window (integrate `external/glad`, enable OpenGL 4.5+ Core context in `Window`, clear framebuffer and swap buffers).
 - **Overall task status:** COMPLETED.
 
+### Session ID: SESSION-29-12-2026-005
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity (`c:\FrameFlow`)
+- **Project number:** N/A (Documentation & Engineering Standards Update)
+- **Project name:** Memory Leak Prevention Rule & Log Cleanup
+- **Task assigned:** Add an explicit zero-memory-leak requirement to `FRAMEFLOW_MASTER.md` (and `INSTRUCTIONS.md`) per user instruction, clean up accidental duplicate `DEC-009`/`DEC-010` blocks in Section 10, and sync to GitHub.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None
+- **Features implemented:** Added Rule 21 (Zero memory and resource leaks), Hardware Constraint #8, Philosophy bullet, and `DEC-011` (`Zero Memory & Resource Leak Discipline`); deduplicated `DEC-009`/`DEC-010` entries in Section 10.
+- **Commands executed:** Verified unique `DEC-001`..`DEC-011` entries in `FRAMEFLOW_MASTER.md` and committed/pushed to `origin/main`.
+- **Build result:** Not applicable (no C++ source files modified; existing Project 1 RAII code in `Application` and `Window` already avoids raw `new`/`malloc` and cleans up deterministically).
+- **Tests performed:** Verified `FRAMEFLOW_MASTER.md` decision numbering (`DEC-001` through `DEC-011`, no duplicates) and `git push origin main`.
+- **Test results:** Passed.
+- **Bugs discovered:** Found and fixed duplicate `DEC-009`/`DEC-010` insertions in Section 10 caused by a previous multi-match edit.
+- **Bugs fixed:** Removed duplicate `DEC-009`/`DEC-010` blocks in Section 10.
+- **Remaining issues:** None.
+- **Decisions made:** Recorded `DEC-011` (`Zero Memory & Resource Leak Discipline`).
+- **Next recommended task:** Track 1 — Project 2: OpenGL Window (integrate `external/glad`, enable OpenGL 4.5+ Core context in `Window`, clear framebuffer and swap buffers).
+- **Overall task status:** COMPLETED.
+
 ---
 
 ## 10. TECHNICAL DECISION LOG
@@ -751,26 +779,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Consequences:** Requires CMake/C++ toolchain management and explicit memory/resource safety, but unlocks full native performance and deterministic offline rendering.
 - **Status:** Final
 
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
-- **Status:** Final
-
 ### DEC-002: OpenGL 4.5+ Rendering API Instead of WebGL / DirectX 12 / Vulkan
 - **Date:** 29-12-2026
 - **Topic:** Graphics API selection
@@ -779,26 +787,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Reason:** Strong balance between modern GPU capabilities (instancing, FBOs, compute/shaders if needed, bindless/DSA options) and manageable implementation complexity for an incrementally built 136-project engine.
 - **Alternatives considered:** WebGL (too limited/browser-bound), Vulkan/DirectX 12 (excessive boilerplate delaying early tracks), OpenGL 3.3 (lacks useful modern 4.5 features).
 - **Consequences:** Fast iteration in Tracks 1–5; note that vendored `external/glad` header targets 4.6 core—Project 2 should verify whether context creation requests 4.5 or 4.6 on the RTX 3050 driver (or regenerate GLAD for 4.5 if strict 4.5 matching is desired).
-- **Status:** Final
-
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
 - **Status:** Final
 
 ### DEC-003: Dear ImGui (with Docking) for Native Editor Interface
@@ -811,26 +799,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Consequences:** Fast editor iteration in Track 4 and Track 7; custom timeline and node-graph widgets will be authored in ImGui draw lists.
 - **Status:** Final
 
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
-- **Status:** Final
-
 ### DEC-004: CMake as the Project Build System
 - **Date:** 29-12-2026
 - **Topic:** Build orchestration
@@ -839,26 +807,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Reason:** Standard C++ ecosystem support for vendored libraries (`external/`), `FetchContent` or `find_package`, and multi-IDE compatibility.
 - **Alternatives considered:** Visual Studio `.sln` only (less portable across toolchains), Meson, custom Makefiles.
 - **Consequences:** Requires maintaining clean, modular `CMakeLists.txt` files without hardcoding compiler-specific paths.
-- **Status:** Final
-
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
 - **Status:** Final
 
 ### DEC-005: JSON (nlohmann/json) for Project and Story Serialization
@@ -871,26 +819,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Consequences:** Large procedural arrays (like dense voxel chunks) should reference binary/compressed sidecar data or seed+delta representations rather than bloating JSON files.
 - **Status:** Final
 
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
-- **Status:** Final
-
 ### DEC-006: Editable Project Separation & Selective Regeneration Architecture
 - **Date:** 29-12-2026
 - **Topic:** Non-destructive project model
@@ -901,26 +829,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Consequences:** All procedural and AI generators (Tracks 9, 11, 14, 15) must emit standard editable scene/animation/timeline data rather than opaque one-off outputs.
 - **Status:** Final
 
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
-- **Status:** Final
-
 ### DEC-007: Hardware-Constrained Optimization Baseline (RTX 3050 4 GB VRAM / 16 GB RAM)
 - **Date:** 29-12-2026
 - **Topic:** Resource budgets and rendering strategy
@@ -929,26 +837,6 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Reason:** Matches actual development and target laptop hardware (ASUS TUF F15, Intel Core i5 11th Gen, RTX 3050 Laptop 4 GB VRAM, 16 GB RAM).
 - **Alternatives considered:** Targeting high-VRAM real-time path tracing or unbudgeted 4K textures.
 - **Consequences:** Keeps interactive viewport fast and prevents OOM crashes on realistic/city/voxel scenes.
-- **Status:** Final
-
-### DEC-009: Use Existing MSYS2 UCRT64 `glfw3` and `GLFW_NO_API` for Project 1 Window Foundation
-- **Date:** 29-12-2026
-- **Topic:** Dependency resolution and window API scope for Track 1 Project 1
-- **Previous approach:** GLFW status was `Planned` (pending verification of MSYS2 vs vendoring).
-- **Selected approach:** Use the pre-installed MSYS2 UCRT64 `glfw3` CMake package (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw`) and create the Project 1 window with `GLFW_CLIENT_API = GLFW_NO_API`.
-- **Reason:** Avoids redundant vendoring/rebuilding of GLFW (`C:\msys64\ucrt64\lib\cmake\glfw3` already exists), avoids introducing package managers like `vcpkg`, and respects Project 1 scope by deferring OpenGL context creation and GLAD loading to Project 2.
-- **Alternatives considered:** Vendoring GLFW source into `external/glfw` or initializing an unused default OpenGL context in Project 1.
-- **Consequences:** Clean, fast builds in MSYS2 UCRT64; runtime depends on `glfw3.dll`, `libstdc++-6.dll`, and `libgcc_s_seh-1.dll` being available on `PATH` (which is true in the user's UCRT64/Windows terminal environment). Switching to static linking or DLL copying for distribution can be added in CMake later if needed.
-- **Status:** Final
-
-### DEC-010: Three-Tier Documentation Architecture (`FRAMEFLOW_MASTER.md`, `README.md`, `INSTRUCTIONS.md`)
-- **Date:** 29-12-2026
-- **Topic:** Long-term project documentation structure
-- **Previous approach:** Only `FRAMEFLOW_MASTER.md` existed; `README.md` and `INSTRUCTIONS.md` were planned/requested.
-- **Selected approach:** Maintain three clearly scoped root documents: `FRAMEFLOW_MASTER.md` (authoritative architecture, roadmap, decisions, AI logs), `README.md` (concise landing page and quickstart), and `INSTRUCTIONS.md` (beginner-friendly current-milestone build/run/status guide), adding `docs/` specifications only as corresponding subsystems are built.
-- **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
-- **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
-- **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
 - **Status:** Final
 
 ### DEC-008: Standardize Document Date Format to DD-MM-YYYY
@@ -979,6 +867,16 @@ Future agents must **not** silently reverse architectural decisions recorded her
 - **Reason:** Separates human/beginner onboarding from AI continuity and deep engineering history while minimizing duplication.
 - **Alternatives considered:** Merging `INSTRUCTIONS.md` into `README.md` or splitting `FRAMEFLOW_MASTER.md` prematurely into many sparse files.
 - **Consequences:** Clear single source of truth per concern; agents must update `FRAMEFLOW_MASTER.md` and `INSTRUCTIONS.md` at session end while keeping `README.md` light.
+- **Status:** Final
+
+### DEC-011: Zero Memory & Resource Leak Discipline (RAII Ownership Policy)
+- **Date:** 29-12-2026
+- **Topic:** Memory and GPU/OS resource lifetime management
+- **Previous approach:** General hardware memory awareness noted in `DEC-007`, without a dedicated zero-leak mandate rule.
+- **Selected approach:** Strictly enforce RAII and deterministic ownership across all C++ subsystems—no unmanaged raw owning `new`/`delete`, no leaked GPU handles (VAOs, VBOs, EBOs, FBOs, textures, shaders), and deterministic release of GLFW, audio, and FFmpeg resources on object destruction, scene reload, and app shutdown.
+- **Reason:** Explicitly mandated by the user as critical for long-running video editing, multi-scene rendering, and 4 GB VRAM / 16 GB RAM stability.
+- **Alternatives considered:** Manual ad-hoc cleanup or deferring leak fixes until Track 15.
+- **Consequences:** Every new resource-owning class from Project 1 onward must implement RAII destructors (and delete or properly define copy/move semantics) and verify clean shutdown without leaks.
 - **Status:** Final
 
 ---
@@ -1031,6 +929,7 @@ Every future AI agent working on FRAMEFLOW must follow these rules strictly:
 18. **Update `FRAMEFLOW_MASTER.md` after every development session.**
 19. **Preserve previous AI agent activity logs**—append only.
 20. **Do not silently change the roadmap.** If a user instruction alters the roadmap, update Section 7 and log the change in Section 10.
+21. **Do NOT introduce memory leaks or resource leaks (CRITICAL).** Always use RAII (`std::unique_ptr`, `std::vector`, custom RAII wrappers with non-copyable or properly moved ownership), avoid raw owning `new`/`delete`, and deterministically free all CPU memory, OpenGL GPU objects (VAOs, VBOs, EBOs, FBOs, textures, shaders), GLFW handles, audio buffers, and file/process handles on reload and shutdown.
 
 ---
 
@@ -1127,6 +1026,7 @@ FRAMEFLOW/
 - **Prioritize working features over theoretical architecture.**
 - **Keep the codebase modular** with clear subsystem boundaries.
 - **Optimize for available hardware** (ASUS TUF F15, Core i5 11th Gen, RTX 3050 4 GB VRAM, 16 GB RAM).
+- **Zero memory and resource leaks** via strict C++ RAII ownership and deterministic GPU/OS cleanup.
 - **Build one project at a time** following the 136-project roadmap.
 - **Test before moving forward**—never build on unverified assumptions.
 - **Keep the final vision in mind without overengineering early stages.**
