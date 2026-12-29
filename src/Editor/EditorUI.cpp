@@ -1,5 +1,6 @@
 #include "Editor/EditorUI.hpp"
 #include "Core/Logger.hpp"
+#include "Procedural/WorldGenerator.hpp"
 #include "Scene/SceneSerializer.hpp"
 
 #include <imgui.h>
@@ -7,6 +8,8 @@
 #include <backends/imgui_impl_opengl3.h>
 
 #include <algorithm>
+#include <cctype>
+#include <cstdio>
 #include <cstring>
 
 namespace frameflow::editor {
@@ -24,13 +27,86 @@ const char* MeshTypeLabel(scene::PrimitiveMeshType type) {
     return "None";
 }
 
-void ApplyDarkTheme() {
+const char* MeshTypeBadge(scene::PrimitiveMeshType type) {
+    switch (type) {
+        case scene::PrimitiveMeshType::None: return "[GRP]";
+        case scene::PrimitiveMeshType::Cube: return "[CUBE]";
+        case scene::PrimitiveMeshType::Sphere: return "[SPH]";
+        case scene::PrimitiveMeshType::Plane: return "[PLN]";
+        case scene::PrimitiveMeshType::Quad: return "[QUAD]";
+    }
+    return "[OBJ]";
+}
+
+const char* VisualStyleLabel(renderer::VisualStyle style) {
+    switch (style) {
+        case renderer::VisualStyle::RealisticLit: return "Realistic";
+        case renderer::VisualStyle::AnimeCel: return "Anime Cel";
+        case renderer::VisualStyle::Cartoon3D: return "Cartoon 3D";
+        case renderer::VisualStyle::MinecraftVoxel: return "Minecraft";
+    }
+    return "Realistic";
+}
+
+bool ContainsCaseInsensitive(const std::string& text, const char* query) {
+    if (query == nullptr || query[0] == '\0') {
+        return true;
+    }
+    std::string lowerText;
+    lowerText.reserve(text.size());
+    for (unsigned char c : text) {
+        lowerText.push_back(static_cast<char>(std::tolower(c)));
+    }
+    std::string lowerQuery;
+    for (const char* p = query; *p != '\0'; ++p) {
+        lowerQuery.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(*p))));
+    }
+    return lowerText.find(lowerQuery) != std::string::npos;
+}
+
+void ApplyStudioDarkTheme() {
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
-    style.WindowRounding = 4.0f;
-    style.FrameRounding = 3.0f;
-    style.TabRounding = 3.0f;
-    style.WindowPadding = ImVec2(8.0f, 8.0f);
+    style.WindowRounding = 5.0f;
+    style.ChildRounding = 4.0f;
+    style.FrameRounding = 4.0f;
+    style.PopupRounding = 5.0f;
+    style.ScrollbarRounding = 6.0f;
+    style.GrabRounding = 10.0f;
+    style.TabRounding = 4.0f;
+    style.WindowBorderSize = 1.0f;
+    style.FrameBorderSize = 1.0f;
+    style.WindowPadding = ImVec2(9.0f, 9.0f);
+    style.FramePadding = ImVec2(8.0f, 4.0f);
+    style.ItemSpacing = ImVec2(8.0f, 6.0f);
+    style.IndentSpacing = 16.0f;
+
+    ImVec4* c = style.Colors;
+    c[ImGuiCol_Text]                 = ImVec4(0.92f, 0.94f, 0.97f, 1.00f);
+    c[ImGuiCol_TextDisabled]         = ImVec4(0.52f, 0.56f, 0.64f, 1.00f);
+    c[ImGuiCol_WindowBg]             = ImVec4(0.09f, 0.10f, 0.12f, 1.00f);
+    c[ImGuiCol_ChildBg]              = ImVec4(0.07f, 0.08f, 0.10f, 1.00f);
+    c[ImGuiCol_PopupBg]              = ImVec4(0.11f, 0.12f, 0.15f, 0.98f);
+    c[ImGuiCol_Border]               = ImVec4(0.19f, 0.22f, 0.27f, 1.00f);
+    c[ImGuiCol_FrameBg]              = ImVec4(0.14f, 0.16f, 0.20f, 1.00f);
+    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.19f, 0.22f, 0.28f, 1.00f);
+    c[ImGuiCol_FrameBgActive]        = ImVec4(0.22f, 0.28f, 0.36f, 1.00f);
+    c[ImGuiCol_TitleBg]              = ImVec4(0.07f, 0.08f, 0.10f, 1.00f);
+    c[ImGuiCol_TitleBgActive]        = ImVec4(0.12f, 0.14f, 0.18f, 1.00f);
+    c[ImGuiCol_MenuBarBg]            = ImVec4(0.08f, 0.09f, 0.11f, 1.00f);
+    c[ImGuiCol_Header]               = ImVec4(0.18f, 0.36f, 0.58f, 0.55f);
+    c[ImGuiCol_HeaderHovered]        = ImVec4(0.22f, 0.48f, 0.78f, 0.75f);
+    c[ImGuiCol_HeaderActive]         = ImVec4(0.24f, 0.54f, 0.88f, 0.95f);
+    c[ImGuiCol_Button]               = ImVec4(0.16f, 0.19f, 0.24f, 1.00f);
+    c[ImGuiCol_ButtonHovered]        = ImVec4(0.22f, 0.42f, 0.68f, 1.00f);
+    c[ImGuiCol_ButtonActive]         = ImVec4(0.26f, 0.52f, 0.85f, 1.00f);
+    c[ImGuiCol_SliderGrab]           = ImVec4(0.28f, 0.58f, 0.94f, 1.00f);
+    c[ImGuiCol_SliderGrabActive]     = ImVec4(0.38f, 0.68f, 1.00f, 1.00f);
+    c[ImGuiCol_CheckMark]            = ImVec4(0.32f, 0.68f, 1.00f, 1.00f);
+    c[ImGuiCol_Tab]                  = ImVec4(0.11f, 0.13f, 0.16f, 1.00f);
+    c[ImGuiCol_TabHovered]           = ImVec4(0.22f, 0.46f, 0.74f, 0.90f);
+    c[ImGuiCol_TabSelected]          = ImVec4(0.18f, 0.38f, 0.64f, 1.00f);
+    c[ImGuiCol_Separator]            = ImVec4(0.18f, 0.21f, 0.26f, 1.00f);
 }
 
 }  // namespace
@@ -54,7 +130,7 @@ bool EditorUI::Initialize(GLFWwindow* window) {
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-    ApplyDarkTheme();
+    ApplyStudioDarkTheme();
 
     if (!ImGui_ImplGlfw_InitForOpenGL(window, true)) {
         core::LogError("Editor", "ImGui_ImplGlfw_InitForOpenGL failed.");
@@ -71,7 +147,7 @@ bool EditorUI::Initialize(GLFWwindow* window) {
 
     state_.assetBrowserDir = std::filesystem::current_path();
     initialized_ = true;
-    core::LogInfo("Editor", "Dear ImGui editor initialized.");
+    core::LogInfo("Editor", "Dear ImGui Studio editor initialized.");
     return true;
 }
 
@@ -111,18 +187,19 @@ ViewportFrameInfo EditorUI::Draw(
     }
 
     if (ImGui::BeginMainMenuBar()) {
-        DrawMenuBar(scene, cameraController, history);
+        DrawMenuBar(scene, cameraController, timeline, history);
         ImGui::EndMainMenuBar();
     }
 
     const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
     const ImVec2 workPos = mainViewport->WorkPos;
-    const ImVec2 workSize = mainViewport->WorkSize;
+    constexpr float statusBarHeight = 26.0f;
+    const ImVec2 workSize(mainViewport->WorkSize.x, std::max(100.0f, mainViewport->WorkSize.y - statusBarHeight));
     const ImGuiCond layoutCond = state_.resetLayoutRequested ? ImGuiCond_Always : ImGuiCond_FirstUseEver;
 
-    const float leftW = workSize.x * 0.20f;
-    const float rightW = workSize.x * 0.25f;
-    const float bottomH = workSize.y * 0.28f;
+    const float leftW = workSize.x * 0.21f;
+    const float rightW = workSize.x * 0.26f;
+    const float bottomH = workSize.y * 0.29f;
     const float centerW = std::max(100.0f, workSize.x - leftW - rightW);
     const float topH = std::max(100.0f, workSize.y - bottomH);
 
@@ -160,6 +237,7 @@ ViewportFrameInfo EditorUI::Draw(
         DrawExportDialog();
     }
 
+    DrawStatusBar(scene, timeline, deltaTime);
     state_.resetLayoutRequested = false;
     return viewportInfo;
 }
@@ -180,12 +258,53 @@ bool EditorUI::WantsKeyboardCapture() const {
     return initialized_ && ImGui::GetIO().WantCaptureKeyboard;
 }
 
-void EditorUI::DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraController, core::CommandHistory* history) {
+void EditorUI::DrawMenuBar(
+    scene::Scene& scene,
+    scene::CameraController& cameraController,
+    video::Timeline* timeline,
+    core::CommandHistory* history
+) {
     if (ImGui::BeginMenu("File")) {
         if (ImGui::MenuItem("New Empty Scene")) {
             scene.Clear();
             state_.statusMessage = "Cleared scene.";
         }
+        if (ImGui::BeginMenu("New From Template")) {
+            auto loadPreset = [&](procedural::EnvironmentPreset preset, const char* label, renderer::VisualStyle style) {
+                scene.Clear();
+                if (timeline != nullptr) {
+                    timeline->GetTracks().clear();
+                    timeline->SetPlayheadTime(0.0f);
+                    timeline->SetSelectedClip(0);
+                }
+                const auto floorId = scene.CreateObject("Ground");
+                if (auto* floor = scene.FindObject(floorId)) {
+                    floor->transform.SetPosition({0.0f, -0.05f, 0.0f});
+                    floor->render.meshType = scene::PrimitiveMeshType::Plane;
+                    floor->render.baseColor = {0.36f, 0.48f, 0.34f};
+                    floor->render.useVertexColor = false;
+                    floor->render.useCheckerTexture = true;
+                }
+                const auto res = procedural::WorldGenerator::GenerateEnvironmentPreset(scene, timeline, preset, 1337u);
+                scene.SetSelectedObject(res.heroRig.rootId);
+                state_.envSettings.style = style;
+                state_.statusMessage = std::string("Loaded template: ") + label;
+            };
+            if (ImGui::MenuItem("Minecraft Survival Camp")) {
+                loadPreset(procedural::EnvironmentPreset::SurvivalCamp, "Survival Camp", renderer::VisualStyle::MinecraftVoxel);
+            }
+            if (ImGui::MenuItem("Forest Biome")) {
+                loadPreset(procedural::EnvironmentPreset::ForestBiome, "Forest Biome", renderer::VisualStyle::Cartoon3D);
+            }
+            if (ImGui::MenuItem("Abandoned City")) {
+                loadPreset(procedural::EnvironmentPreset::AbandonedCity, "Abandoned City", renderer::VisualStyle::RealisticLit);
+            }
+            if (ImGui::MenuItem("Desert Outpost")) {
+                loadPreset(procedural::EnvironmentPreset::DesertOutpost, "Desert Outpost", renderer::VisualStyle::AnimeCel);
+            }
+            ImGui::EndMenu();
+        }
+        ImGui::Separator();
         if (ImGui::MenuItem("Save Scene", "Ctrl+S")) {
             if (scene::SceneSerializer::SaveToFile(scene, state_.sceneFilePath)) {
                 state_.statusMessage = "Saved scene to " + state_.sceneFilePath;
@@ -237,6 +356,12 @@ void EditorUI::DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraC
         if (ImGui::MenuItem("Plane")) spawnPrimitive("Plane", scene::PrimitiveMeshType::Plane);
         if (ImGui::MenuItem("Quad")) spawnPrimitive("Quad", scene::PrimitiveMeshType::Quad);
         if (ImGui::MenuItem("Empty Object")) spawnPrimitive("Empty", scene::PrimitiveMeshType::None);
+        ImGui::Separator();
+        if (ImGui::MenuItem("Block Character Rig")) {
+            const auto rig = procedural::BlockCharacterBuilder::SpawnIntoScene(scene);
+            scene.SetSelectedObject(rig.rootId);
+            state_.statusMessage = "Spawned Block Character Rig";
+        }
         ImGui::EndMenu();
     }
 
@@ -250,23 +375,24 @@ void EditorUI::DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraC
         ImGui::MenuItem("Show Transform Gizmos", nullptr, &state_.showGizmos);
         if (ImGui::MenuItem("Reset Camera")) {
             cameraController.ResetCamera(scene.GetActiveCamera());
+            state_.statusMessage = "Camera reset";
         }
         if (ImGui::MenuItem("Reset Default Layout")) {
             state_.resetLayoutRequested = true;
         }
         ImGui::Separator();
         if (ImGui::BeginMenu("Visual Style")) {
-            if (ImGui::MenuItem("Realistic Cinematic", nullptr, state_.visualStyle == renderer::VisualStyle::RealisticLit)) {
-                state_.visualStyle = renderer::VisualStyle::RealisticLit;
+            if (ImGui::MenuItem("Realistic Cinematic", nullptr, state_.envSettings.style == renderer::VisualStyle::RealisticLit)) {
+                state_.envSettings.style = renderer::VisualStyle::RealisticLit;
             }
-            if (ImGui::MenuItem("Anime Cel + Outlines", nullptr, state_.visualStyle == renderer::VisualStyle::AnimeCel)) {
-                state_.visualStyle = renderer::VisualStyle::AnimeCel;
+            if (ImGui::MenuItem("Anime Cel + Outlines", nullptr, state_.envSettings.style == renderer::VisualStyle::AnimeCel)) {
+                state_.envSettings.style = renderer::VisualStyle::AnimeCel;
             }
-            if (ImGui::MenuItem("3D Cartoon", nullptr, state_.visualStyle == renderer::VisualStyle::Cartoon3D)) {
-                state_.visualStyle = renderer::VisualStyle::Cartoon3D;
+            if (ImGui::MenuItem("3D Cartoon", nullptr, state_.envSettings.style == renderer::VisualStyle::Cartoon3D)) {
+                state_.envSettings.style = renderer::VisualStyle::Cartoon3D;
             }
-            if (ImGui::MenuItem("Minecraft Voxel", nullptr, state_.visualStyle == renderer::VisualStyle::MinecraftVoxel)) {
-                state_.visualStyle = renderer::VisualStyle::MinecraftVoxel;
+            if (ImGui::MenuItem("Minecraft Voxel", nullptr, state_.envSettings.style == renderer::VisualStyle::MinecraftVoxel)) {
+                state_.envSettings.style = renderer::VisualStyle::MinecraftVoxel;
             }
             ImGui::EndMenu();
         }
@@ -279,9 +405,6 @@ void EditorUI::DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraC
         }
         ImGui::EndMenu();
     }
-
-    ImGui::Separator();
-    ImGui::TextDisabled("Objects: %zu | %s", scene.GetObjectCount(), state_.statusMessage.c_str());
 }
 
 void EditorUI::DrawHierarchyPanel(scene::Scene& scene) {
@@ -304,19 +427,26 @@ void EditorUI::DrawHierarchyPanel(scene::Scene& scene) {
         scene.SetSelectedObject(id);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Duplicate") && scene.GetSelectedObject() != scene::kInvalidObjectId) {
+    if (ImGui::Button("Dup") && scene.GetSelectedObject() != scene::kInvalidObjectId) {
         const scene::ObjectId copyId = scene.DuplicateObject(scene.GetSelectedObject(), true);
         if (copyId != scene::kInvalidObjectId) {
             scene.SetSelectedObject(copyId);
         }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Delete") && scene.GetSelectedObject() != scene::kInvalidObjectId) {
+    if (ImGui::Button("Del") && scene.GetSelectedObject() != scene::kInvalidObjectId) {
         scene.DestroyObject(scene.GetSelectedObject());
     }
 
+    ImGui::SetNextItemWidth(-28.0f);
+    ImGui::InputTextWithHint("##HierarchyFilter", "Search objects...", hierarchyFilter_, sizeof(hierarchyFilter_));
+    ImGui::SameLine();
+    if (ImGui::Button("X##ClearHier")) {
+        hierarchyFilter_[0] = '\0';
+    }
     ImGui::Separator();
 
+    ImGui::BeginChild("##HierarchyTreeScroll", ImVec2(0.0f, 0.0f), false);
     const std::vector<scene::ObjectId> roots = scene.GetRootObjectIds();
     for (scene::ObjectId rootId : roots) {
         DrawHierarchyNode(scene, rootId);
@@ -325,13 +455,20 @@ void EditorUI::DrawHierarchyPanel(scene::Scene& scene) {
     if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered()) {
         scene.SetSelectedObject(scene::kInvalidObjectId);
     }
+    ImGui::EndChild();
 
     ImGui::End();
 }
 
 void EditorUI::DrawHierarchyNode(scene::Scene& scene, scene::ObjectId id) {
-    const scene::SceneObject* obj = scene.FindObject(id);
+    scene::SceneObject* obj = scene.FindObject(id);
     if (obj == nullptr) {
+        return;
+    }
+
+    const bool matchesSelf = ContainsCaseInsensitive(obj->name, hierarchyFilter_);
+    const bool hasFilter = (hierarchyFilter_[0] != '\0');
+    if (hasFilter && !matchesSelf && obj->childrenIds.empty()) {
         return;
     }
 
@@ -339,16 +476,28 @@ void EditorUI::DrawHierarchyNode(scene::Scene& scene, scene::ObjectId id) {
     if (obj->childrenIds.empty()) {
         flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
     }
+    if (hasFilter) {
+        flags |= ImGuiTreeNodeFlags_DefaultOpen;
+    }
     if (scene.GetSelectedObject() == id) {
         flags |= ImGuiTreeNodeFlags_Selected;
+    }
+
+    if (!obj->enabled) {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.50f, 0.53f, 0.58f, 1.0f));
     }
 
     const bool opened = ImGui::TreeNodeEx(
         reinterpret_cast<void*>(static_cast<uintptr_t>(id)),
         flags,
-        "%s",
+        "%s %s",
+        MeshTypeBadge(obj->render.meshType),
         obj->name.c_str()
     );
+
+    if (!obj->enabled) {
+        ImGui::PopStyleColor();
+    }
 
     if (ImGui::IsItemClicked()) {
         scene.SetSelectedObject(id);
@@ -371,7 +520,9 @@ void EditorUI::DrawInspectorPanel(scene::Scene& scene) {
 
     scene::SceneObject* obj = scene.FindObject(scene.GetSelectedObject());
     if (obj != nullptr) {
-        ImGui::Text("Selected Object (ID: %llu)", static_cast<unsigned long long>(obj->id));
+        ImGui::TextColored(ImVec4(0.45f, 0.78f, 1.0f, 1.0f), "%s", obj->name.c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("(ID: %llu)", static_cast<unsigned long long>(obj->id));
         ImGui::Checkbox("Enabled", &obj->enabled);
 
         char nameBuf[128]{};
@@ -431,6 +582,24 @@ void EditorUI::DrawInspectorPanel(scene::Scene& scene) {
         ImGui::SliderFloat("Point Intensity", &pt.intensity, 0.0f, 5.0f);
     }
 
+    if (ImGui::CollapsingHeader("Environment & Post-FX")) {
+        const char* styleItems[] = {"Realistic Cinematic", "Anime Cel + Outlines", "3D Cartoon", "Minecraft Voxel"};
+        int styleIdx = static_cast<int>(state_.envSettings.style);
+        if (ImGui::Combo("Visual Style", &styleIdx, styleItems, 4)) {
+            state_.envSettings.style = static_cast<renderer::VisualStyle>(styleIdx);
+        }
+        ImGui::Checkbox("HDR Bloom", &state_.envSettings.bloomEnabled);
+        ImGui::SliderFloat("Bloom Intensity", &state_.envSettings.bloomIntensity, 0.0f, 1.5f);
+        ImGui::SliderFloat("Bloom Threshold", &state_.envSettings.bloomThreshold, 0.2f, 3.0f);
+        ImGui::Separator();
+        ImGui::Checkbox("Atmospheric Fog", &state_.envSettings.fogEnabled);
+        ImGui::ColorEdit3("Fog Color", &state_.envSettings.fogColor.x);
+        ImGui::SliderFloat("Fog Density", &state_.envSettings.fogDensity, 0.0f, 0.15f, "%.3f");
+        ImGui::Separator();
+        ImGui::SliderFloat("Exposure", &state_.envSettings.exposure, 0.3f, 2.5f);
+        ImGui::SliderFloat("Vignette", &state_.envSettings.vignetteStrength, 0.0f, 0.6f);
+    }
+
     ImGui::End();
 }
 
@@ -444,22 +613,33 @@ void EditorUI::DrawAssetBrowserPanel(scene::Scene& scene) {
         state_.assetBrowserDir = state_.assetBrowserDir.parent_path();
     }
     ImGui::SameLine();
-    ImGui::TextWrapped("%s", state_.assetBrowserDir.string().c_str());
+    ImGui::SetNextItemWidth(-1.0f);
+    ImGui::InputTextWithHint("##AssetFilter", "Filter files...", assetFilter_, sizeof(assetFilter_));
+    ImGui::TextDisabled("%s", state_.assetBrowserDir.string().c_str());
     ImGui::Separator();
 
+    ImGui::BeginChild("##AssetBrowserScroll", ImVec2(0.0f, 0.0f), false);
     std::error_code ec;
     for (const auto& entry : std::filesystem::directory_iterator(state_.assetBrowserDir, ec)) {
         const std::string name = entry.path().filename().string();
         if (name == ".git" || name == "build") {
             continue;
         }
+        if (!ContainsCaseInsensitive(name, assetFilter_)) {
+            continue;
+        }
         if (entry.is_directory()) {
-            if (ImGui::Selectable(("[DIR] " + name).c_str())) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.55f, 0.82f, 1.0f, 1.0f));
+            const bool clicked = ImGui::Selectable(("[DIR] " + name).c_str());
+            ImGui::PopStyleColor();
+            if (clicked) {
                 state_.assetBrowserDir = entry.path();
             }
         } else {
-            if (ImGui::Selectable(name.c_str())) {
-                if (entry.path().extension() == ".json") {
+            const auto ext = entry.path().extension().string();
+            const char* tag = (ext == ".json") ? "[SCENE]" : (ext == ".wav" ? "[WAV]" : "[FILE]");
+            if (ImGui::Selectable((std::string(tag) + " " + name).c_str())) {
+                if (ext == ".json") {
                     if (scene::SceneSerializer::LoadFromFile(entry.path().string(), scene)) {
                         state_.sceneFilePath = entry.path().string();
                         state_.statusMessage = "Loaded " + name;
@@ -468,6 +648,7 @@ void EditorUI::DrawAssetBrowserPanel(scene::Scene& scene) {
             }
         }
     }
+    ImGui::EndChild();
 
     ImGui::End();
 }
@@ -536,12 +717,14 @@ void EditorUI::DrawTimelinePanel(
 
     static float pixelsPerSecond = 80.0f;
 
+    ImGui::PushStyleColor(ImGuiCol_Button, state_.isPlaying ? ImVec4(0.72f, 0.45f, 0.12f, 1.0f) : ImVec4(0.16f, 0.52f, 0.24f, 1.0f));
     if (ImGui::Button(state_.isPlaying ? "Pause##TL" : "Play##TL")) {
         state_.isPlaying = !state_.isPlaying;
         if (animController != nullptr) {
             state_.isPlaying ? animController->Play() : animController->Pause();
         }
     }
+    ImGui::PopStyleColor();
     ImGui::SameLine();
     if (ImGui::Button("Stop##TL")) {
         state_.isPlaying = false;
@@ -559,7 +742,7 @@ void EditorUI::DrawTimelinePanel(
         if (animController != nullptr) animController->SetTime(timeline.GetPlayheadTime());
     }
     ImGui::SameLine();
-    ImGui::Text("Time: %s", timeline.FormatTimecode(timeline.GetPlayheadTime()).c_str());
+    ImGui::TextColored(ImVec4(0.45f, 0.85f, 1.0f, 1.0f), "%s", timeline.FormatTimecode(timeline.GetPlayheadTime()).c_str());
 
     ImGui::SameLine();
     if (ImGui::Button("Split") && timeline.GetSelectedClip() != 0) {
@@ -574,35 +757,38 @@ void EditorUI::DrawTimelinePanel(
         history->Redo();
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(110.0f);
+    ImGui::SetNextItemWidth(100.0f);
     ImGui::SliderFloat("Zoom", &pixelsPerSecond, 30.0f, 200.0f, "%.0f px/s");
 
     ImGui::Separator();
 
-    const float headerWidth = 150.0f;
-    const float rowHeight = 28.0f;
-    const float rulerHeight = 22.0f;
+    const float headerWidth = 175.0f;
+    const float rowHeight = 30.0f;
+    const float rulerHeight = 24.0f;
 
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     const ImVec2 avail = ImGui::GetContentRegionAvail();
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
-    // Ruler background
     const ImVec2 rulerMin(origin.x + headerWidth, origin.y);
     const ImVec2 rulerMax(origin.x + std::max(headerWidth + 50.0f, avail.x), origin.y + rulerHeight);
-    drawList->AddRectFilled(rulerMin, rulerMax, IM_COL32(35, 38, 45, 255));
+    drawList->AddRectFilled(rulerMin, rulerMax, IM_COL32(28, 32, 40, 255));
 
     const float totalSpanSec = std::max(10.0f, timeline.GetTotalDuration() + 2.0f);
-    for (int s = 0; s <= static_cast<int>(totalSpanSec); ++s) {
-        const float x = rulerMin.x + static_cast<float>(s) * pixelsPerSecond;
+    for (int halfSec = 0; halfSec <= static_cast<int>(totalSpanSec * 2.0f); ++halfSec) {
+        const float x = rulerMin.x + (static_cast<float>(halfSec) * 0.5f) * pixelsPerSecond;
         if (x > rulerMax.x) break;
-        drawList->AddLine(ImVec2(x, rulerMin.y), ImVec2(x, rulerMax.y), IM_COL32(90, 95, 110, 255));
-        char secLabel[16]{};
-        std::snprintf(secLabel, sizeof(secLabel), "%ds", s);
-        drawList->AddText(ImVec2(x + 3.0f, rulerMin.y + 3.0f), IM_COL32(200, 205, 215, 255), secLabel);
+        const bool isWhole = (halfSec % 2 == 0);
+        const float tickTop = isWhole ? rulerMin.y : (rulerMin.y + rulerHeight * 0.55f);
+        drawList->AddLine(ImVec2(x, tickTop), ImVec2(x, rulerMax.y),
+                          isWhole ? IM_COL32(105, 115, 135, 255) : IM_COL32(65, 72, 85, 255));
+        if (isWhole) {
+            char secLabel[16]{};
+            std::snprintf(secLabel, sizeof(secLabel), "%ds", halfSec / 2);
+            drawList->AddText(ImVec2(x + 4.0f, rulerMin.y + 3.0f), IM_COL32(210, 218, 232, 255), secLabel);
+        }
     }
 
-    // Click/drag on ruler to scrub playhead
     ImGui::SetCursorScreenPos(rulerMin);
     ImGui::InvisibleButton("##TimelineRulerScrub", ImVec2(rulerMax.x - rulerMin.x, rulerHeight));
     if (ImGui::IsItemActive()) {
@@ -614,44 +800,64 @@ void EditorUI::DrawTimelinePanel(
         }
     }
 
-    // Tracks
     float yCursor = origin.y + rulerHeight + 4.0f;
     for (auto& track : timeline.GetTracks()) {
         ImGui::SetCursorScreenPos(ImVec2(origin.x, yCursor));
         ImGui::PushID(static_cast<int>(track.id));
+        const char* trackTag = "[SCN]";
+        ImVec4 tagCol(0.38f, 0.72f, 1.0f, 1.0f);
+        if (track.type == video::TrackType::Animation) {
+            trackTag = "[ANM]";
+            tagCol = ImVec4(0.42f, 0.88f, 0.58f, 1.0f);
+        } else if (track.type == video::TrackType::Audio) {
+            trackTag = "[AUD]";
+            tagCol = ImVec4(0.95f, 0.68f, 0.28f, 1.0f);
+        }
+        ImGui::TextColored(tagCol, "%s", trackTag);
+        ImGui::SameLine();
         ImGui::Text("%s", track.name.c_str());
-        ImGui::SameLine(headerWidth - 62.0f);
-        if (ImGui::SmallButton(track.muted ? "M*" : "M")) track.muted = !track.muted;
+
+        ImGui::SameLine(headerWidth - 66.0f);
+        if (track.muted) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.52f, 0.12f, 1.0f));
+        if (ImGui::SmallButton("M")) track.muted = !track.muted;
+        if (track.muted) ImGui::PopStyleColor();
         ImGui::SameLine();
-        if (ImGui::SmallButton(track.soloed ? "S*" : "S")) track.soloed = !track.soloed;
+        if (track.soloed) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.58f, 0.82f, 1.0f));
+        if (ImGui::SmallButton("S")) track.soloed = !track.soloed;
+        if (track.soloed) ImGui::PopStyleColor();
         ImGui::SameLine();
-        if (ImGui::SmallButton(track.locked ? "L*" : "L")) track.locked = !track.locked;
+        if (track.locked) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.22f, 0.22f, 1.0f));
+        if (ImGui::SmallButton("L")) track.locked = !track.locked;
+        if (track.locked) ImGui::PopStyleColor();
 
         const ImVec2 laneMin(origin.x + headerWidth, yCursor);
         const ImVec2 laneMax(rulerMax.x, yCursor + rowHeight - 2.0f);
-        drawList->AddRectFilled(laneMin, laneMax, IM_COL32(26, 28, 34, 255));
+        drawList->AddRectFilled(laneMin, laneMax, IM_COL32(22, 25, 31, 255), 2.0f);
 
         for (const auto& clip : track.clips) {
             const float x0 = laneMin.x + clip.startTime * pixelsPerSecond;
             const float x1 = laneMin.x + (clip.startTime + clip.duration) * pixelsPerSecond;
             const ImVec2 cMin(x0, laneMin.y + 2.0f);
-            const ImVec2 cMax(std::max(x0 + 6.0f, x1), laneMax.y - 2.0f);
+            const ImVec2 cMax(std::max(x0 + 8.0f, x1), laneMax.y - 2.0f);
 
             const ImU32 fillCol = IM_COL32(
                 static_cast<int>(clip.colorR * 255.0f),
                 static_cast<int>(clip.colorG * 255.0f),
                 static_cast<int>(clip.colorB * 255.0f),
-                220
+                225
             );
-            drawList->AddRectFilled(cMin, cMax, fillCol, 3.0f);
+            drawList->AddRectFilled(cMin, cMax, fillCol, 4.0f);
             const bool selected = (timeline.GetSelectedClip() == clip.id);
-            drawList->AddRect(cMin, cMax, selected ? IM_COL32(255, 220, 80, 255) : IM_COL32(20, 22, 26, 255), 3.0f, 0, selected ? 2.0f : 1.0f);
-            drawList->AddText(ImVec2(cMin.x + 5.0f, cMin.y + 4.0f), IM_COL32(255, 255, 255, 255), clip.name.c_str());
+            drawList->AddRect(cMin, cMax, selected ? IM_COL32(255, 224, 90, 255) : IM_COL32(18, 20, 25, 255), 4.0f, 0, selected ? 2.0f : 1.0f);
+            drawList->AddText(ImVec2(cMin.x + 6.0f, cMin.y + 5.0f), IM_COL32(255, 255, 255, 255), clip.name.c_str());
 
             ImGui::SetCursorScreenPos(cMin);
             ImGui::InvisibleButton(("##Clip" + std::to_string(clip.id)).c_str(), ImVec2(cMax.x - cMin.x, cMax.y - cMin.y));
             if (ImGui::IsItemClicked()) {
                 timeline.SetSelectedClip(clip.id);
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("%s\nStart: %.2fs | Duration: %.2fs", clip.name.c_str(), clip.startTime, clip.duration);
             }
         }
 
@@ -659,18 +865,55 @@ void EditorUI::DrawTimelinePanel(
         yCursor += rowHeight;
     }
 
-    // Playhead line across all tracks
     const float playheadX = rulerMin.x + timeline.GetPlayheadTime() * pixelsPerSecond;
     if (playheadX >= rulerMin.x && playheadX <= rulerMax.x) {
+        drawList->AddTriangleFilled(
+            ImVec2(playheadX - 6.0f, rulerMin.y),
+            ImVec2(playheadX + 6.0f, rulerMin.y),
+            ImVec2(playheadX, rulerMin.y + 9.0f),
+            IM_COL32(245, 78, 78, 255)
+        );
         drawList->AddLine(
             ImVec2(playheadX, rulerMin.y),
             ImVec2(playheadX, std::max(rulerMax.y, yCursor)),
-            IM_COL32(240, 75, 75, 255),
+            IM_COL32(245, 78, 78, 255),
             2.0f
         );
     }
 
     ImGui::End();
+}
+
+void EditorUI::DrawStatusBar(const scene::Scene& scene, const video::Timeline* timeline, float deltaTime) {
+    const ImGuiViewport* vp = ImGui::GetMainViewport();
+    constexpr float barH = 26.0f;
+    ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x, vp->WorkPos.y + vp->WorkSize.y - barH), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x, barH), ImGuiCond_Always);
+
+    const ImGuiWindowFlags flags =
+        ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
+
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 4.0f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.06f, 0.07f, 0.09f, 1.00f));
+    if (ImGui::Begin("##FrameFlowStatusBar", nullptr, flags)) {
+        const float fps = (deltaTime > 0.0001f) ? (1.0f / deltaTime) : 0.0f;
+        const float ms = deltaTime * 1000.0f;
+        ImGui::TextColored(ImVec4(0.35f, 0.75f, 1.0f, 1.0f), "[%s]", VisualStyleLabel(state_.envSettings.style));
+        ImGui::SameLine();
+        ImGui::TextDisabled("| Objects: %zu", scene.GetObjectCount());
+        if (timeline != nullptr) {
+            ImGui::SameLine();
+            ImGui::TextDisabled("| %s", timeline->FormatTimecode(timeline->GetPlayheadTime()).c_str());
+        }
+        ImGui::SameLine();
+        ImGui::TextDisabled("| %.1f FPS (%.2f ms)", fps, ms);
+        ImGui::SameLine();
+        ImGui::Text("| %s", state_.statusMessage.c_str());
+    }
+    ImGui::End();
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar();
 }
 
 ViewportFrameInfo EditorUI::DrawViewportPanel(
@@ -689,17 +932,15 @@ ViewportFrameInfo EditorUI::DrawViewportPanel(
         return info;
     }
 
-    ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + 6.0f, ImGui::GetCursorPosY() + 4.0f));
+    ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + 8.0f, ImGui::GetCursorPosY() + 5.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button, state_.isPlaying ? ImVec4(0.72f, 0.45f, 0.12f, 1.0f) : ImVec4(0.16f, 0.52f, 0.24f, 1.0f));
     if (ImGui::Button(state_.isPlaying ? "Pause" : "Play")) {
         state_.isPlaying = !state_.isPlaying;
         if (animController != nullptr) {
-            if (state_.isPlaying) {
-                animController->Play();
-            } else {
-                animController->Pause();
-            }
+            state_.isPlaying ? animController->Play() : animController->Pause();
         }
     }
+    ImGui::PopStyleColor();
     ImGui::SameLine();
     if (ImGui::Button("Stop") && animController != nullptr) {
         state_.isPlaying = false;
@@ -708,9 +949,17 @@ ViewportFrameInfo EditorUI::DrawViewportPanel(
     ImGui::SameLine();
     ImGui::Checkbox("Gizmos", &state_.showGizmos);
 
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(115.0f);
+    const char* styleItems[] = {"Realistic", "Anime Cel", "Cartoon 3D", "Minecraft"};
+    int styleIdx = static_cast<int>(state_.envSettings.style);
+    if (ImGui::Combo("##ViewportStyle", &styleIdx, styleItems, 4)) {
+        state_.envSettings.style = static_cast<renderer::VisualStyle>(styleIdx);
+    }
+
     if (animController != nullptr && animController->GetDuration() > 0.0f) {
         ImGui::SameLine();
-        ImGui::SetNextItemWidth(160.0f);
+        ImGui::SetNextItemWidth(130.0f);
         float t = animController->GetTime();
         if (ImGui::SliderFloat("##AnimScrub", &t, 0.0f, animController->GetDuration(), "t=%.2fs")) {
             animController->SetTime(t);
@@ -719,7 +968,7 @@ ViewportFrameInfo EditorUI::DrawViewportPanel(
 
     ImGui::SameLine();
     const float fps = (deltaTime > 0.0001f) ? (1.0f / deltaTime) : 0.0f;
-    ImGui::TextDisabled("| %.1f FPS | RMB: Fly, LMB-Drag: Orbit, Scroll: Zoom", fps);
+    ImGui::TextDisabled("| %.0f FPS", fps);
 
     const ImVec2 avail = ImGui::GetContentRegionAvail();
     info.width = std::max(1, static_cast<int>(avail.x));

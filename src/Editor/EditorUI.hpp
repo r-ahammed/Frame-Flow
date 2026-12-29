@@ -39,7 +39,7 @@ struct EditorState {
     bool requestExit = false;
     bool resetLayoutRequested = false;
 
-    renderer::VisualStyle visualStyle = renderer::VisualStyle::RealisticLit;
+    renderer::RenderEnvironmentSettings envSettings{};
     video::ExportSettings exportSettings;
     std::string sceneFilePath = "default_scene.ffscene.json";
     std::string statusMessage = "Ready";
@@ -47,7 +47,7 @@ struct EditorState {
 };
 
 /**
- * @brief Dear ImGui Docking editor interface (Viewport, Hierarchy, Inspector, Asset Browser, Menus).
+ * @brief Dear ImGui studio editor interface (Viewport, Hierarchy, Inspector, Asset Browser, Timeline, Status Bar).
  */
 class EditorUI {
 public:
@@ -79,13 +79,19 @@ public:
     bool WantsKeyboardCapture() const;
 
 private:
-    void DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraController, core::CommandHistory* history);
+    void DrawMenuBar(
+        scene::Scene& scene,
+        scene::CameraController& cameraController,
+        video::Timeline* timeline,
+        core::CommandHistory* history
+    );
     void DrawHierarchyPanel(scene::Scene& scene);
     void DrawHierarchyNode(scene::Scene& scene, scene::ObjectId id);
     void DrawInspectorPanel(scene::Scene& scene);
     void DrawAssetBrowserPanel(scene::Scene& scene);
     void DrawExportDialog();
     void DrawTimelinePanel(video::Timeline& timeline, animation::AnimationController* animController, core::CommandHistory* history);
+    void DrawStatusBar(const scene::Scene& scene, const video::Timeline* timeline, float deltaTime);
     ViewportFrameInfo DrawViewportPanel(
         animation::AnimationController* animController,
         unsigned int viewportTextureId,
@@ -93,6 +99,8 @@ private:
     );
 
     EditorState state_;
+    char hierarchyFilter_[128]{};
+    char assetFilter_[128]{};
     bool initialized_ = false;
 };
 

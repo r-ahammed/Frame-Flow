@@ -37,7 +37,7 @@
 
 - **Current track:** Track 10 — Character & Rigging / Track 13 — Weather & Realistic Cinematic Engine
 - **Current project:** Project 85 — Rigging Support (2-bone IK) / Project 111 — Weather System
-- **Current task:** Implemented and verified `AudioMixer` (`Projects 71`, `117`, `120` foundation): offline multi-track 16-bit PCM WAV mixer with linear sample-rate resampling, `startTimeSeconds`/`inOffsetSeconds` synchronization, stereo panning, and fade-in/fade-out envelopes. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Current task:** Upgraded the Dear ImGui Studio GUI (`EditorUI`): Studio Dark Theme (`ApplyStudioDarkTheme`), bottom Status Bar, Viewport Style quick-switcher, Environment & Post-FX Inspector (Bloom, Fog, Exposure, Vignette), Hierarchy & Asset Browser search filters + type badges, `File -> New From Template` (`Survival Camp`, `Forest Biome`, `Abandoned City`, `Desert Outpost`), and enhanced Timeline ruler sub-ticks, playhead cap, track type tags, and clip tooltips. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
 - **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager`, Dear ImGui editor, and FFmpeg MP4 export verified.
 - **Last completed project:** Project 117 — Audio Engine (29-12-2026)
 - **Next project:** Project 85 — Rigging Support (2-bone IK solver)
@@ -1575,6 +1575,46 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Bugs fixed:** None.
 - **Remaining issues:** Visual audio automation curve editor and 2-bone IK solver remain pending.
 - **Decisions made:** Implemented `AudioMixer` as pure standard C++ offline PCM mixing so audio rendering and unit testing remain deterministic and independent of audio hardware availability.
+- **Next recommended task:** Track 10 — Project 85: Rigging Support (`Skeleton::SolveTwoBoneIK`).
+- **Overall task status:** COMPLETED (93 / 136 projects completed, 68.4%).
+
+### Session ID: SESSION-29-12-2026-028
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 4 (28–35) GUI Polish
+- **Project name:** FRAMEFLOW Studio GUI Upgrade
+- **Task assigned:** Improve the FRAMEFLOW Dear ImGui editor GUI ("improve the gui").
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (linked `FrameFlowProcedural` into `FrameFlowEditor`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (synced full `RenderEnvironmentSettings` from `EditorState`)
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Studio Dark Theme (`ApplyStudioDarkTheme`) with rounded frames, crisp 1px borders, and electric cyan-blue accents.
+  - Bottom `StatusBar` showing active visual style, object count, timecode, FPS/ms, and status message.
+  - `3D Viewport` toolbar with color-coded Play/Pause, Stop, Gizmos, live Visual Style combo, animation scrub slider, and FPS readout.
+  - `Properties Inspector` `Environment & Post-FX` section exposing live Bloom, Atmospheric Fog, Exposure, and Vignette controls.
+  - `Scene Hierarchy` and `Asset Browser` live search filters + type badges (`[CUBE]`, `[SPH]`, `[DIR]`, `[SCENE]`, `[WAV]`).
+  - `File -> New From Template` (`Minecraft Survival Camp`, `Forest Biome`, `Abandoned City`, `Desert Outpost`) and `Create -> Block Character Rig`.
+  - `Timeline` 0.5s ruler sub-ticks, red playhead triangle cap, `[SCN]`/`[ANM]`/`[AUD]` badges, colored `M`/`S`/`L` buttons, and clip hover tooltips.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`20/20` tests passed in 2.21s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `20/20` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 20`, `ErrLen=0`).
+- **Bugs discovered:** Initial compile used `ImGuiCol_TabActive` (renamed to `ImGuiCol_TabSelected` in Dear ImGui 1.93) and `timeline->Clear()`; fixed immediately.
+- **Bugs fixed:** Switched to `ImGuiCol_TabSelected` and `timeline->GetTracks().clear()`.
+- **Remaining issues:** None.
+- **Decisions made:** Synced full `RenderEnvironmentSettings` from `EditorState` into `Application` so users can tune Bloom, Fog, Exposure, and Visual Style live in the GUI.
 - **Next recommended task:** Track 10 — Project 85: Rigging Support (`Skeleton::SolveTwoBoneIK`).
 - **Overall task status:** COMPLETED (93 / 136 projects completed, 68.4%).
 

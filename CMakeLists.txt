@@ -209,6 +209,7 @@ target_link_libraries(FrameFlowEditor
         FrameFlowScene
         FrameFlowAnimation
         FrameFlowVideo
+        FrameFlowProcedural
     PRIVATE
         glfw
 )

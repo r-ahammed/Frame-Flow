@@ -259,7 +259,7 @@ int Application::Run() {
         }
 
         scene.UpdateWorldTransforms();
-        envSettings.style = editor.GetState().visualStyle;
+        envSettings = editor.GetState().envSettings;
 
         if (lastViewportInfo.width > 0 && lastViewportInfo.height > 0) {
             hdrSceneFbo.Resize(lastViewportInfo.width, lastViewportInfo.height);
@@ -357,7 +357,7 @@ int Application::Run() {
                             std::sin(timeSec * 0.8f) * 3.0f
                         );
                         scene.UpdateWorldTransforms();
-        envSettings.style = editor.GetState().visualStyle;
+        envSettings = editor.GetState().envSettings;
 
                         const math::Mat4 expLightSpace = renderer_.ComputeLightSpaceMatrix(dirLight);
                         renderer_.BeginShadowPass();
