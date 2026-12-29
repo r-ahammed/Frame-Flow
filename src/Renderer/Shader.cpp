@@ -93,6 +93,12 @@ void Shader::Unbind() const {
     glUseProgram(0);
 }
 
+void Shader::SetInt(const char* name, int value) const {
+    if (programId_ != 0) {
+        glUniform1i(glGetUniformLocation(programId_, name), value);
+    }
+}
+
 void Shader::SetFloat(const char* name, float value) const {
     if (programId_ != 0) {
         glUniform1f(glGetUniformLocation(programId_, name), value);
@@ -108,6 +114,12 @@ void Shader::SetVec3(const char* name, float x, float y, float z) const {
 void Shader::SetVec4(const char* name, float x, float y, float z, float w) const {
     if (programId_ != 0) {
         glUniform4f(glGetUniformLocation(programId_, name), x, y, z, w);
+    }
+}
+
+void Shader::SetMat3(const char* name, const float* columnMajor9) const {
+    if (programId_ != 0 && columnMajor9 != nullptr) {
+        glUniformMatrix3fv(glGetUniformLocation(programId_, name), 1, GL_FALSE, columnMajor9);
     }
 }
 

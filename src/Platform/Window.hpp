@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Platform/Input.hpp"
+
 #include <functional>
 #include <string>
 
@@ -14,7 +16,7 @@ struct WindowConfig {
 };
 
 /**
- * @brief Manages the native OS window, OpenGL 4.5 context, and event polling via GLFW/GLAD.
+ * @brief Manages the native OS window, OpenGL 4.5 context, and input/event polling via GLFW/GLAD.
  */
 class Window {
 public:
@@ -28,26 +30,21 @@ public:
     Window(Window&&) = delete;
     Window& operator=(Window&&) = delete;
 
-    /**
-     * @brief Initializes GLFW, creates an OpenGL 4.5 Core window, and loads GLAD.
-     */
     bool Initialize(const WindowConfig& config);
-
-    /**
-     * @brief Destroys the window and terminates GLFW if initialized by this instance.
-     */
     void Shutdown();
 
     bool IsValid() const { return window_ != nullptr; }
     bool ShouldClose() const;
     void RequestClose();
 
-    /**
-     * @brief Polls or waits for pending OS/window events. Pass 0.0 for continuous rendering.
-     */
     void PollEvents(double timeoutSeconds = 0.0);
     void SwapBuffers() const;
     double GetTimeSeconds() const;
+
+    /**
+     * @brief Samples keyboard/mouse state and consumes per-frame mouse/scroll deltas.
+     */
+    InputState PollInputState();
 
     void SetResizeCallback(ResizeCallback callback);
 
@@ -58,12 +55,18 @@ public:
 private:
     static void OnGlfwError(int errorCode, const char* description);
     static void OnFramebufferResize(GLFWwindow* handle, int width, int height);
+    static void OnScroll(GLFWwindow* handle, double xOffset, double yOffset);
 
     GLFWwindow* window_ = nullptr;
     int width_ = 0;
     int height_ = 0;
     bool glfwInitialized_ = false;
     ResizeCallback resizeCallback_;
+
+    bool firstMouseSample_ = true;
+    double lastMouseX_ = 0.0;
+    double lastMouseY_ = 0.0;
+    float pendingScrollY_ = 0.0f;
 };
 
 }  // namespace frameflow::platform

@@ -1,0 +1,25 @@
+#pragma once
+
+#include "Core/Math.hpp"
+#include "Renderer/Shader.hpp"
+#include "Renderer/Texture2D.hpp"
+
+namespace frameflow::renderer {
+
+/**
+ * @brief Binds a shared Shader, optional diffuse & normal Texture2D maps, and Blinn-Phong surface parameters.
+ */
+struct Material {
+    const Shader* shader = nullptr;
+    const Texture2D* diffuseTexture = nullptr;
+    const Texture2D* normalTexture = nullptr;
+
+    math::Vec3 baseColor{1.0f, 1.0f, 1.0f};
+    float specularStrength = 0.5f;
+    float shininess = 32.0f;
+    bool useVertexColor = true;
+
+    void Bind(const Texture2D& fallbackWhiteTexture, const Texture2D* fallbackNormalTexture = nullptr) const;
+};
+
+}  // namespace frameflow::renderer

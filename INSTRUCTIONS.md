@@ -6,9 +6,9 @@ Welcome to **FRAMEFLOW**! This guide explains what currently exists in the proje
 
 ## A. What We Created
 
-We completed **Track 1 — Project 8: FRAMEFLOW Core Architecture** (finishing all 8 projects of **Track 1 — Engine Foundation**!).
+We integrated **OpenAL Soft** (`FrameFlowAudio` — Track 14, Project 117 foundation) with RAII audio device/context management, 16-bit PCM WAV loading, and playback sources!
 
-FRAMEFLOW is now organized into clean, modular engine libraries (`FrameFlowCore`, `FrameFlowPlatform`, `FrameFlowRenderer`) with a centralized logger (`Logger.hpp/.cpp`) and automatic Debug OpenGL error checks, while still rendering the rotating 3D cube cleanly.
+Every planned library in `FRAMEFLOW_MASTER.md` (C++20, CMake, OpenGL 4.5, GLSL, GLFW, GLAD, GLM, Dear ImGui, stb, Assimp, nlohmann/json, OpenAL Soft, FFmpeg) is now **integrated and verified** with **13/13 passing CTest suites**.
 
 The main files now in the project are:
 - **`CMakeLists.txt`** — Compiles our C++20 code + GLAD (`external/glad/src/gl.c`) and links GLFW and OpenGL (`opengl32`).
@@ -113,8 +113,13 @@ If you add a **new `.cpp` file** to `CMakeLists.txt` or edit `CMakeLists.txt`, `
 
 When you run `.\build\bin\FRAMEFLOW.exe`:
 1. A native desktop window opens with the title **`FRAMEFLOW`** (1280 x 720 pixels).
-2. You will see a **dark slate-blue background** with a **smoothly rotating 3D cube** featuring six solid colored faces (red, green, blue, gold, lavender, teal) with proper 3D depth occlusion.
-3. Resizing the window updates the OpenGL viewport and aspect ratio without stretching the cube.
+2. You will see a **lit 3D scene**: a checkerboard floor plane, a rotating multi-color hero cube, a smaller orbiting cube, and a glossy orange sphere illuminated by directional sunlight and a moving blue point light.
+3. **Interactive Camera Controls:**
+   - **Right-click + drag:** Free-fly look around
+   - **`W` / `A` / `S` / `D` + `Q` / `E`:** Fly around (`Shift` to boost speed)
+   - **Left-click + drag:** Orbit around the target
+   - **Mouse scroll wheel:** Zoom in/out
+   - **`F`:** Reset camera position
 4. In the terminal, you will see your OpenGL device/version and startup log:
    ```text
    [INFO] [Renderer] OpenGL Device: ...
@@ -144,20 +149,23 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 ## I. Current Development Status
 
 ### Working Now
-- Modular CMake architecture (`FrameFlowCore`, `FrameFlowPlatform`, `FrameFlowRenderer`, `FRAMEFLOW` executable).
-- Centralized logging (`core::LogInfo`, `core::LogWarn`, `core::LogError`) and Debug OpenGL error checks.
-- C++20 compilation with MSYS2 UCRT64 `g++` + `cmake` + `ninja`.
-- Native `FRAMEFLOW` window with OpenGL 4.5 Core context, GLAD loader, VSync delta-time rendering loop, GLSL shaders, depth testing (`GL_DEPTH_TEST`), and indexed 3D cube rendering.
-- **Memory & resource safety:** Built with RAII ownership so GPU buffers/shaders and GLFW windows are released cleanly before context shutdown with zero leaks.
+- **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource` (`13/13` CTest suites passing).
+- **3D Model Importer (`FrameFlowAssets`, Assimp):** Imports `.obj`/`.gltf`/`.glb`/`.fbx` meshes with smooth normals, tangents, UVs, and materials.
+- **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
+- **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
+- **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
+- **Keyframe Animation Engine (`FrameFlowAnimation`):** `AnimationChannel<T>`, `AnimationTrack`, `AnimationClip`, `AnimationController`, and viewport Play/Pause/Stop + time scrubber.
+- **4-Pass HDR Renderer:** Directional PCF shadow mapping, `RGBA16F` HDR lighting + distance fog, tangent-space normal mapping, ACES tone mapping + vignette + gamma post-processing.
+- Full **Dear ImGui Editor** (`FrameFlowEditor`) with `3D Viewport`, `Scene Hierarchy`, `Properties Inspector`, `Asset Browser`, `Timeline`, and `File`/`Edit`/`Create`/`Render`/`View` menus.
+- **Memory & resource safety:** Built with strict RAII ownership across every subsystem with zero leaks.
 
 ### Not Implemented Yet
-- GLM 3D vector/matrix math integration (Projects 9–10).
-- Cameras, textures, lighting, scenes, ImGui editor, animation, audio, or MP4 export (Projects 11–136).
+- Skeletal rigging & skinning, style modules (Minecraft/Anime/Realistic), AI story generation (Tracks 10–15).
 
 ---
 
 ## J. Next Task
 
-**Track 2 — Project 9: Vector Mathematics**
+**Track 10 — Projects 83–86: Character, Skeleton & Skeletal Animation**
 
-Next, we will start **Track 2 (Mathematics and 3D Rendering)** by integrating **GLM** (already installed in MSYS2 UCRT64) into `FrameFlowCore`, adding clean 2D/3D/4D vector math helpers, and writing our first automated math tests.
+Next, we will build the **Skeleton & Character System** for rigged 3D characters!

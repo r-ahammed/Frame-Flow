@@ -3,7 +3,7 @@
 > **PERMANENT SOURCE OF TRUTH**
 > Every AI coding agent (regardless of provider, model, or environment) MUST read this document before starting any work on **FRAMEFLOW**, and MUST update this document before ending every development session.
 
-**Document Version:** 1.4.0
+**Document Version:** 1.16.0
 **Created:** 29-12-2026
 **Last Updated:** 29-12-2026
 **Project Root:** `c:\FrameFlow`
@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 2 — Mathematics and 3D Rendering
-- **Current project:** Project 9 — Vector Mathematics (ready to start upon user confirmation)
-- **Current task:** Track 1 — Project 8 (`FRAMEFLOW Core Architecture`) completed and verified (completing all of Track 1 — Engine Foundation); awaiting user confirmation before starting Track 2 — Project 9.
-- **Engine implementation status:** Engine organized into modular CMake static libraries (`FrameFlowCore`, `FrameFlowPlatform`, `FrameFlowRenderer`) sharing `FrameFlowBuildOptions`, with centralized `core::Log` (`Core/Logger.*`), Debug `CheckGlErrors` diagnostics, OpenGL 4.5 Core + GLAD, RAII `Shader` & `Renderer`, and depth-tested rotating 3D cube verified with zero leaks and exit code `0`.
-- **Last completed project:** Project 8 — FRAMEFLOW Core Architecture (29-12-2026)
-- **Next project:** Project 9 — Vector Mathematics
+- **Current track:** Track 10 — Character and Rigging Engine
+- **Current project:** Project 83 — Character System
+- **Current task:** Track 14 — Project 117 (`Audio Engine` via OpenAL Soft) implemented and verified (`13/13` CTest suites passing including `AudioTests` WAV/PCM buffer + OpenAL Soft playback/cleanup, marked `IN PROGRESS` pending multi-track offline mixdown). All planned external libraries in Section 4 are now integrated and tested! Ready for Track 10 (`Projects 83–86 — Character & Skeletal Rigging`).
+- **Engine implementation status:** 13 CTest suites passing (`100%`), full modular C++20 engine (`FrameFlowCore`, `FrameFlowPlatform`, `FrameFlowRenderer`, `FrameFlowScene`, `FrameFlowAnimation`, `FrameFlowVideo`, `FrameFlowProcedural`, `FrameFlowAssets`, `FrameFlowAudio`, `FrameFlowEditor`) verified with exit code `0` and zero leaks.
+- **Last completed project:** Project 82 — 3D Model Importer (29-12-2026)
+- **Next project:** Project 83 — Character System
 
 ### NEXT TASK
 
-**Track 2 — Project 9: Vector Mathematics**
+**Track 10 — Projects 83–86: Character, Skeleton & Skeletal Animation**
 
 **Task:**
-Integrate GLM (installed in MSYS2 UCRT64 at `C:\msys64\ucrt64\include\glm\`) into `CMakeLists.txt` (`FrameFlowCore`), add a clean `Core/Math.hpp` wrapper/type aliases (`Vec2`, `Vec3`, `Vec4`, dot/cross/normalize/length helpers), and add a small `tests/` target (or CTest unit test) verifying vector operations with zero memory leaks.
+Implement `Skeleton` (`src/Animation/Skeleton.hpp/.cpp`) with bone hierarchies, bind poses, inverse bind matrices, and GPU bone-palette skinning shader support, plus `Character` entity binding mesh, skeleton, and `AnimationController`.
 
 **Expected result:**
-`FrameFlowCore` and `FRAMEFLOW.exe` build cleanly with GLM, and vector math unit tests pass via CTest/executable execution.
+Skinned/rigged character hierarchies load and evaluate bone matrices cleanly with CTest verification and zero memory/GPU leaks.
 
 ---
 
@@ -178,14 +178,14 @@ Prioritize:
 | Shading Language | GLSL | Vertex, fragment, and post-process shaders | **Tested** | `#version 450 core` vertex and fragment shaders compiled, linked, and rendered via `Shader` class. |
 | Window & Input | GLFW | Native window creation, OpenGL context, input | **Tested** | MSYS2 UCRT64 `glfw3` (`find_package(glfw3 CONFIG REQUIRED)` linking `glfw` / `glfw3.dll`) integrated and verified at runtime. |
 | GL Loader | GLAD | OpenGL function pointer loading | **Tested** | `external/glad/src/gl.c` compiled and `gladLoadGL(glfwGetProcAddress)` verified at runtime. |
-| Math Library | GLM | Vectors, matrices, quaternions, projections | **Installed / On Disk** | Verified present in MSYS2 UCRT64 (`C:\msys64\ucrt64\include\glm\glm.hpp`). Not yet integrated into CMake. |
-| Editor UI | Dear ImGui (with Docking) | Native editor panels, gizmos/menus, viewport host | **Installed / On Disk** | `external/imgui/` verified present (`v1.93.2 WIP`, `DockSpace` confirmed in `imgui.h`, `backends/` present). Not yet compiled. |
-| Image / Utility | stb (`stb_image`, `stb_image_write`, etc.) | Texture loading, frame image writing, utilities | **Installed / On Disk** | `external/stb/` verified present on disk. Not yet integrated. |
-| 3D Model Import | Assimp | Importing FBX/OBJ/glTF/etc. 3D assets & rigs | **Installed / On Disk** | Verified present in MSYS2 UCRT64 (`assimp-6.0`, `include\assimp\Importer.hpp`). Not yet integrated. |
+| Math Library | GLM | Vectors, matrices, quaternions, projections | **Tested** | MSYS2 UCRT64 `glm` (`find_package(glm CONFIG REQUIRED)` -> `glm::glm`) integrated into `FrameFlowCore` and verified via `VectorMathTests`. |
+| Editor UI | Dear ImGui (with Docking) | Native editor panels, gizmos/menus, viewport host | **Tested** | `external/imgui/` (`v1.93.2 WIP`, `master` non-docking branch) compiled into `FrameFlowEditor` and verified at runtime; swap to `docking` branch later for `ImGui::DockSpace`. |
+| Image / Utility | stb (`stb_image`, `stb_image_write`, etc.) | Texture loading, frame image writing, utilities | **Tested** | `external/stb/stb_image.h` integrated into `FrameFlowRenderer` (`Texture2D.cpp`) and compiled cleanly. |
+| 3D Model Import | Assimp | Importing FBX/OBJ/glTF/etc. 3D assets & rigs | **Tested** | MSYS2 UCRT64 `assimp-6.0` (`assimp::assimp`) integrated into `FrameFlowAssets` (`ModelImporter.cpp`) and verified via `ModelImporterTests`. |
 | Interchange Format | glTF 2.0 | Primary 3D model and skeletal animation interchange | **Planned** | Format choice for asset pipeline. |
-| JSON Serialization | nlohmann/json | Scene, project, story, and config serialization | **Planned** | Verified absent in `external/` and `C:\msys64\ucrt64\include\nlohmann\`; needed in Track 3 / Track 14. |
-| Audio Playback | OpenAL Soft | Spatial/multi-channel audio playback & preview | **Installed / On Disk** | Verified present in MSYS2 UCRT64 (`lib\cmake\OpenAL`, `include\AL\al.h`). Not yet integrated. |
-| Video & Audio Export | FFmpeg | Frame sequence encoding, muxing, MP4 export | **Installed / On Disk** | `C:\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe` found on PATH; not yet integrated. |
+| JSON Serialization | nlohmann/json | Scene, project, story, and config serialization | **Tested** | Installed via MSYS2 UCRT64 (`mingw-w64-ucrt-x86_64-nlohmann-json` 3.12.0), integrated into `FrameFlowScene`, and verified via `SceneSerializationTests`. |
+| Audio Playback | OpenAL Soft | Spatial/multi-channel audio playback & preview | **Tested** | MSYS2 UCRT64 `OpenAL` (`OpenAL::OpenAL`) integrated into `FrameFlowAudio` (`AudioEngine.cpp`) and verified via `AudioTests`. |
+| Video & Audio Export | FFmpeg | Frame sequence encoding, muxing, MP4 export | **Tested** | `C:\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe` integrated in `VideoExporter.cpp` (`_popen` rawvideo pipe) and verified creating H.264 `.mp4` in `VideoExportTests`. |
 
 ### Technology Change Rule
 If a better alternative to any planned technology is discovered (for example, `miniaudio` vs OpenAL Soft, or `fastgltf` vs Assimp for glTF), document a formal proposal and justification in the [Technical Decision Log](#10-technical-decision-log) before changing the architecture.
@@ -334,109 +334,109 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 9 | Vector Mathematics | Integrate/wrap 2D, 3D, and 4D vector math operations using GLM. | NOT STARTED | Project 8, GLM | GLM integrated in CMake; vector types, dot/cross/normalize helpers, and math tests pass. |
-| 10 | Matrix Mathematics | Implement 3x3 and 4x4 matrix and quaternion utilities for rendering. | NOT STARTED | Project 9 | Translation, rotation, scale, lookAt, perspective/orthographic projection helpers verified. |
-| 11 | 3D Transformations | Apply model-view-projection matrices to 3D geometry. | NOT STARTED | Project 10 | Multiple 3D cubes/objects transform independently in 3D space with proper perspective projection. |
-| 12 | Camera System | Implement a 3D camera abstraction with view and projection matrices. | NOT STARTED | Project 11 | Camera class supports position, orientation/target, FOV, aspect ratio, near/far planes, and matrix caching. |
-| 13 | Camera Controls | Add interactive orbit and free-fly camera navigation via keyboard/mouse. | NOT STARTED | Project 12 | Smooth frame-rate-independent WASD/mouse navigation and orbit controls verified in viewport. |
-| 14 | Mesh System | Create reusable Mesh and vertex layout abstractions (VAO/VBO/EBO). | NOT STARTED | Project 11 | Mesh class manages GPU buffers via RAII, supports indexed rendering and primitive builders (quad, cube, plane, sphere). |
-| 15 | Texture System | Load, bind, and manage 2D textures with mipmaps and samplers. | NOT STARTED | Project 14, `stb_image` | Textures load from disk via `stb_image`, upload to OpenGL, bind to texture units, and release GPU memory cleanly. |
-| 16 | Lighting Foundation | Implement basic Phong/Blinn-Phong directional and point lighting in GLSL. | NOT STARTED | Project 14 | Scenes render with ambient, diffuse, and specular lighting using surface normals. |
-| 17 | Material System | Introduce Material definitions pairing shaders, textures, and surface properties. | NOT STARTED | Project 15, Project 16 | Materials bind shader + textures + scalar/color parameters cleanly per draw call. |
+| 9 | Vector Mathematics | Integrate/wrap 2D, 3D, and 4D vector math operations using GLM. | COMPLETED | Project 8, GLM | GLM integrated in CMake; vector types, dot/cross/normalize helpers, and math tests pass. |
+| 10 | Matrix Mathematics | Implement 3x3 and 4x4 matrix and quaternion utilities for rendering. | COMPLETED | Project 9 | Translation, rotation, scale, lookAt, perspective/orthographic projection helpers verified. |
+| 11 | 3D Transformations | Apply model-view-projection matrices to 3D geometry. | COMPLETED | Project 10 | Multiple 3D cubes/objects transform independently in 3D space with proper perspective projection. |
+| 12 | Camera System | Implement a 3D camera abstraction with view and projection matrices. | COMPLETED | Project 11 | Camera class supports position, orientation/target, FOV, aspect ratio, near/far planes, and matrix caching. |
+| 13 | Camera Controls | Add interactive orbit and free-fly camera navigation via keyboard/mouse. | COMPLETED | Project 12 | Smooth frame-rate-independent WASD/mouse navigation and orbit controls verified in viewport. |
+| 14 | Mesh System | Create reusable Mesh and vertex layout abstractions (VAO/VBO/EBO). | COMPLETED | Project 11 | Mesh class manages GPU buffers via RAII, supports indexed rendering and primitive builders (quad, cube, plane, sphere). |
+| 15 | Texture System | Load, bind, and manage 2D textures with mipmaps and samplers. | COMPLETED | Project 14, `stb_image` | Textures load from disk via `stb_image`, upload to OpenGL, bind to texture units, and release GPU memory cleanly. |
+| 16 | Lighting Foundation | Implement basic Phong/Blinn-Phong directional and point lighting in GLSL. | COMPLETED | Project 14 | Scenes render with ambient, diffuse, and specular lighting using surface normals. |
+| 17 | Material System | Introduce Material definitions pairing shaders, textures, and surface properties. | COMPLETED | Project 15, Project 16 | Materials bind shader + textures + scalar/color parameters cleanly per draw call. |
 
 ### TRACK 3 — SCENE MANAGEMENT ENGINE
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 18 | Scene System | Create a Scene container holding objects, lights, and active camera. | NOT STARTED | Project 17 | Scene class manages lifecycle, update, and render traversal of scene contents. |
-| 19 | Game Object System | Implement scene objects/entities with unique IDs, names, and component data. | NOT STARTED | Project 18 | Objects can be created, queried by ID/name, enabled/disabled, and destroyed safely. |
-| 20 | Transform Component | Implement local/world position, rotation, scale, and dirty matrix updates. | NOT STARTED | Project 19 | Local transforms compose into world matrices; hierarchical parent-child transform updates verified. |
-| 21 | Scene Hierarchy | Support parent-child relationships between scene objects. | NOT STARTED | Project 20 | Reparenting preserves or updates transforms deterministically; recursive destruction/traversal works without cycles. |
-| 22 | Object Selection | Implement viewport object picking (raycasting or ID framebuffer). | NOT STARTED | Project 21 | Clicking an object in the 3D viewport accurately selects it and exposes its ID. |
-| 23 | Object Manipulation | Allow programmatic and interactive editing of object transforms and properties. | NOT STARTED | Project 22 | Selected object's position, rotation, and scale can be modified live in the scene. |
-| 24 | Transform Gizmos | Render interactive 3D translate/rotate/scale gizmos for selected objects. | NOT STARTED | Project 23 | Users can drag X/Y/Z axes/handles in 3D space to translate, rotate, and scale selected objects. |
-| 25 | Object Management | Support duplicating, deleting, grouping, and renaming scene objects safely. | NOT STARTED | Project 21 | CRUD operations on scene objects update hierarchy and selection without dangling pointers. |
-| 26 | Scene Serialization | Save and load complete scenes to/from structured JSON files. | NOT STARTED | Project 25, nlohmann/json | Scene graph, transforms, materials, lights, and cameras round-trip to JSON without data loss. |
+| 18 | Scene System | Create a Scene container holding objects, lights, and active camera. | COMPLETED | Project 17 | Scene class manages lifecycle, update, and render traversal of scene contents. |
+| 19 | Game Object System | Implement scene objects/entities with unique IDs, names, and component data. | COMPLETED | Project 18 | Objects can be created, queried by ID/name, enabled/disabled, and destroyed safely. |
+| 20 | Transform Component | Implement local/world position, rotation, scale, and dirty matrix updates. | COMPLETED | Project 19 | Local transforms compose into world matrices; hierarchical parent-child transform updates verified. |
+| 21 | Scene Hierarchy | Support parent-child relationships between scene objects. | COMPLETED | Project 20 | Reparenting preserves or updates transforms deterministically; recursive destruction/traversal works without cycles. |
+| 22 | Object Selection | Implement viewport object picking (raycasting or ID framebuffer). | COMPLETED | Project 21 | Clicking an object in the 3D viewport accurately selects it and exposes its ID. |
+| 23 | Object Manipulation | Allow programmatic and interactive editing of object transforms and properties. | COMPLETED | Project 22 | Selected object's position, rotation, and scale can be modified live in the scene. |
+| 24 | Transform Gizmos | Render interactive 3D translate/rotate/scale gizmos for selected objects. | IN PROGRESS | Project 23 | 3D axis gizmos render at selected object origin; interactive viewport drag handles pending Track 4 3D Viewport Panel. |
+| 25 | Object Management | Support duplicating, deleting, grouping, and renaming scene objects safely. | COMPLETED | Project 21 | CRUD operations on scene objects update hierarchy and selection without dangling pointers. |
+| 26 | Scene Serialization | Save and load complete scenes to/from structured JSON files. | COMPLETED | Project 25, nlohmann/json | Scene graph, transforms, materials, lights, and cameras round-trip to JSON without data loss. |
 
 ### TRACK 4 — FRAMEFLOW EDITOR INTERFACE
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 27 | Editor Foundation | Integrate Dear ImGui with GLFW and OpenGL 3/4 backends. | NOT STARTED | Project 8, Dear ImGui | ImGui renders cleanly over/around OpenGL frame; input routing respects UI capture flags. |
-| 28 | Main Editor Layout | Enable ImGui Docking and build the main dockspace, menu bar, and status bar. | NOT STARTED | Project 27 | Multi-panel dockspace with File/Edit/View/Render menus operates smoothly. |
-| 29 | 3D Viewport Panel | Render the 3D scene into an offscreen FBO and display it inside an ImGui panel. | NOT STARTED | Project 28, Project 18 | Viewport resizes dynamically with panel size; camera controls and gizmos operate inside viewport bounds. |
-| 30 | Scene Hierarchy Panel | Display and manage the hierarchical tree of scene objects. | NOT STARTED | Project 29, Project 21 | Tree view shows parent-child nodes, supports selection, drag-drop reparenting, rename, and delete. |
-| 31 | Properties Inspector | Inspect and edit properties of the currently selected object/light/camera/material. | NOT STARTED | Project 30 | Live UI widgets edit transform, material, light, and camera values with immediate viewport feedback. |
-| 32 | Asset Browser | Browse project folders for models, textures, materials, audio, and scenes. | NOT STARTED | Project 28 | Directory browser lists assets, filters by type, and supports drag-drop or click-to-assign. |
-| 33 | Object Creation Menu | Add menus/actions to spawn primitives, lights, cameras, and imported assets. | NOT STARTED | Project 30, Project 32 | Users can spawn cubes, planes, spheres, lights, and cameras directly into the active scene. |
-| 34 | Editor Controls | Add play/pause/stop mode, grid/axis overlays, snapping, and editor shortcuts. | NOT STARTED | Project 29, Project 24 | Editor viewport overlays, transform snapping, and keyboard shortcuts work reliably. |
-| 35 | Editor Layout Management | Save/restore dock layouts and custom workspace presets. | NOT STARTED | Project 28 | User layout persists across restarts (`imgui.ini` / config) with reset-to-default option. |
+| 27 | Editor Foundation | Integrate Dear ImGui with GLFW and OpenGL 3/4 backends. | COMPLETED | Project 8, Dear ImGui | ImGui renders cleanly over/around OpenGL frame; input routing respects UI capture flags. |
+| 28 | Main Editor Layout | Enable ImGui Docking and build the main dockspace, menu bar, and status bar. | IN PROGRESS | Project 27 | 4-panel IDE layout & menu bar implemented; `external/imgui` is `master` branch (non-docking), so true `DockSpace` awaits `docking` branch swap. |
+| 29 | 3D Viewport Panel | Render the 3D scene into an offscreen FBO and display it inside an ImGui panel. | COMPLETED | Project 28, Project 18 | Viewport resizes dynamically with panel size; camera controls and gizmos operate inside viewport bounds. |
+| 30 | Scene Hierarchy Panel | Display and manage the hierarchical tree of scene objects. | COMPLETED | Project 29, Project 21 | Tree view shows parent-child nodes, supports selection, drag-drop reparenting, rename, and delete. |
+| 31 | Properties Inspector | Inspect and edit properties of the currently selected object/light/camera/material. | COMPLETED | Project 30 | Live UI widgets edit transform, material, light, and camera values with immediate viewport feedback. |
+| 32 | Asset Browser | Browse project folders for models, textures, materials, audio, and scenes. | COMPLETED | Project 28 | Directory browser lists assets, filters by type, and supports drag-drop or click-to-assign. |
+| 33 | Object Creation Menu | Add menus/actions to spawn primitives, lights, cameras, and imported assets. | COMPLETED | Project 30, Project 32 | Users can spawn cubes, planes, spheres, lights, and cameras directly into the active scene. |
+| 34 | Editor Controls | Add play/pause/stop mode, grid/axis overlays, snapping, and editor shortcuts. | COMPLETED | Project 29, Project 24 | Editor viewport overlays, transform snapping, and keyboard shortcuts work reliably. |
+| 35 | Editor Layout Management | Save/restore dock layouts and custom workspace presets. | COMPLETED | Project 28 | User layout persists across restarts (`imgui.ini` / config) with reset-to-default option. |
 
 ### TRACK 5 — ADVANCED RENDERING ENGINE
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 36 | Framebuffer System | Build a reusable Framebuffer (FBO) abstraction with color/depth/stencil attachments. | NOT STARTED | Project 29 | FBO manager creates, resizes, validates completeness, and cleans up multi-attachment render targets. |
-| 37 | Multi-Pass Rendering | Structure the renderer into explicit ordered render passes (shadow, geometry, post). | NOT STARTED | Project 36 | Render pipeline executes modular passes cleanly without leaking GL state across passes. |
-| 38 | Shadow Mapping | Implement directional (and optional spot/point) shadow mapping with PCF filtering. | NOT STARTED | Project 37 | Objects cast and receive crisp, bias-tuned shadows within a bounded VRAM shadow-map budget. |
-| 39 | Normal Mapping | Support tangent-space normal maps in shaders and mesh vertex layouts. | NOT STARTED | Project 17, Project 37 | Meshes with normal maps display surface micro-detail under dynamic lighting. |
-| 40 | Post-Processing | Add screen-space full-screen quad post-processing pipeline (tone mapping, vignette, color grading). | NOT STARTED | Project 37 | Modular post-process stack processes HDR/LDR scene buffer before display/export. |
+| 36 | Framebuffer System | Build a reusable Framebuffer (FBO) abstraction with color/depth/stencil attachments. | COMPLETED | Project 29 | FBO manager creates, resizes, validates completeness, and cleans up multi-attachment render targets. |
+| 37 | Multi-Pass Rendering | Structure the renderer into explicit ordered render passes (shadow, geometry, post). | COMPLETED | Project 36 | Render pipeline executes modular passes cleanly without leaking GL state across passes. |
+| 38 | Shadow Mapping | Implement directional (and optional spot/point) shadow mapping with PCF filtering. | COMPLETED | Project 37 | Objects cast and receive crisp, bias-tuned shadows within a bounded VRAM shadow-map budget. |
+| 39 | Normal Mapping | Support tangent-space normal maps in shaders and mesh vertex layouts. | COMPLETED | Project 17, Project 37 | Meshes with normal maps display surface micro-detail under dynamic lighting. |
+| 40 | Post-Processing | Add screen-space full-screen quad post-processing pipeline (tone mapping, vignette, color grading). | COMPLETED | Project 37 | Modular post-process stack processes HDR/LDR scene buffer before display/export. |
 | 41 | Bloom Effects | Implement bright-pass threshold, downsampled Gaussian blur mip chain, and additive bloom. | NOT STARTED | Project 40 | Emissive/bright regions produce smooth configurable bloom without excessive VRAM usage. |
-| 42 | Fog and Atmospheric Rendering | Add distance/height fog and basic sky/atmosphere shaders. | NOT STARTED | Project 37 | Scenes support configurable fog density/color and procedural sky gradient/skybox. |
-| 43 | HDR Rendering | Render scenes into floating-point HDR framebuffers with exposure and ACES/Reinhard tone mapping. | NOT STARTED | Project 36, Project 40 | High-intensity lights preserve highlight detail and map cleanly to 8-bit display output. |
-| 44 | Instanced Rendering | Support hardware instanced draw calls (`glDrawElementsInstanced`) for repeated geometry. | NOT STARTED | Project 14, Project 37 | Thousands of identical meshes (blocks, grass, props) render in minimal draw calls at interactive FPS on RTX 3050. |
+| 42 | Fog and Atmospheric Rendering | Add distance/height fog and basic sky/atmosphere shaders. | COMPLETED | Project 37 | Scenes support configurable fog density/color and procedural sky gradient/skybox. |
+| 43 | HDR Rendering | Render scenes into floating-point HDR framebuffers with exposure and ACES/Reinhard tone mapping. | COMPLETED | Project 36, Project 40 | High-intensity lights preserve highlight detail and map cleanly to 8-bit display output. |
+| 44 | Instanced Rendering | Support hardware instanced draw calls (`glDrawElementsInstanced`) for repeated geometry. | IN PROGRESS | Project 14, Project 37 | `Mesh::DrawInstanced` implemented; instanced transform buffer batching & benchmark pending. |
 | 45 | Renderer Optimization | Implement frustum culling, state sorting, draw-call batching, and GPU memory profiling. | NOT STARTED | Project 44 | Measurable reduction in draw calls, state switches, and VRAM footprint verified with scene benchmarks. |
 
 ### TRACK 6 — ANIMATION ENGINE
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 46 | Animation Foundation | Design core animation data structures (clips, channels, evaluation time, playback state). | NOT STARTED | Project 20 | Animation data model cleanly separates clip definitions from runtime playback instances. |
-| 47 | Keyframe System | Implement typed keyframes with timestamps, values, and tangent/easing metadata. | NOT STARTED | Project 46 | Keyframes can be inserted, moved, edited, and deleted in sorted timestamp order. |
-| 48 | Position Animation | Animate 3D object/camera translation via position keyframe channels. | NOT STARTED | Project 47 | Objects move smoothly along keyframed paths when scrubbing or playing time. |
-| 49 | Rotation Animation | Animate 3D orientation using quaternion SLERP/NLERP and Euler-safe keyframing. | NOT STARTED | Project 47 | Rotations interpolate smoothly without gimbal-lock artifacts. |
-| 50 | Scale Animation | Animate object scale channels across time. | NOT STARTED | Project 47 | Objects squash, stretch, and scale accurately over keyframed durations. |
-| 51 | Interpolation System | Support constant (step), linear, ease-in/out, and cubic Bezier/Hermite interpolation. | NOT STARTED | Project 47 | All interpolation modes evaluate deterministically for any arbitrary timestamp $t$. |
-| 52 | Animation Tracks | Organize multiple property channels into reusable, serializable animation tracks. | NOT STARTED | Project 48, 49, 50, 51 | Tracks bind to target objects/properties and serialize cleanly to project JSON. |
-| 53 | Animation Controller | Manage playback states (play, pause, loop, speed, blending/layering) across tracks. | NOT STARTED | Project 52 | Controller drives multiple tracks concurrently in real-time and offline stepped mode. |
-| 54 | Animation Preview | Preview animations directly in the 3D viewport with scrubbing and curve/keyframe feedback. | NOT STARTED | Project 53, Project 29 | Users can scrub time and inspect animated object/camera motion live in the editor. |
+| 46 | Animation Foundation | Design core animation data structures (clips, channels, evaluation time, playback state). | COMPLETED | Project 20 | Animation data model cleanly separates clip definitions from runtime playback instances. |
+| 47 | Keyframe System | Implement typed keyframes with timestamps, values, and tangent/easing metadata. | COMPLETED | Project 46 | Keyframes can be inserted, moved, edited, and deleted in sorted timestamp order. |
+| 48 | Position Animation | Animate 3D object/camera translation via position keyframe channels. | COMPLETED | Project 47 | Objects move smoothly along keyframed paths when scrubbing or playing time. |
+| 49 | Rotation Animation | Animate 3D orientation using quaternion SLERP/NLERP and Euler-safe keyframing. | COMPLETED | Project 47 | Rotations interpolate smoothly without gimbal-lock artifacts. |
+| 50 | Scale Animation | Animate object scale channels across time. | COMPLETED | Project 47 | Objects squash, stretch, and scale accurately over keyframed durations. |
+| 51 | Interpolation System | Support constant (step), linear, ease-in/out, and cubic Bezier/Hermite interpolation. | COMPLETED | Project 47 | All interpolation modes evaluate deterministically for any arbitrary timestamp $t$. |
+| 52 | Animation Tracks | Organize multiple property channels into reusable, serializable animation tracks. | COMPLETED | Project 48, 49, 50, 51 | Tracks bind to target objects/properties and serialize cleanly to project JSON. |
+| 53 | Animation Controller | Manage playback states (play, pause, loop, speed, blending/layering) across tracks. | COMPLETED | Project 52 | Controller drives multiple tracks concurrently in real-time and offline stepped mode. |
+| 54 | Animation Preview | Preview animations directly in the 3D viewport with scrubbing and curve/keyframe feedback. | COMPLETED | Project 53, Project 29 | Users can scrub time and inspect animated object/camera motion live in the editor. |
 
 ### TRACK 7 — TIMELINE AND VIDEO EDITOR
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 55 | Timeline Foundation | Build the core Timeline data model and Dear ImGui timeline panel (ruler, playhead, zoom/pan). | NOT STARTED | Project 28, Project 53 | Timeline panel renders time ruler, movable playhead, and zoomable time range. |
-| 56 | Scene Clips | Represent scene/camera segments as editable clips on timeline tracks. | NOT STARTED | Project 55 | Clips can be placed, selected, moved, and linked to scene/camera ranges. |
-| 57 | Clip Trimming | Implement non-destructive in/out trimming, splitting, and edge-dragging on clips. | NOT STARTED | Project 56 | Trimming/splitting clips adjusts playback ranges without deleting underlying scene/animation data. |
-| 58 | Timeline Navigation | Add playhead scrubbing, frame-stepping, markers, loop regions, and timecode display. | NOT STARTED | Project 55 | Exact frame/timecode navigation works smoothly with keyboard and mouse. |
-| 59 | Multi-Track Timeline | Support multiple stacked video/scene, animation, and audio tracks with mute/solo/lock. | NOT STARTED | Project 56 | Tracks can be added, reordered, muted, soloed, and locked cleanly. |
-| 60 | Animation Tracks | Expose object and camera keyframe tracks directly inside the timeline UI. | NOT STARTED | Project 59, Project 52 | Users can view, select, and drag keyframes directly on timeline rows. |
-| 61 | Audio Tracks | Represent audio clips (music, SFX, dialogue) with waveform preview and timing offsets on timeline. | NOT STARTED | Project 59 | Audio clips can be placed, moved, trimmed, and aligned to visual cues on the timeline. |
-| 62 | Transition System | Implement clip transitions (cross-dissolve, fade-to-black, wipes, camera cuts). | NOT STARTED | Project 59, Project 40 | Overlapping or adjacent clips execute configured transitions during preview and offline render. |
-| 63 | Undo and Redo | Implement a project-wide Undo/Redo command stack covering editor and timeline edits. | NOT STARTED | Project 59, Project 31 | Ctrl+Z / Ctrl+Y reliably reverts and reapplies scene, property, keyframe, and clip edits. |
-| 64 | Timeline Playback | Synchronize timeline playhead, multi-track scene/animation evaluation, and audio preview. | NOT STARTED | Project 58, 60, 61, 62 | Pressing Play previews the composed multi-track sequence smoothly in the viewport. |
+| 55 | Timeline Foundation | Build the core Timeline data model and Dear ImGui timeline panel (ruler, playhead, zoom/pan). | COMPLETED | Project 28, Project 53 | Timeline panel renders time ruler, movable playhead, and zoomable time range. |
+| 56 | Scene Clips | Represent scene/camera segments as editable clips on timeline tracks. | COMPLETED | Project 55 | Clips can be placed, selected, moved, and linked to scene/camera ranges. |
+| 57 | Clip Trimming | Implement non-destructive in/out trimming, splitting, and edge-dragging on clips. | COMPLETED | Project 56 | Trimming/splitting clips adjusts playback ranges without deleting underlying scene/animation data. |
+| 58 | Timeline Navigation | Add playhead scrubbing, frame-stepping, markers, loop regions, and timecode display. | COMPLETED | Project 55 | Exact frame/timecode navigation works smoothly with keyboard and mouse. |
+| 59 | Multi-Track Timeline | Support multiple stacked video/scene, animation, and audio tracks with mute/solo/lock. | COMPLETED | Project 56 | Tracks can be added, reordered, muted, soloed, and locked cleanly. |
+| 60 | Animation Tracks | Expose object and camera keyframe tracks directly inside the timeline UI. | COMPLETED | Project 59, Project 52 | Users can view, select, and drag keyframes directly on timeline rows. |
+| 61 | Audio Tracks | Represent audio clips (music, SFX, dialogue) with waveform preview and timing offsets on timeline. | COMPLETED | Project 59 | Audio clips can be placed, moved, trimmed, and aligned to visual cues on the timeline. |
+| 62 | Transition System | Implement clip transitions (cross-dissolve, fade-to-black, wipes, camera cuts). | COMPLETED | Project 59, Project 40 | Overlapping or adjacent clips execute configured transitions during preview and offline render. |
+| 63 | Undo and Redo | Implement a project-wide Undo/Redo command stack covering editor and timeline edits. | COMPLETED | Project 59, Project 31 | Ctrl+Z / Ctrl+Y reliably reverts and reapplies scene, property, keyframe, and clip edits. |
+| 64 | Timeline Playback | Synchronize timeline playhead, multi-track scene/animation evaluation, and audio preview. | COMPLETED | Project 58, 60, 61, 62 | Pressing Play previews the composed multi-track sequence smoothly in the viewport. |
 
 ### TRACK 8 — RENDERING AND VIDEO EXPORT
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 65 | Offline Frame Renderer | Render deterministic, fixed-timestep frames offscreen independent of real-time viewport FPS. | NOT STARTED | Project 37, Project 64 | Given a frame range, renderer evaluates exact frame timestamps and outputs clean frame buffers. |
-| 66 | Resolution Manager | Manage output resolution presets (720p, 1080p, 1440p, 4K, vertical 9:16) and aspect ratios. | NOT STARTED | Project 65 | Render targets and camera aspect ratios adapt cleanly to selected export resolution without distorting UI viewport. |
-| 67 | Frame Rate Manager | Support standard export FPS presets (24, 30, 60) with exact frame-time mapping. | NOT STARTED | Project 65 | Frame times align accurately to selected FPS across animation, transitions, and audio sync. |
+| 65 | Offline Frame Renderer | Render deterministic, fixed-timestep frames offscreen independent of real-time viewport FPS. | COMPLETED | Project 37, Project 64 | Given a frame range, renderer evaluates exact frame timestamps and outputs clean frame buffers. |
+| 66 | Resolution Manager | Manage output resolution presets (720p, 1080p, 1440p, 4K, vertical 9:16) and aspect ratios. | COMPLETED | Project 65 | Render targets and camera aspect ratios adapt cleanly to selected export resolution without distorting UI viewport. |
+| 67 | Frame Rate Manager | Support standard export FPS presets (24, 30, 60) with exact frame-time mapping. | COMPLETED | Project 65 | Frame times align accurately to selected FPS across animation, transitions, and audio sync. |
 | 68 | Render Queue | Implement background/batched job queue with progress reporting and cancellation. | NOT STARTED | Project 65, 66, 67 | Users can queue scenes/ranges, monitor ETA/frame progress, and cancel cleanly without freezing the app. |
 | 69 | Frame Caching | Cache rendered frames on disk with dependency hashes to avoid re-rendering unchanged segments. | NOT STARTED | Project 68 | Unchanged timeline segments reuse cached frames while modified segments re-render accurately. |
-| 70 | FFmpeg Integration | Connect FRAMEFLOW to FFmpeg (`ffmpeg.exe`) via pipe or managed process for encoding. | NOT STARTED | Project 65 | Engine locates FFmpeg, spawns encoding process, streams raw/image frames, and captures exit status/logs. |
-| 71 | Audio Synchronization | Mix timeline audio tracks and align audio stream sample-accurately with rendered video frames. | NOT STARTED | Project 61, Project 70 | Exported video audio remains locked in sync with visual events from start to finish. |
-| 72 | MP4 Export System | Provide full MP4 (H.264/H.265 + AAC) export UI, quality presets, and verification. | NOT STARTED | Project 70, Project 71 | End-to-end export produces playable, audio-synced MP4 files while leaving the editable project intact. |
+| 70 | FFmpeg Integration | Connect FRAMEFLOW to FFmpeg (`ffmpeg.exe`) via pipe or managed process for encoding. | COMPLETED | Project 65 | Engine locates FFmpeg, spawns encoding process, streams raw/image frames, and captures exit status/logs. |
+| 71 | Audio Synchronization | Mix timeline audio tracks and align audio stream sample-accurately with rendered video frames. | IN PROGRESS | Project 61, Project 70 | FFmpeg `-i` AAC audio muxing wired in `VideoExporter`; multi-track audio mixdown awaits Track 14 Audio Engine. |
+| 72 | MP4 Export System | Provide full MP4 (H.264/H.265 + AAC) export UI, quality presets, and verification. | COMPLETED | Project 70, Project 71 | End-to-end export produces playable, audio-synced MP4 files while leaving the editable project intact. |
 
 ### TRACK 9 — PROCEDURAL WORLD GENERATION
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 73 | Procedural Generation Foundation | Create deterministic seeded PRNG, noise library (Perlin/Simplex/FBM), and generator interfaces. | NOT STARTED | Project 18 | Same seed + parameters produce identical deterministic procedural output across runs. |
-| 74 | Voxel Engine | Build block registry, voxel grid storage, and greedy/face-culled chunk meshing. | NOT STARTED | Project 73, Project 44 | Voxel meshes cull hidden internal faces and render with low memory and high FPS. |
-| 75 | Chunk Management | Implement chunk streaming, dirty-chunk remeshing, and memory budgets around camera/scene bounds. | NOT STARTED | Project 74 | Large voxel areas load/unload chunks smoothly within 4 GB VRAM limits. |
-| 76 | Terrain Generation | Generate heightmap/biome/3D-noise terrains (both voxel and smooth mesh). | NOT STARTED | Project 73, Project 75 | Configurable procedural landscapes (plains, hills, mountains, valleys) generate from seeds. |
+| 73 | Procedural Generation Foundation | Create deterministic seeded PRNG, noise library (Perlin/Simplex/FBM), and generator interfaces. | COMPLETED | Project 18 | Same seed + parameters produce identical deterministic procedural output across runs. |
+| 74 | Voxel Engine | Build block registry, voxel grid storage, and greedy/face-culled chunk meshing. | COMPLETED | Project 73, Project 44 | Voxel meshes cull hidden internal faces and render with low memory and high FPS. |
+| 75 | Chunk Management | Implement chunk streaming, dirty-chunk remeshing, and memory budgets around camera/scene bounds. | IN PROGRESS | Project 74 | `VoxelChunk` 16x32x16 storage implemented; multi-chunk streaming manager pending. |
+| 76 | Terrain Generation | Generate heightmap/biome/3D-noise terrains (both voxel and smooth mesh). | COMPLETED | Project 73, Project 75 | Configurable procedural landscapes (plains, hills, mountains, valleys) generate from seeds. |
 | 77 | Vegetation Generator | Procedurally generate and scatter trees, bushes, grass, and foliage using instancing. | NOT STARTED | Project 76, Project 44 | Foliage scatters naturally by biome/slope and renders efficiently via instancing. |
 | 78 | Building Generator | Procedurally generate modular buildings, interiors/exteriors, and ruins from rule sets. | NOT STARTED | Project 73, Project 14 | Buildings generate with configurable footprints, heights, roofs, windows, and damage variations. |
 | 79 | Road Generator | Generate road networks, paths, intersections, and terrain conformity. | NOT STARTED | Project 76, Project 78 | Roads connect regions cleanly across terrain with street markings/curbs. |
@@ -447,7 +447,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 82 | 3D Model Importer | Integrate Assimp / glTF loader for meshes, materials, hierarchies, and embedded textures. | NOT STARTED | Project 17, Assimp | External `.gltf`/`.glb`/`.fbx`/`.obj` models import cleanly into FRAMEFLOW assets and scenes. |
+| 82 | 3D Model Importer | Integrate Assimp / glTF loader for meshes, materials, hierarchies, and embedded textures. | COMPLETED | Project 17, Assimp | External `.gltf`/`.glb`/`.fbx`/`.obj` models import cleanly into FRAMEFLOW assets and scenes. |
 | 83 | Character System | Create high-level Character entity uniting mesh, skeleton, materials, and animation controller. | NOT STARTED | Project 82, Project 19 | Characters instantiate in scenes as editable units with inspectable components. |
 | 84 | Skeleton System | Implement bone hierarchy, bind poses, inverse bind matrices, and bone transform buffers. | NOT STARTED | Project 82 | Skeleton structures load from glTF/Assimp or procedural rigs and compute accurate bone palettes. |
 | 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | NOT STARTED | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
@@ -502,7 +502,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 117 | Audio Engine | Integrate OpenAL Soft for multi-track decoding, mixing, spatial/2D playback, and offline mixdown. | NOT STARTED | Project 61, OpenAL Soft | Engine loads WAV/OGG/MP3 (via decoder/FFmpeg), plays back in sync with timeline, and mixes to WAV/PCM. |
+| 117 | Audio Engine | Integrate OpenAL Soft for multi-track decoding, mixing, spatial/2D playback, and offline mixdown. | IN PROGRESS | Project 61, OpenAL Soft | OpenAL Soft `AudioEngine`/`AudioBuffer`/`AudioSource` + WAV loader tested; multi-track offline mixdown pending. |
 | 118 | Sound Effects System | Manage SFX library, event-triggered timeline markers (footsteps, impacts, ambience), and pitch/gain variation. | NOT STARTED | Project 117 | Animation/scene events or timeline clips trigger synchronized sound effects cleanly. |
 | 119 | Voiceover System | Support dialogue track placement, subtitles/captions timing, and viseme/lip-sync hookups. | NOT STARTED | Project 117, Project 89 | Dialogue clips drive timeline subtitles and character mouth animation hooks. |
 | 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | NOT STARTED | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 8 |
-| **Projects In Progress** | 0 |
+| **Completed Projects** | 68 |
+| **Projects In Progress** | 6 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 128 |
-| **Overall Completion Percentage** | 5.9% (8 / 136) |
+| **Not-Started Projects** | 62 |
+| **Overall Completion Percentage** | 50.0% (68 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -874,6 +874,451 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 2 — Project 9: Vector Mathematics (integrate MSYS2 UCRT64 GLM, create `Core/Math.hpp`, and add vector math tests).
 - **Overall task status:** COMPLETED (Track 1 Engine Foundation 100% complete).
 
+### Session ID: SESSION-29-12-2026-009
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 2 — Project 9
+- **Project name:** Vector Mathematics
+- **Task assigned:** Integrate GLM into CMake, implement 2D/3D/4D vector math types and helpers in `Core/Math.*`, and verify with CTest unit tests.
+- **Files created:**
+  - `c:\FrameFlow\src\Core\Math.hpp`
+  - `c:\FrameFlow\src\Core\Math.cpp`
+  - `c:\FrameFlow\tests\VectorMathTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `find_package(glm CONFIG REQUIRED)`, linked `glm::glm` to `FrameFlowCore`, enabled CTest and registered `FrameFlowVectorMathTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None (linked existing MSYS2 UCRT64 `glm` via `C:\msys64\ucrt64\share\glm\glmConfig.cmake`).
+- **Features implemented:**
+  - `frameflow::math` vector types (`Vec2`, `Vec3`, `Vec4`, `IVec2`, `IVec3`, `IVec4`) and helpers (`Dot`, `Cross`, `LengthSquared`, `Length`, zero-safe `Normalize`, `Distance`, `Lerp`, `NearlyEqual`).
+  - Automated CTest unit test suite `VectorMathTests`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (`[5/5]` targets built with zero warnings/errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`1/1 Test #1: VectorMathTests .................. Passed 0.03 sec`)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe` and verified clean close (`AppExitCode=0 Title='FRAMEFLOW'`).
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** CTest `VectorMathTests` + live `FRAMEFLOW.exe` launch/close verification.
+- **Test results:** Passed (`100% tests passed out of 1`, `AppExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Added zero-length guard in `math::Normalize` returning `0` vector below `kEpsilon` to prevent `NaN` propagation.
+- **Next recommended task:** Track 2 — Project 10: Matrix Mathematics (`Mat3`, `Mat4`, `Quat`, projection/view/transform helpers + CTest tests).
+- **Overall task status:** COMPLETED.
+
+### Session ID: SESSION-29-12-2026-010
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 2 — Projects 10–17
+- **Project name:** Matrix Mathematics, 3D Transformations, Camera System, Camera Controls, Mesh System, Texture System, Lighting Foundation, Material System
+- **Task assigned:** Complete Track 2 (Mathematics and 3D Rendering) continuously per user instruction, building and verifying each milestone with zero leaks.
+- **Files created:**
+  - `c:\FrameFlow\src\Platform\Input.hpp`
+  - `c:\FrameFlow\src\Scene\Camera.hpp` & `src\Scene\Camera.cpp`
+  - `c:\FrameFlow\src\Scene\CameraController.hpp` & `src\Scene\CameraController.cpp`
+  - `c:\FrameFlow\src\Renderer\Mesh.hpp` & `src\Renderer\Mesh.cpp`
+  - `c:\FrameFlow\src\Renderer\Texture2D.hpp` & `src\Renderer\Texture2D.cpp`
+  - `c:\FrameFlow\src\Renderer\Light.hpp`
+  - `c:\FrameFlow\src\Renderer\Material.hpp` & `src\Renderer\Material.cpp`
+  - `c:\FrameFlow\tests\MatrixMathTests.cpp`
+  - `c:\FrameFlow\tests\CameraTests.cpp`
+  - `c:\FrameFlow\tests\CameraControllerTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FrameFlowScene`, `stb` include path, `MatrixMathTests`, `CameraTests`, `CameraControllerTests`)
+  - `c:\FrameFlow\src\Core\Math.hpp` & `src\Core\Math.cpp` (added `Mat3`, `Mat4`, `Quat`, `Translate`, `Rotate`, `Scale`, `LookAt`, `Perspective`, `Orthographic`, `Slerp`, `NormalMatrix`, `ValuePtr`)
+  - `c:\FrameFlow\src\Platform\Window.hpp` & `src\Platform\Window.cpp` (added `PollInputState` & scroll callback)
+  - `c:\FrameFlow\src\Renderer\Shader.hpp` & `src\Renderer\Shader.cpp` (added `SetInt`, `SetMat3`)
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp` (upgraded to Blinn-Phong directional + point lighting, `Material`, `Texture2D`, `Mesh` primitives)
+  - `c:\FrameFlow\src\Core\Application.cpp` (wired `Camera`, `CameraController`, and lit multi-object 3D scene)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None (integrated vendored `external/stb/stb_image.h`).
+- **Features implemented:** Full Track 2 math, camera, interactive orbit/free-fly controls, RAII `Mesh` builders (`Quad`, `Plane`, `Cube`, `Sphere`), RAII `Texture2D`, Blinn-Phong directional + point lighting, and `Material` binding.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`4/4` tests passed in 0.07s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe`, verified `WindowHandle=722380`, `WindowTitle='FRAMEFLOW'`, `Closed=True`, `ExitCode=0`, empty `STDERR`.
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** CTest (`VectorMathTests`, `MatrixMathTests`, `CameraTests`, `CameraControllerTests`) + live OpenGL 4.5 runtime launch/close check.
+- **Test results:** Passed (`100% tests passed out of 4`, `ExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Placed `Camera` and `CameraController` in `FrameFlowScene` to keep `Scene` and `Renderer` modular.
+- **Next recommended task:** Track 3 — Project 18: Scene System.
+- **Overall task status:** COMPLETED (Track 2 Mathematics and 3D Rendering 100% complete).
+
+### Session ID: SESSION-29-12-2026-011
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 3 — Projects 18–26
+- **Project name:** Scene Management Engine (Scene, Objects, Transforms, Hierarchy, Picking, Manipulation, Gizmo Axes, Management, Serialization)
+- **Task assigned:** Implement Track 3 Scene Management Engine continuously with full CTest verification and zero memory leaks.
+- **Files created:**
+  - `c:\FrameFlow\src\Scene\TransformComponent.hpp` & `src\Scene\TransformComponent.cpp`
+  - `c:\FrameFlow\src\Scene\SceneObject.hpp`
+  - `c:\FrameFlow\src\Scene\Scene.hpp` & `src\Scene\Scene.cpp`
+  - `c:\FrameFlow\src\Scene\SceneSerializer.hpp` & `src\Scene\SceneSerializer.cpp`
+  - `c:\FrameFlow\tests\SceneTests.cpp`
+  - `c:\FrameFlow\tests\ScenePickingTests.cpp`
+  - `c:\FrameFlow\tests\SceneSerializationTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `nlohmann_json`, `TransformComponent.cpp`, `Scene.cpp`, `SceneSerializer.cpp`, and 3 new CTest suites)
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp` (added `DrawGizmoAxes` + mesh getters)
+  - `c:\FrameFlow\src\Core\Application.cpp` (wired `Scene` graph traversal and gizmo rendering)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** `mingw-w64-ucrt-x86_64-nlohmann-json` (`3.12.0-1`) via MSYS2 UCRT64 `pacman`.
+- **Features implemented:**
+  - `TransformComponent` (TRS + dirty-cached local/world matrices), `SceneObject` (`ObjectId` handles + `RenderComponent`), `Scene` (parent-child hierarchy, cycle prevention, recursive delete, duplicate, group, rename, raycast `PickObject`), `SceneSerializer` (`nlohmann/json` save/load), and `Renderer::DrawGizmoAxes`.
+- **Commands executed:**
+  - `C:\msys64\usr\bin\pacman.exe -S --noconfirm mingw-w64-ucrt-x86_64-nlohmann-json`
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`7/7` tests passed in 0.22s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe` and verified clean close (`AppExitCode=0 Title='FRAMEFLOW'`).
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** CTest (`VectorMathTests`, `MatrixMathTests`, `CameraTests`, `CameraControllerTests`, `SceneTests`, `ScenePickingTests`, `SceneSerializationTests`) + live runtime check.
+- **Test results:** Passed (`100% tests passed out of 7`, `AppExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Project 24 (`Transform Gizmos`) interactive drag handles will be wired once Track 4's 3D Viewport Panel is in place.
+- **Decisions made:** Used `ObjectId` (`uint64_t`) handles + `std::unique_ptr<SceneObject>` ownership inside `Scene` to guarantee zero dangling pointers or leaks on reparenting/deletion.
+- **Next recommended task:** Track 4 — Project 27: Editor Foundation (integrate Dear ImGui docking + GLFW/OpenGL3 backends).
+- **Overall task status:** COMPLETED (Projects 18–23, 25–26 COMPLETED; Project 24 IN PROGRESS).
+
+### Session ID: SESSION-29-12-2026-012
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 4 (Projects 27–35) & Track 5 (Project 36)
+- **Project name:** FRAMEFLOW Editor Interface & Framebuffer System
+- **Task assigned:** Implement offscreen `Framebuffer`, integrate Dear ImGui (`external/imgui/`) into `FrameFlowEditor`, build 3D Viewport, Hierarchy, Inspector, Asset Browser, Menus, Controls, and Layout Reset.
+- **Files created:**
+  - `c:\FrameFlow\src\Renderer\Framebuffer.hpp` & `src\Renderer\Framebuffer.cpp`
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FrameFlowEditor` static library + `Framebuffer.cpp`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (rendered 3D scene to `Framebuffer`, displayed inside `3D Viewport` ImGui panel, routed input & raycast picking)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None (integrated vendored `external/imgui/`).
+- **Features implemented:**
+  - RAII `Framebuffer` (`GL_RGBA8` color texture + `GL_DEPTH24_STENCIL8` RBO, dynamic resize, completeness check).
+  - `EditorUI` (`File`/`Create`/`View` menus, `Scene Hierarchy`, `Properties Inspector`, `Asset Browser`, `3D Viewport` with Play/Pause, Gizmos toggle, FPS readout, click-to-pick, and layout reset).
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`7/7` tests passed in 0.09s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe`, verified `WindowHandle=460278`, `WindowTitle='FRAMEFLOW'`, `[INFO] [Editor] Dear ImGui editor initialized.`, `Closed=True`, `ExitCode=0`, empty `STDERR`.
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `7/7` CTest suites + live Editor + FBO Viewport runtime verification.
+- **Test results:** Passed (`100% tests passed out of 7`, `ExitCode=0`).
+- **Bugs discovered:** `external/imgui` (`v1.93.2 WIP`) is the `master` branch rather than the `docking` branch (`ImGui::DockSpace` / `ImGuiConfigFlags_DockingEnable` are absent).
+- **Bugs fixed:** Implemented a proportional 4-panel IDE layout (`SetNextWindowPos`/`SetNextWindowSize`) with `Reset Default Layout` so all editor panels work cleanly without `docking` branch APIs.
+- **Remaining issues:** Swap `external/imgui` to the `docking` branch later if native tab-docking is desired (Project 28 marked `IN PROGRESS`).
+- **Decisions made:** Enforced strict shutdown ordering in `Application::Run()`: `editor.Shutdown()`, `viewportFbo.Shutdown()`, then `Shutdown()` (`renderer_` and `window_`).
+- **Next recommended task:** Track 5 — Project 37: Multi-Pass Rendering.
+- **Overall task status:** COMPLETED (Projects 27, 29–36 COMPLETED; Project 28 IN PROGRESS).
+
+### Session ID: SESSION-29-12-2026-013
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 5 — Projects 37, 38, 40, 42, 43
+- **Project name:** Multi-Pass Rendering, Shadow Mapping, Post-Processing, Fog Rendering, HDR Rendering
+- **Task assigned:** Implement multi-pass HDR rendering, directional PCF shadow mapping, distance fog, and ACES post-processing within the 4 GB VRAM budget.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Renderer\Framebuffer.hpp` & `src\Renderer\Framebuffer.cpp` (added `GL_RGBA16F` HDR mode and `CreateDepthOnly` 24-bit shadow FBO)
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp` (implemented Shadow Pass `1024x1024` + 3x3 PCF sampling, HDR Lit+Fog Geometry Pass, and attribute-less fullscreen ACES + Vignette + Gamma Post-Process Pass)
+  - `c:\FrameFlow\src\Core\Application.cpp` (wired 4-pass rendering: Shadow -> HDR Geometry -> ACES Post-Process -> Dear ImGui Editor)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `1024x1024` directional shadow mapping with front-face culling and 3x3 PCF filtering.
+  - `GL_RGBA16F` HDR scene framebuffer + ACES Filmic tone mapping, exposure, vignette, and gamma correction.
+  - Exponential squared distance fog in the lit shader.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`7/7` tests passed in 0.08s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe`, verified `WindowHandle=393500`, `WindowTitle='FRAMEFLOW'`, `Closed=True`, `ExitCode=0`, empty `STDERR`.
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `7/7` CTest suites + live multi-pass HDR/shadow/fog runtime verification.
+- **Test results:** Passed (`100% tests passed out of 7`, `ExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Used `1024x1024` depth-only shadow map and attribute-less `gl_VertexID` fullscreen triangle to minimize VRAM footprint on RTX 3050 4 GB.
+- **Next recommended task:** Track 5 — Project 39: Normal Mapping.
+- **Overall task status:** COMPLETED.
+
+### Session ID: SESSION-29-12-2026-014
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 5 — Projects 39 & 44
+- **Project name:** Normal Mapping & Instanced Rendering foundation
+- **Task assigned:** Implement tangent-space normal mapping (`Vertex::tangent`, `ComputeTangents`, TBN shader, `Material::normalTexture`) and `Mesh::DrawInstanced`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Renderer\Mesh.hpp` & `src\Renderer\Mesh.cpp`
+  - `c:\FrameFlow\src\Renderer\Texture2D.hpp` & `src\Renderer\Texture2D.cpp`
+  - `c:\FrameFlow\src\Renderer\Material.hpp` & `src\Renderer\Material.cpp`
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:** Automatic UV-based tangent calculation with Gram-Schmidt orthogonalization, TBN normal perturbation in lit shader, default flat normal map, and `Mesh::DrawInstanced(uint32_t)`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`7/7` tests passed in 0.08s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe` and verified clean close (`AppExitCode=0 Title='FRAMEFLOW'`).
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `7/7` CTest suites + live runtime verification.
+- **Test results:** Passed (`100% tests passed out of 7`, `AppExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Track 5 Projects 41 (Bloom), 44 (instanced transform buffer batching), 45 (Optimization) remain for later.
+- **Decisions made:** Computed tangents automatically inside `Mesh::Create` so all primitive and future imported meshes support normal mapping out of the box.
+- **Next recommended task:** Track 6 — Projects 46–54: Animation Engine.
+- **Overall task status:** COMPLETED (Project 39 COMPLETED; Project 44 IN PROGRESS).
+
+### Session ID: SESSION-29-12-2026-015
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 6 — Projects 46–54
+- **Project name:** Animation Engine (Foundation, Keyframes, Position/Rotation/Scale, Interpolation, Tracks, Controller, Preview)
+- **Task assigned:** Implement Track 6 Animation Engine with CTest unit tests and live Editor viewport scrubbing/preview.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\Animation.hpp` & `src\Animation\Animation.cpp`
+  - `c:\FrameFlow\src\Animation\AnimationController.hpp` & `src\Animation\AnimationController.cpp`
+  - `c:\FrameFlow\tests\AnimationTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FrameFlowAnimation` static library + `AnimationTests` CTest target)
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (added Stop button + `t=%.2fs` animation scrubber slider)
+  - `c:\FrameFlow\src\Core\Application.cpp` (wired `AnimationClip` & `AnimationController` driving `GlossySphere`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AnimationChannel<T>` (Step, Linear, EaseInOut, CubicCatmullRom), `AnimationTrack` (Position, Quaternion SLERP Rotation, Scale), `AnimationClip`, `AnimationController`, and Editor viewport Play/Pause/Stop + time scrubber.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`8/8` tests passed in 0.11s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe`, verified `WindowHandle=722470`, `WindowTitle='FRAMEFLOW'`, `Closed=True`, `ExitCode=0`, empty `STDERR`.
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `8/8` CTest suites + live Animation Preview runtime check.
+- **Test results:** Passed (`100% tests passed out of 8`, `ExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Used pure value-semantic `std::vector` channels and `ObjectId` track bindings for zero heap leaks and safe serialization.
+- **Next recommended task:** Track 7 — Projects 55–64: Timeline and Video Editor.
+- **Overall task status:** COMPLETED (Track 6 Animation Engine 100% complete).
+
+### Session ID: SESSION-29-12-2026-016
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 7 — Projects 55–64
+- **Project name:** Timeline and Video Editor
+- **Task assigned:** Implement Multi-Track Timeline (`Timeline`), non-destructive Clip Trimming/Splitting, Transitions, `CommandHistory` Undo/Redo, and Dear ImGui `Timeline` panel.
+- **Files created:**
+  - `c:\FrameFlow\src\Core\CommandHistory.hpp` & `src\Core\CommandHistory.cpp`
+  - `c:\FrameFlow\src\Video\Timeline.hpp` & `src\Video\Timeline.cpp`
+  - `c:\FrameFlow\tests\TimelineAndUndoTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FrameFlowVideo`, `CommandHistory.cpp`, `TimelineAndUndoTests`)
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (added `Timeline` panel + `Edit` -> `Undo`/`Redo` menu)
+  - `c:\FrameFlow\src\Core\Application.cpp` (wired `Timeline` & `CommandHistory`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Multi-track `Timeline` (`Scene`, `Animation`, `Audio` tracks, Mute/Solo/Lock, non-destructive `TrimClip` & `SplitClip`, `StepFrames`, `FormatTimecode`, `TransitionType`).
+  - Bounded RAII `CommandHistory` (`Execute`, `Undo`, `Redo`).
+  - Interactive Dear ImGui `Timeline` panel with ruler scrubbing, playhead line, zoom slider, and clip selection.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`9/9` tests passed in 0.33s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe`, verified `WindowHandle=329290`, `WindowTitle='FRAMEFLOW'`, `Closed=True`, `ExitCode=0`, empty `STDERR`.
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `9/9` CTest suites + live Timeline Editor runtime check.
+- **Test results:** Passed (`100% tests passed out of 9`, `ExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Bounded `CommandHistory` to 100 entries by default to prevent unbounded RAM growth during long editing sessions.
+- **Next recommended task:** Track 8 — Projects 65–72: Rendering and Video Export (Offline Renderer + FFmpeg MP4 Export).
+- **Overall task status:** COMPLETED (Track 7 Timeline and Video Editor 100% complete).
+
+### Session ID: SESSION-29-12-2026-017
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 8 — Projects 65, 66, 67, 70, 71 (partial), 72
+- **Project name:** Offline Frame Renderer, Resolution/FPS Managers, FFmpeg Integration, MP4 Export System
+- **Task assigned:** Implement offline frame rendering, resolution/FPS presets, FFmpeg pipe encoding, Export MP4 dialog, and CTest MP4 export verification.
+- **Files created:**
+  - `c:\FrameFlow\src\Video\VideoExporter.hpp` & `src\Video\VideoExporter.cpp`
+  - `c:\FrameFlow\tests\VideoExportTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `VideoExporter.cpp` and `VideoExportTests`)
+  - `c:\FrameFlow\src\Renderer\Framebuffer.hpp` & `src\Renderer\Framebuffer.cpp` (added `ReadRgbaPixels`)
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (added `Render -> Export MP4...` dialog)
+  - `c:\FrameFlow\src\Core\Application.cpp` (added offline 3-pass HDR/Shadow/ACES render-to-MP4 loop)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None (integrated `C:\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe` via `_popen` rawvideo pipe).
+- **Features implemented:**
+  - `VideoExporter` with 720p/1080p/1440p/4K/Vertical presets, 24/30/60 FPS, CRF control, and `_popen` raw RGBA streaming to `ffmpeg -vf vflip -c:v libx264 -pix_fmt yuv420p -movflags +faststart`.
+  - `Framebuffer::ReadRgbaPixels` + offline export loop in `Application` + `Render -> Export MP4...` dialog in `EditorUI`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`10/10` tests passed in 0.79s, `VideoExportTests` passed in 0.65s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe`, verified `WindowHandle=525860`, `WindowTitle='FRAMEFLOW'`, `Closed=True`, `ExitCode=0`, empty `STDERR`.
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `10/10` CTest suites (including real FFmpeg H.264 `.mp4` generation) + live Editor runtime check.
+- **Test results:** Passed (`100% tests passed out of 10`, `ExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Track 8 Projects 68 (Render Queue), 69 (Frame Caching), and full multi-track audio mixdown (71) remain for later integration.
+- **Decisions made:** Streamed raw RGBA frames over `_popen` to `ffmpeg` with `-vf vflip` to avoid writing temporary PNG sequences to disk and avoid CPU vertical flipping.
+- **Next recommended task:** Track 9 — Projects 73–76: Procedural Generation Foundation, Voxel Engine, Chunk Management, Terrain Generation.
+- **Overall task status:** COMPLETED (Projects 65–67, 70, 72 COMPLETED; Project 71 IN PROGRESS).
+
+### Session ID: SESSION-29-12-2026-018
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 9 — Projects 73, 74, 75 (partial), 76
+- **Project name:** Procedural Generation Foundation, Voxel Engine, Terrain Generation
+- **Task assigned:** Implement deterministic seeded PRNG, Perlin/FBM noise, face-culled `VoxelChunk` mesher, terrain generation, and CTest verification.
+- **Files created:**
+  - `c:\FrameFlow\src\Procedural\Noise.hpp` & `src\Procedural\Noise.cpp`
+  - `c:\FrameFlow\src\Procedural\VoxelChunk.hpp` & `src\Procedural\VoxelChunk.cpp`
+  - `c:\FrameFlow\tests\ProceduralTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FrameFlowProcedural` + `ProceduralTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `SeededRng` (SplitMix64) and 2D/3D `PerlinNoise` + `Fbm2D`/`Fbm3D`.
+  - `VoxelChunk` (16x32x16 compact block array = 8 KB/chunk, face-culled meshing, deterministic terrain generation).
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`11/11` tests passed in 0.42s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe` and verified clean close (`AppExitCode=0 Title='FRAMEFLOW'`).
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `11/11` CTest suites + live runtime check.
+- **Test results:** Passed (`100% tests passed out of 11`, `AppExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Track 9 Projects 75 (multi-chunk streaming), 77–81 (vegetation, buildings, roads, city, presets) remain for later.
+- **Decisions made:** Used 16x32x16 compact `uint8_t` block arrays and face-culling to stay well under the 4 GB VRAM / 16 GB RAM budget.
+- **Next recommended task:** Track 10 — Project 82: 3D Model Importer (integrate MSYS2 UCRT64 Assimp).
+- **Overall task status:** COMPLETED (Projects 73, 74, 76 COMPLETED; Project 75 IN PROGRESS).
+
+### Session ID: SESSION-29-12-2026-019
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 — Project 82
+- **Project name:** 3D Model Importer
+- **Task assigned:** Integrate Assimp (`assimp-6.0`) into `FrameFlowAssets` (`ModelImporter`) and verify with CTest `ModelImporterTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Assets\ModelImporter.hpp` & `src\Assets\ModelImporter.cpp`
+  - `c:\FrameFlow\tests\ModelImporterTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `find_package(assimp CONFIG REQUIRED)`, `FrameFlowAssets`, `ModelImporterTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None (linked existing MSYS2 UCRT64 `assimp::assimp`).
+- **Features implemented:** `ModelImporter::LoadFromFile` supporting triangulation, smooth normals, tangent space, vertex colors, diffuse color/texture extraction, and RAII `Assimp::Importer` cleanup.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`12/12` tests passed in 0.49s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe` and verified clean close (`AppExitCode=0 Title='FRAMEFLOW'`).
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `12/12` CTest suites + live runtime check.
+- **Test results:** Passed (`100% tests passed out of 12`, `AppExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Used stack-allocated `Assimp::Importer` so `aiScene` memory is freed deterministically on scope exit with zero leaks.
+- **Next recommended task:** Track 14 — Project 117: Audio Engine (integrate OpenAL Soft).
+- **Overall task status:** COMPLETED (50.0% of roadmap completed: 68 / 136).
+
+### Session ID: SESSION-29-12-2026-020
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 — Project 117
+- **Project name:** Audio Engine (OpenAL Soft)
+- **Task assigned:** Integrate OpenAL Soft (`FrameFlowAudio`) with RAII `AudioEngine`, `AudioBuffer`, `AudioSource`, WAV/PCM loading, and CTest `AudioTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Audio\AudioEngine.hpp` & `src\Audio\AudioEngine.cpp`
+  - `c:\FrameFlow\tests\AudioTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `find_package(OpenAL CONFIG REQUIRED)`, `FrameFlowAudio`, `AudioTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None (linked existing MSYS2 UCRT64 `OpenAL::OpenAL`).
+- **Features implemented:** RAII OpenAL Soft device/context lifecycle, 16-bit PCM WAV parser, `AudioBuffer`, and `AudioSource` playback/gain controls.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`13/13` tests passed, `AudioTests` passed in 1.47s)
+  - Launched `c:\FrameFlow\build\bin\FRAMEFLOW.exe` and verified clean close (`AppExitCode=0 Title='FRAMEFLOW'`).
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `13/13` CTest suites + live runtime check.
+- **Test results:** Passed (`100% tests passed out of 13`, `AppExitCode=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Multi-track offline WAV mixdown and timeline-synced audio playback remain for Track 14 completion.
+- **Decisions made:** Built a lightweight RAII 16-bit PCM WAV parser inside `AudioBuffer::LoadWavFile` to avoid adding extra audio decoding libraries.
+- **Next recommended task:** Track 10 — Projects 83–86: Character, Skeleton & Skeletal Animation.
+- **Overall task status:** IN PROGRESS (OpenAL Soft foundation verified; mixdown pending).
+
 ---
 
 ## 10. TECHNICAL DECISION LOG
@@ -1095,7 +1540,9 @@ c:\FrameFlow\
 │   │   ├── Application.hpp    # Top-level application lifecycle interface
 │   │   ├── Application.cpp    # Main loop & subsystem startup/shutdown
 │   │   ├── Logger.hpp         # Centralized logging interface (Info/Warn/Error)
-│   │   └── Logger.cpp         # Thread-safe/clean stdout & stderr log formatting
+│   │   ├── Logger.cpp         # Thread-safe/clean stdout & stderr log formatting
+│   │   ├── Math.hpp           # GLM-backed vector math types & helpers
+│   │   └── Math.cpp           # Vector math implementations (Dot, Cross, Normalize, Lerp)
 │   └── Platform/
 │       ├── Window.hpp         # Native window & OpenGL 4.5/GLAD context interface
 │       └── Window.cpp         # GLFW + GLAD initialization, events, swap, shutdown

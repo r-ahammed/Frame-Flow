@@ -18,6 +18,10 @@ endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(glfw3 CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
+find_package(assimp CONFIG REQUIRED)
+find_package(OpenAL CONFIG REQUIRED)
 
 # Shared compiler options and include root for all FRAMEFLOW C++ modules
 add_library(FrameFlowBuildOptions INTERFACE)
@@ -31,13 +35,16 @@ else()
     target_compile_options(FrameFlowBuildOptions INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>)
 endif()
 
-# Core module (logging, configuration, foundational utilities)
+# Core module (logging, math, undo/redo, configuration, foundational utilities)
 add_library(FrameFlowCore STATIC
     src/Core/Logger.cpp
+    src/Core/Math.cpp
+    src/Core/CommandHistory.cpp
 )
 target_link_libraries(FrameFlowCore
     PUBLIC
         FrameFlowBuildOptions
+        glm::glm
 )
 
 # Platform module (GLFW windowing, input, OpenGL context creation)
@@ -59,15 +66,20 @@ target_link_libraries(FrameFlowPlatform
         glfw
 )
 
-# Renderer module (GLAD loader, shaders, OpenGL rendering)
+# Renderer module (GLAD loader, shaders, meshes, textures, materials, FBO, OpenGL rendering)
 add_library(FrameFlowRenderer STATIC
     src/Renderer/Shader.cpp
+    src/Renderer/Mesh.cpp
+    src/Renderer/Texture2D.cpp
+    src/Renderer/Material.cpp
+    src/Renderer/Framebuffer.cpp
     src/Renderer/Renderer.cpp
     external/glad/src/gl.c
 )
 target_include_directories(FrameFlowRenderer
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external/glad/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/stb
 )
 target_link_libraries(FrameFlowRenderer
     PUBLIC
@@ -79,6 +91,102 @@ if(WIN32)
     target_link_libraries(FrameFlowRenderer PRIVATE opengl32)
 endif()
 
+# Scene module (cameras, camera controls, scene graph, transforms, lights, serialization)
+add_library(FrameFlowScene STATIC
+    src/Scene/Camera.cpp
+    src/Scene/CameraController.cpp
+    src/Scene/TransformComponent.cpp
+    src/Scene/Scene.cpp
+    src/Scene/SceneSerializer.cpp
+)
+target_link_libraries(FrameFlowScene
+    PUBLIC
+        FrameFlowCore
+    PRIVATE
+        nlohmann_json::nlohmann_json
+)
+
+# Animation module (keyframes, interpolation, tracks, clips, controller)
+add_library(FrameFlowAnimation STATIC
+    src/Animation/Animation.cpp
+    src/Animation/AnimationController.cpp
+)
+target_link_libraries(FrameFlowAnimation
+    PUBLIC
+        FrameFlowCore
+        FrameFlowScene
+)
+
+# Video & Timeline module (multi-track timeline, clips, trimming, transitions, FFmpeg MP4 export)
+add_library(FrameFlowVideo STATIC
+    src/Video/Timeline.cpp
+    src/Video/VideoExporter.cpp
+)
+target_link_libraries(FrameFlowVideo
+    PUBLIC
+        FrameFlowCore
+)
+
+# Procedural generation module (seeded PRNG, Perlin/FBM noise, voxel chunk mesher, terrain)
+add_library(FrameFlowProcedural STATIC
+    src/Procedural/Noise.cpp
+    src/Procedural/VoxelChunk.cpp
+)
+target_link_libraries(FrameFlowProcedural
+    PUBLIC
+        FrameFlowCore
+        FrameFlowRenderer
+)
+
+# Assets module (Assimp 3D model importing)
+add_library(FrameFlowAssets STATIC
+    src/Assets/ModelImporter.cpp
+)
+target_link_libraries(FrameFlowAssets
+    PUBLIC
+        FrameFlowCore
+        FrameFlowRenderer
+    PRIVATE
+        assimp::assimp
+)
+
+# Audio module (OpenAL Soft RAII engine, WAV/PCM buffers, sources)
+add_library(FrameFlowAudio STATIC
+    src/Audio/AudioEngine.cpp
+)
+target_link_libraries(FrameFlowAudio
+    PUBLIC
+        FrameFlowCore
+    PRIVATE
+        OpenAL::OpenAL
+)
+
+# Editor module (Dear ImGui Docking, viewport panel, hierarchy, inspector, asset browser)
+add_library(FrameFlowEditor STATIC
+    src/Editor/EditorUI.cpp
+    external/imgui/imgui.cpp
+    external/imgui/imgui_draw.cpp
+    external/imgui/imgui_tables.cpp
+    external/imgui/imgui_widgets.cpp
+    external/imgui/backends/imgui_impl_glfw.cpp
+    external/imgui/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(FrameFlowEditor
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/backends
+)
+target_link_libraries(FrameFlowEditor
+    PUBLIC
+        FrameFlowCore
+        FrameFlowScene
+        FrameFlowAnimation
+        FrameFlowVideo
+    PRIVATE
+        glfw
+)
+
 # Main executable (Application coordinator + entry point)
 add_executable(FRAMEFLOW
     src/main.cpp
@@ -89,9 +197,171 @@ target_link_libraries(FRAMEFLOW
         FrameFlowCore
         FrameFlowPlatform
         FrameFlowRenderer
+        FrameFlowScene
+        FrameFlowAnimation
+        FrameFlowVideo
+        FrameFlowEditor
 )
 
 set_target_properties(FRAMEFLOW PROPERTIES
     OUTPUT_NAME "FRAMEFLOW"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
+
+enable_testing()
+
+add_executable(FrameFlowVectorMathTests
+    tests/VectorMathTests.cpp
+)
+target_link_libraries(FrameFlowVectorMathTests
+    PRIVATE
+        FrameFlowCore
+)
+set_target_properties(FrameFlowVectorMathTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME VectorMathTests COMMAND FrameFlowVectorMathTests)
+
+add_executable(FrameFlowMatrixMathTests
+    tests/MatrixMathTests.cpp
+)
+target_link_libraries(FrameFlowMatrixMathTests
+    PRIVATE
+        FrameFlowCore
+)
+set_target_properties(FrameFlowMatrixMathTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME MatrixMathTests COMMAND FrameFlowMatrixMathTests)
+
+add_executable(FrameFlowCameraTests
+    tests/CameraTests.cpp
+)
+target_link_libraries(FrameFlowCameraTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowCameraTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME CameraTests COMMAND FrameFlowCameraTests)
+
+add_executable(FrameFlowCameraControllerTests
+    tests/CameraControllerTests.cpp
+)
+target_link_libraries(FrameFlowCameraControllerTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowCameraControllerTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME CameraControllerTests COMMAND FrameFlowCameraControllerTests)
+
+add_executable(FrameFlowSceneTests
+    tests/SceneTests.cpp
+)
+target_link_libraries(FrameFlowSceneTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowSceneTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME SceneTests COMMAND FrameFlowSceneTests)
+
+add_executable(FrameFlowScenePickingTests
+    tests/ScenePickingTests.cpp
+)
+target_link_libraries(FrameFlowScenePickingTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowScenePickingTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME ScenePickingTests COMMAND FrameFlowScenePickingTests)
+
+add_executable(FrameFlowSceneSerializationTests
+    tests/SceneSerializationTests.cpp
+)
+target_link_libraries(FrameFlowSceneSerializationTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowSceneSerializationTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME SceneSerializationTests COMMAND FrameFlowSceneSerializationTests)
+
+add_executable(FrameFlowAnimationTests
+    tests/AnimationTests.cpp
+)
+target_link_libraries(FrameFlowAnimationTests
+    PRIVATE
+        FrameFlowAnimation
+)
+set_target_properties(FrameFlowAnimationTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME AnimationTests COMMAND FrameFlowAnimationTests)
+
+add_executable(FrameFlowTimelineAndUndoTests
+    tests/TimelineAndUndoTests.cpp
+)
+target_link_libraries(FrameFlowTimelineAndUndoTests
+    PRIVATE
+        FrameFlowVideo
+)
+set_target_properties(FrameFlowTimelineAndUndoTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME TimelineAndUndoTests COMMAND FrameFlowTimelineAndUndoTests)
+
+add_executable(FrameFlowVideoExportTests
+    tests/VideoExportTests.cpp
+)
+target_link_libraries(FrameFlowVideoExportTests
+    PRIVATE
+        FrameFlowVideo
+)
+set_target_properties(FrameFlowVideoExportTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME VideoExportTests COMMAND FrameFlowVideoExportTests)
+
+add_executable(FrameFlowProceduralTests
+    tests/ProceduralTests.cpp
+)
+target_link_libraries(FrameFlowProceduralTests
+    PRIVATE
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowProceduralTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME ProceduralTests COMMAND FrameFlowProceduralTests)
+
+add_executable(FrameFlowModelImporterTests
+    tests/ModelImporterTests.cpp
+)
+target_link_libraries(FrameFlowModelImporterTests
+    PRIVATE
+        FrameFlowAssets
+)
+set_target_properties(FrameFlowModelImporterTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME ModelImporterTests COMMAND FrameFlowModelImporterTests)
+
+add_executable(FrameFlowAudioTests
+    tests/AudioTests.cpp
+)
+target_link_libraries(FrameFlowAudioTests
+    PRIVATE
+        FrameFlowAudio
+)
+set_target_properties(FrameFlowAudioTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME AudioTests COMMAND FrameFlowAudioTests)

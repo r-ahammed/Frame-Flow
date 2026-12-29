@@ -1,0 +1,97 @@
+#pragma once
+
+#include "Animation/AnimationController.hpp"
+#include "Core/CommandHistory.hpp"
+#include "Core/Math.hpp"
+#include "Scene/CameraController.hpp"
+#include "Scene/Scene.hpp"
+#include "Video/Timeline.hpp"
+#include "Video/VideoExporter.hpp"
+
+#include <filesystem>
+#include <string>
+
+struct GLFWwindow;
+
+namespace frameflow::editor {
+
+struct ViewportFrameInfo {
+    int width = 1280;
+    int height = 720;
+    bool hovered = false;
+    bool focused = false;
+    bool clickedForPick = false;
+    float clickLocalX = 0.0f;
+    float clickLocalY = 0.0f;
+};
+
+struct EditorState {
+    bool isPlaying = true;
+    bool showGizmos = true;
+    bool showHierarchyPanel = true;
+    bool showInspectorPanel = true;
+    bool showAssetBrowserPanel = true;
+    bool showTimelinePanel = true;
+    bool showViewportPanel = true;
+    bool showExportDialog = false;
+    bool exportRequested = false;
+    bool requestExit = false;
+    bool resetLayoutRequested = false;
+
+    video::ExportSettings exportSettings;
+    std::string sceneFilePath = "default_scene.ffscene.json";
+    std::string statusMessage = "Ready";
+    std::filesystem::path assetBrowserDir;
+};
+
+/**
+ * @brief Dear ImGui Docking editor interface (Viewport, Hierarchy, Inspector, Asset Browser, Menus).
+ */
+class EditorUI {
+public:
+    EditorUI() = default;
+    ~EditorUI();
+
+    EditorUI(const EditorUI&) = delete;
+    EditorUI& operator=(const EditorUI&) = delete;
+
+    bool Initialize(GLFWwindow* window);
+    void Shutdown();
+
+    void BeginFrame();
+    ViewportFrameInfo Draw(
+        scene::Scene& scene,
+        scene::CameraController& cameraController,
+        animation::AnimationController* animController,
+        video::Timeline* timeline,
+        core::CommandHistory* history,
+        unsigned int viewportTextureId,
+        float deltaTime
+    );
+    void EndFrame();
+
+    EditorState& GetState() { return state_; }
+    const EditorState& GetState() const { return state_; }
+
+    bool WantsMouseCapture() const;
+    bool WantsKeyboardCapture() const;
+
+private:
+    void DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraController, core::CommandHistory* history);
+    void DrawHierarchyPanel(scene::Scene& scene);
+    void DrawHierarchyNode(scene::Scene& scene, scene::ObjectId id);
+    void DrawInspectorPanel(scene::Scene& scene);
+    void DrawAssetBrowserPanel(scene::Scene& scene);
+    void DrawExportDialog();
+    void DrawTimelinePanel(video::Timeline& timeline, animation::AnimationController* animController, core::CommandHistory* history);
+    ViewportFrameInfo DrawViewportPanel(
+        animation::AnimationController* animController,
+        unsigned int viewportTextureId,
+        float deltaTime
+    );
+
+    EditorState state_;
+    bool initialized_ = false;
+};
+
+}  // namespace frameflow::editor

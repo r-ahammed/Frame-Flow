@@ -3,39 +3,230 @@
 
 #include <glad/gl.h>
 
-#include <array>
-#include <cmath>
-#include <cstdint>
 #include <string>
 
 namespace frameflow::renderer {
 
 namespace {
 
-constexpr const char* kTriangleVertexShader = R"glsl(
+constexpr int kShadowMapSize = 1024;
+
+constexpr const char* kShadowVertexShader = R"glsl(
 #version 450 core
 layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec3 aColor;
-
-out vec3 vColor;
-
+uniform mat4 uLightSpaceMatrix;
+uniform mat4 uModel;
 void main() {
-    gl_Position = vec4(aPos, 1.0);
-    vColor = aColor;
+    gl_Position = uLightSpaceMatrix * uModel * vec4(aPos, 1.0);
 }
 )glsl";
 
-constexpr const char* kTriangleFragmentShader = R"glsl(
+constexpr const char* kShadowFragmentShader = R"glsl(
 #version 450 core
+void main() {}
+)glsl";
+
+constexpr const char* kLitVertexShader = R"glsl(
+#version 450 core
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aNormal;
+layout (location = 2) in vec2 aTexCoord;
+layout (location = 3) in vec3 aColor;
+layout (location = 4) in vec3 aTangent;
+
+uniform mat4 uModel;
+uniform mat4 uView;
+uniform mat4 uProjection;
+uniform mat3 uNormalMatrix;
+uniform mat4 uLightSpaceMatrix;
+
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec2 vTexCoord;
+out vec3 vColor;
+out vec4 vLightSpacePos;
+out mat3 vTBN;
+
+void main() {
+    vec4 worldPos = uModel * vec4(aPos, 1.0);
+    vWorldPos = worldPos.xyz;
+    vec3 N = normalize(uNormalMatrix * aNormal);
+    vec3 T = normalize(uNormalMatrix * aTangent);
+    T = normalize(T - dot(T, N) * N);
+    vec3 B = cross(N, T);
+    vTBN = mat3(T, B, N);
+    vNormal = N;
+    vTexCoord = aTexCoord;
+    vColor = aColor;
+    vLightSpacePos = uLightSpaceMatrix * worldPos;
+    gl_Position = uProjection * uView * worldPos;
+}
+)glsl";
+
+constexpr const char* kLitFragmentShader = R"glsl(
+#version 450 core
+struct MaterialUniforms {
+    vec3 baseColor;
+    float specularStrength;
+    float shininess;
+    int useVertexColor;
+};
+
+struct DirLightUniforms {
+    vec3 direction;
+    vec3 color;
+    float intensity;
+    float ambientStrength;
+};
+
+struct PointLightUniforms {
+    vec3 position;
+    vec3 color;
+    float intensity;
+    float constant;
+    float linear;
+    float quadratic;
+};
+
+uniform MaterialUniforms uMaterial;
+uniform DirLightUniforms uDirLight;
+uniform PointLightUniforms uPointLight;
+uniform sampler2D uDiffuseMap;
+uniform sampler2D uShadowMap;
+uniform sampler2D uNormalMap;
+uniform int uUseShadows;
+uniform int uHasNormalMap;
+uniform vec3 uCameraPos;
+
+uniform vec3 uFogColor;
+uniform float uFogDensity;
+uniform int uFogEnabled;
+
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec2 vTexCoord;
 in vec3 vColor;
+in vec4 vLightSpacePos;
+in mat3 vTBN;
+
 out vec4 FragColor;
 
+float ComputeShadowPCF(vec4 lightSpacePos, vec3 normal, vec3 lightDir) {
+    if (uUseShadows == 0) {
+        return 0.0;
+    }
+    vec3 projCoords = lightSpacePos.xyz / lightSpacePos.w;
+    projCoords = projCoords * 0.5 + 0.5;
+    if (projCoords.z > 1.0 || projCoords.x < 0.0 || projCoords.x > 1.0 || projCoords.y < 0.0 || projCoords.y > 1.0) {
+        return 0.0;
+    }
+    float bias = max(0.004 * (1.0 - dot(normal, lightDir)), 0.001);
+    vec2 texelSize = 1.0 / textureSize(uShadowMap, 0);
+    float shadow = 0.0;
+    for (int x = -1; x <= 1; ++x) {
+        for (int y = -1; y <= 1; ++y) {
+            float pcfDepth = texture(uShadowMap, projCoords.xy + vec2(x, y) * texelSize).r;
+            shadow += (projCoords.z - bias > pcfDepth) ? 1.0 : 0.0;
+        }
+    }
+    return shadow / 9.0;
+}
+
 void main() {
-    FragColor = vec4(vColor, 1.0);
+    vec3 texSample = texture(uDiffuseMap, vTexCoord).rgb;
+    vec3 albedo = texSample * uMaterial.baseColor;
+    if (uMaterial.useVertexColor != 0) {
+        albedo *= vColor;
+    }
+
+    vec3 N = normalize(vNormal);
+    if (uHasNormalMap != 0) {
+        vec3 tangentNormal = texture(uNormalMap, vTexCoord).xyz * 2.0 - 1.0;
+        N = normalize(vTBN * tangentNormal);
+    }
+    vec3 V = normalize(uCameraPos - vWorldPos);
+
+    // Directional light (Blinn-Phong + PCF Shadow)
+    vec3 Ld = normalize(-uDirLight.direction);
+    float diffD = max(dot(N, Ld), 0.0);
+    vec3 Hd = normalize(Ld + V);
+    float specD = pow(max(dot(N, Hd), 0.0), max(uMaterial.shininess, 1.0));
+    float shadow = ComputeShadowPCF(vLightSpacePos, N, Ld);
+
+    vec3 ambient = uDirLight.ambientStrength * uDirLight.color * albedo;
+    vec3 dirDiffuse = diffD * uDirLight.color * uDirLight.intensity * albedo;
+    vec3 dirSpec = specD * uMaterial.specularStrength * uDirLight.color * uDirLight.intensity;
+    vec3 dirContribution = ambient + (1.0 - shadow) * (dirDiffuse + dirSpec);
+
+    // Point light (Blinn-Phong with attenuation)
+    vec3 toPoint = uPointLight.position - vWorldPos;
+    float dist = length(toPoint);
+    vec3 Lp = toPoint / max(dist, 0.0001);
+    float diffP = max(dot(N, Lp), 0.0);
+    vec3 Hp = normalize(Lp + V);
+    float specP = pow(max(dot(N, Hp), 0.0), max(uMaterial.shininess, 1.0));
+
+    float attenuation = 1.0 / (uPointLight.constant + uPointLight.linear * dist + uPointLight.quadratic * dist * dist);
+    vec3 pointDiffuse = diffP * uPointLight.color * uPointLight.intensity * attenuation * albedo;
+    vec3 pointSpec = specP * uMaterial.specularStrength * uPointLight.color * uPointLight.intensity * attenuation;
+
+    vec3 color = dirContribution + pointDiffuse + pointSpec;
+
+    if (uFogEnabled != 0) {
+        float viewDist = length(uCameraPos - vWorldPos);
+        float fogFactor = 1.0 - exp(-pow(viewDist * uFogDensity, 2.0));
+        color = mix(color, uFogColor, clamp(fogFactor, 0.0, 1.0));
+    }
+
+    FragColor = vec4(color, 1.0);
 }
 )glsl";
 
-constexpr const char* kCubeVertexShader = R"glsl(
+constexpr const char* kPostVertexShader = R"glsl(
+#version 450 core
+out vec2 vUV;
+void main() {
+    // Attribute-less fullscreen triangle using gl_VertexID
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);
+    vUV = pos * 0.5 + 0.5;
+    gl_Position = vec4(pos, 0.0, 1.0);
+}
+)glsl";
+
+constexpr const char* kPostFragmentShader = R"glsl(
+#version 450 core
+in vec2 vUV;
+uniform sampler2D uHdrSceneTex;
+uniform float uExposure;
+uniform float uVignetteStrength;
+
+out vec4 FragColor;
+
+vec3 AcesToneMap(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void main() {
+    vec3 hdrColor = texture(uHdrSceneTex, vUV).rgb;
+    vec3 mapped = AcesToneMap(hdrColor * uExposure);
+
+    // Subtle vignette
+    vec2 centered = vUV - vec2(0.5);
+    float vignette = 1.0 - dot(centered, centered) * uVignetteStrength;
+    mapped *= clamp(vignette, 0.0, 1.0);
+
+    // Gamma correction
+    mapped = pow(mapped, vec3(1.0 / 2.2));
+    FragColor = vec4(mapped, 1.0);
+}
+)glsl";
+
+constexpr const char* kGizmoVertexShader = R"glsl(
 #version 450 core
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec3 aColor;
@@ -50,7 +241,7 @@ void main() {
 }
 )glsl";
 
-constexpr const char* kCubeFragmentShader = R"glsl(
+constexpr const char* kGizmoFragmentShader = R"glsl(
 #version 450 core
 in vec3 vColor;
 out vec4 FragColor;
@@ -59,72 +250,6 @@ void main() {
     FragColor = vec4(vColor, 1.0);
 }
 )glsl";
-
-using Mat4 = std::array<float, 16>;
-
-Mat4 MakeIdentity() {
-    return {
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f
-    };
-}
-
-Mat4 Multiply(const Mat4& a, const Mat4& b) {
-    Mat4 out{};
-    for (int col = 0; col < 4; ++col) {
-        for (int row = 0; row < 4; ++row) {
-            float sum = 0.0f;
-            for (int k = 0; k < 4; ++k) {
-                sum += a[static_cast<size_t>(k * 4 + row)] * b[static_cast<size_t>(col * 4 + k)];
-            }
-            out[static_cast<size_t>(col * 4 + row)] = sum;
-        }
-    }
-    return out;
-}
-
-Mat4 MakeTranslation(float x, float y, float z) {
-    Mat4 m = MakeIdentity();
-    m[12] = x;
-    m[13] = y;
-    m[14] = z;
-    return m;
-}
-
-Mat4 MakeRotationX(float radians) {
-    const float c = std::cos(radians);
-    const float s = std::sin(radians);
-    Mat4 m = MakeIdentity();
-    m[5] = c;
-    m[6] = s;
-    m[9] = -s;
-    m[10] = c;
-    return m;
-}
-
-Mat4 MakeRotationY(float radians) {
-    const float c = std::cos(radians);
-    const float s = std::sin(radians);
-    Mat4 m = MakeIdentity();
-    m[0] = c;
-    m[2] = -s;
-    m[8] = s;
-    m[10] = c;
-    return m;
-}
-
-Mat4 MakePerspective(float fovYRadians, float aspect, float nearZ, float farZ) {
-    const float f = 1.0f / std::tan(fovYRadians * 0.5f);
-    Mat4 m{};
-    m[0] = f / aspect;
-    m[5] = f;
-    m[10] = (farZ + nearZ) / (nearZ - farZ);
-    m[11] = -1.0f;
-    m[14] = (2.0f * farZ * nearZ) / (nearZ - farZ);
-    return m;
-}
 
 void CheckGlErrors([[maybe_unused]] std::string_view context) {
 #ifndef NDEBUG
@@ -168,99 +293,57 @@ bool Renderer::Initialize(int viewportWidth, int viewportHeight) {
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
 
-    if (!triangleShader_.CompileFromSource(kTriangleVertexShader, kTriangleFragmentShader)) {
-        core::LogError("Renderer", "Failed to initialize triangle shader.");
+    if (!litShader_.CompileFromSource(kLitVertexShader, kLitFragmentShader) ||
+        !shadowShader_.CompileFromSource(kShadowVertexShader, kShadowFragmentShader) ||
+        !postProcessShader_.CompileFromSource(kPostVertexShader, kPostFragmentShader) ||
+        !gizmoShader_.CompileFromSource(kGizmoVertexShader, kGizmoFragmentShader)) {
+        core::LogError("Renderer", "Failed to initialize renderer shaders.");
         Shutdown();
         return false;
     }
 
-    if (!cubeShader_.CompileFromSource(kCubeVertexShader, kCubeFragmentShader)) {
-        core::LogError("Renderer", "Failed to initialize cube shader.");
+    if (!shadowFbo_.CreateDepthOnly(kShadowMapSize, kShadowMapSize)) {
+        core::LogError("Renderer", "Failed to create shadow map FBO.");
         Shutdown();
         return false;
     }
 
-    // Triangle VAO/VBO (Project 6)
-    constexpr std::array<float, 18> kTriangleVertices = {
-        -0.55f, -0.45f, 0.0f,  0.95f, 0.25f, 0.25f,
-         0.55f, -0.45f, 0.0f,  0.25f, 0.90f, 0.40f,
-         0.00f,  0.60f, 0.0f,  0.25f, 0.55f, 0.98f
+    constexpr float kGizmoVertices[6 * 6] = {
+        0.0f, 0.0f, 0.0f,  1.0f, 0.2f, 0.2f,
+        1.0f, 0.0f, 0.0f,  1.0f, 0.2f, 0.2f,
+        0.0f, 0.0f, 0.0f,  0.2f, 1.0f, 0.2f,
+        0.0f, 1.0f, 0.0f,  0.2f, 1.0f, 0.2f,
+        0.0f, 0.0f, 0.0f,  0.25f, 0.55f, 1.0f,
+        0.0f, 0.0f, 1.0f,  0.25f, 0.55f, 1.0f
     };
-
-    glGenVertexArrays(1, &triangleVao_);
-    glGenBuffers(1, &triangleVbo_);
-    glBindVertexArray(triangleVao_);
-    glBindBuffer(GL_ARRAY_BUFFER, triangleVbo_);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(sizeof(kTriangleVertices)), kTriangleVertices.data(), GL_STATIC_DRAW);
-
-    constexpr GLsizei stride = 6 * static_cast<GLsizei>(sizeof(float));
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(0));
+    glGenVertexArrays(1, &gizmoVao_);
+    glGenBuffers(1, &gizmoVbo_);
+    glBindVertexArray(gizmoVao_);
+    glBindBuffer(GL_ARRAY_BUFFER, gizmoVbo_);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(sizeof(kGizmoVertices)), kGizmoVertices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), reinterpret_cast<const void*>(0));
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(3 * sizeof(float)));
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), reinterpret_cast<const void*>(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
-
-    // Indexed 3D Cube VAO/VBO/EBO with 6 distinct face colors (Project 7)
-    constexpr std::array<float, 24 * 6> kCubeVertices = {
-        // Front (+Z) - Coral Red
-        -0.5f, -0.5f,  0.5f,  0.92f, 0.30f, 0.28f,
-         0.5f, -0.5f,  0.5f,  0.92f, 0.30f, 0.28f,
-         0.5f,  0.5f,  0.5f,  0.92f, 0.30f, 0.28f,
-        -0.5f,  0.5f,  0.5f,  0.92f, 0.30f, 0.28f,
-        // Back (-Z) - Emerald Green
-         0.5f, -0.5f, -0.5f,  0.25f, 0.80f, 0.48f,
-        -0.5f, -0.5f, -0.5f,  0.25f, 0.80f, 0.48f,
-        -0.5f,  0.5f, -0.5f,  0.25f, 0.80f, 0.48f,
-         0.5f,  0.5f, -0.5f,  0.25f, 0.80f, 0.48f,
-        // Left (-X) - Sky Blue
-        -0.5f, -0.5f, -0.5f,  0.28f, 0.58f, 0.96f,
-        -0.5f, -0.5f,  0.5f,  0.28f, 0.58f, 0.96f,
-        -0.5f,  0.5f,  0.5f,  0.28f, 0.58f, 0.96f,
-        -0.5f,  0.5f, -0.5f,  0.28f, 0.58f, 0.96f,
-        // Right (+X) - Amber Gold
-         0.5f, -0.5f,  0.5f,  0.95f, 0.72f, 0.22f,
-         0.5f, -0.5f, -0.5f,  0.95f, 0.72f, 0.22f,
-         0.5f,  0.5f, -0.5f,  0.95f, 0.72f, 0.22f,
-         0.5f,  0.5f,  0.5f,  0.95f, 0.72f, 0.22f,
-        // Top (+Y) - Lavender Violet
-        -0.5f,  0.5f,  0.5f,  0.68f, 0.44f, 0.95f,
-         0.5f,  0.5f,  0.5f,  0.68f, 0.44f, 0.95f,
-         0.5f,  0.5f, -0.5f,  0.68f, 0.44f, 0.95f,
-        -0.5f,  0.5f, -0.5f,  0.68f, 0.44f, 0.95f,
-        // Bottom (-Y) - Cyan Teal
-        -0.5f, -0.5f, -0.5f,  0.20f, 0.80f, 0.82f,
-         0.5f, -0.5f, -0.5f,  0.20f, 0.80f, 0.82f,
-         0.5f, -0.5f,  0.5f,  0.20f, 0.80f, 0.82f,
-        -0.5f, -0.5f,  0.5f,  0.20f, 0.80f, 0.82f
-    };
-
-    constexpr std::array<uint32_t, 36> kCubeIndices = {
-         0,  1,  2,   2,  3,  0,  // Front
-         4,  5,  6,   6,  7,  4,  // Back
-         8,  9, 10,  10, 11,  8,  // Left
-        12, 13, 14,  14, 15, 12,  // Right
-        16, 17, 18,  18, 19, 16,  // Top
-        20, 21, 22,  22, 23, 20   // Bottom
-    };
-
-    glGenVertexArrays(1, &cubeVao_);
-    glGenBuffers(1, &cubeVbo_);
-    glGenBuffers(1, &cubeEbo_);
-
-    glBindVertexArray(cubeVao_);
-    glBindBuffer(GL_ARRAY_BUFFER, cubeVbo_);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(sizeof(kCubeVertices)), kCubeVertices.data(), GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, cubeEbo_);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(sizeof(kCubeIndices)), kCubeIndices.data(), GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(0));
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+    glGenVertexArrays(1, &fullscreenVao_);
+
+    whiteTexture_ = Texture2D::CreateSolidWhite();
+    checkerTexture_ = Texture2D::CreateCheckerboard(64, 8);
+    defaultNormalTexture_ = Texture2D::CreateDefaultNormalMap();
+    cubeMesh_ = Mesh::CreateCube(1.0f);
+    sphereMesh_ = Mesh::CreateSphere(0.5f, 24, 16);
+    planeMesh_ = Mesh::CreatePlane(10.0f, 10.0f, 8);
+    quadMesh_ = Mesh::CreateQuad(1.0f, 1.0f);
+
+    if (!whiteTexture_.IsValid() || !checkerTexture_.IsValid() || !defaultNormalTexture_.IsValid() ||
+        !cubeMesh_.IsValid() || !sphereMesh_.IsValid() || !planeMesh_.IsValid() || !quadMesh_.IsValid()) {
+        core::LogError("Renderer", "Failed to create built-in textures or primitive meshes.");
+        Shutdown();
+        return false;
+    }
 
     CheckGlErrors("Renderer::Initialize");
     initialized_ = true;
@@ -268,30 +351,32 @@ bool Renderer::Initialize(int viewportWidth, int viewportHeight) {
 }
 
 void Renderer::Shutdown() {
-    if (cubeEbo_ != 0) {
-        glDeleteBuffers(1, &cubeEbo_);
-        cubeEbo_ = 0;
+    if (fullscreenVao_ != 0) {
+        glDeleteVertexArrays(1, &fullscreenVao_);
+        fullscreenVao_ = 0;
     }
-    if (cubeVbo_ != 0) {
-        glDeleteBuffers(1, &cubeVbo_);
-        cubeVbo_ = 0;
+    if (gizmoVbo_ != 0) {
+        glDeleteBuffers(1, &gizmoVbo_);
+        gizmoVbo_ = 0;
     }
-    if (cubeVao_ != 0) {
-        glDeleteVertexArrays(1, &cubeVao_);
-        cubeVao_ = 0;
+    if (gizmoVao_ != 0) {
+        glDeleteVertexArrays(1, &gizmoVao_);
+        gizmoVao_ = 0;
     }
-    cubeShader_.Shutdown();
 
-    if (triangleVbo_ != 0) {
-        glDeleteBuffers(1, &triangleVbo_);
-        triangleVbo_ = 0;
-    }
-    if (triangleVao_ != 0) {
-        glDeleteVertexArrays(1, &triangleVao_);
-        triangleVao_ = 0;
-    }
-    triangleShader_.Shutdown();
+    quadMesh_.Shutdown();
+    planeMesh_.Shutdown();
+    sphereMesh_.Shutdown();
+    cubeMesh_.Shutdown();
+    defaultNormalTexture_.Shutdown();
+    checkerTexture_.Shutdown();
+    whiteTexture_.Shutdown();
+    shadowFbo_.Shutdown();
 
+    gizmoShader_.Shutdown();
+    postProcessShader_.Shutdown();
+    shadowShader_.Shutdown();
+    litShader_.Shutdown();
     initialized_ = false;
 }
 
@@ -303,41 +388,165 @@ void Renderer::SetViewport(int width, int height) {
     }
 }
 
+float Renderer::GetViewportAspect() const {
+    return (viewportHeight_ > 0)
+               ? static_cast<float>(viewportWidth_) / static_cast<float>(viewportHeight_)
+               : 1.0f;
+}
+
 void Renderer::BeginFrame(float r, float g, float b, float a) const {
     glClearColor(r, g, b, a);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Renderer::DrawTriangle() const {
-    if (!initialized_) {
-        return;
-    }
-
-    triangleShader_.Bind();
-    glBindVertexArray(triangleVao_);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glBindVertexArray(0);
-    triangleShader_.Unbind();
+math::Mat4 Renderer::ComputeLightSpaceMatrix(const DirectionalLight& dirLight) const {
+    const math::Vec3 dir = math::Normalize(dirLight.direction);
+    const math::Vec3 lightPos = -dir * 12.0f;
+    const math::Mat4 lightView = math::LookAt(lightPos, math::Vec3(0.0f), math::Vec3(0.0f, 1.0f, 0.0f));
+    const math::Mat4 lightProj = math::Orthographic(-10.0f, 10.0f, -10.0f, 10.0f, 0.5f, 30.0f);
+    return lightProj * lightView;
 }
 
-void Renderer::DrawCube(float angleRadians) const {
-    if (!initialized_) {
+void Renderer::BeginShadowPass() {
+    shadowFbo_.Bind();
+    glClear(GL_DEPTH_BUFFER_BIT);
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_FRONT);
+}
+
+void Renderer::DrawShadowCaster(const Mesh& mesh, const math::Mat4& model, const math::Mat4& lightSpaceMatrix) const {
+    if (!initialized_ || !mesh.IsValid()) {
+        return;
+    }
+    shadowShader_.Bind();
+    shadowShader_.SetMat4("uLightSpaceMatrix", math::ValuePtr(lightSpaceMatrix));
+    shadowShader_.SetMat4("uModel", math::ValuePtr(model));
+    mesh.Draw();
+    shadowShader_.Unbind();
+}
+
+void Renderer::EndShadowPass() const {
+    glCullFace(GL_BACK);
+    glDisable(GL_CULL_FACE);
+    shadowFbo_.Unbind();
+}
+
+void Renderer::DrawMesh(
+    const Mesh& mesh,
+    const Material& material,
+    const math::Mat4& model,
+    const math::Mat4& view,
+    const math::Mat4& projection,
+    const math::Vec3& cameraPos,
+    const DirectionalLight& dirLight,
+    const PointLight& pointLight,
+    const math::Mat4* lightSpaceMatrix,
+    const RenderEnvironmentSettings* envSettings
+) const {
+    if (!initialized_ || !mesh.IsValid() || material.shader == nullptr || !material.shader->IsValid()) {
         return;
     }
 
-    const float aspect = static_cast<float>(viewportWidth_) / static_cast<float>(viewportHeight_);
-    const Mat4 projection = MakePerspective(0.78539816f, aspect, 0.1f, 100.0f);
-    const Mat4 view = MakeTranslation(0.0f, 0.0f, -3.0f);
-    const Mat4 model = Multiply(MakeRotationY(angleRadians), MakeRotationX(angleRadians * 0.65f));
-    const Mat4 mvp = Multiply(projection, Multiply(view, model));
+    material.Bind(whiteTexture_, &defaultNormalTexture_);
 
-    cubeShader_.Bind();
-    cubeShader_.SetMat4("uMVP", mvp.data());
-    glBindVertexArray(cubeVao_);
-    glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
+    const Shader* shader = material.shader;
+    const math::Mat3 normalMat = math::NormalMatrix(model);
+    shader->SetMat4("uModel", math::ValuePtr(model));
+    shader->SetMat4("uView", math::ValuePtr(view));
+    shader->SetMat4("uProjection", math::ValuePtr(projection));
+    shader->SetMat3("uNormalMatrix", math::ValuePtr(normalMat));
+    shader->SetVec3("uCameraPos", cameraPos.x, cameraPos.y, cameraPos.z);
+
+    const math::Vec3 dirNorm = math::Normalize(dirLight.direction);
+    shader->SetVec3("uDirLight.direction", dirNorm.x, dirNorm.y, dirNorm.z);
+    shader->SetVec3("uDirLight.color", dirLight.color.x, dirLight.color.y, dirLight.color.z);
+    shader->SetFloat("uDirLight.intensity", dirLight.intensity);
+    shader->SetFloat("uDirLight.ambientStrength", dirLight.ambientStrength);
+
+    shader->SetVec3("uPointLight.position", pointLight.position.x, pointLight.position.y, pointLight.position.z);
+    shader->SetVec3("uPointLight.color", pointLight.color.x, pointLight.color.y, pointLight.color.z);
+    shader->SetFloat("uPointLight.intensity", pointLight.intensity);
+    shader->SetFloat("uPointLight.constant", pointLight.constant);
+    shader->SetFloat("uPointLight.linear", pointLight.linear);
+    shader->SetFloat("uPointLight.quadratic", pointLight.quadratic);
+
+    if (lightSpaceMatrix != nullptr && shadowFbo_.IsValid()) {
+        shader->SetMat4("uLightSpaceMatrix", math::ValuePtr(*lightSpaceMatrix));
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, shadowFbo_.GetDepthAttachmentId());
+        shader->SetInt("uShadowMap", 1);
+        shader->SetInt("uUseShadows", 1);
+    } else {
+        const math::Mat4 id = math::IdentityMat4();
+        shader->SetMat4("uLightSpaceMatrix", math::ValuePtr(id));
+        shader->SetInt("uUseShadows", 0);
+    }
+
+    const RenderEnvironmentSettings defaultEnv{};
+    const RenderEnvironmentSettings& env = envSettings ? *envSettings : defaultEnv;
+    shader->SetVec3("uFogColor", env.fogColor.x, env.fogColor.y, env.fogColor.z);
+    shader->SetFloat("uFogDensity", env.fogDensity);
+    shader->SetInt("uFogEnabled", env.fogEnabled ? 1 : 0);
+
+    mesh.Draw();
+    shader->Unbind();
+    CheckGlErrors("Renderer::DrawMesh");
+}
+
+void Renderer::ApplyPostProcess(
+    unsigned int hdrColorTextureId,
+    const Framebuffer& targetFbo,
+    const RenderEnvironmentSettings& settings
+) const {
+    if (!initialized_ || hdrColorTextureId == 0 || !targetFbo.IsValid()) {
+        return;
+    }
+
+    targetFbo.Bind();
+    glDisable(GL_DEPTH_TEST);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    postProcessShader_.Bind();
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, hdrColorTextureId);
+    postProcessShader_.SetInt("uHdrSceneTex", 0);
+    postProcessShader_.SetFloat("uExposure", settings.exposure);
+    postProcessShader_.SetFloat("uVignetteStrength", settings.vignetteStrength);
+
+    glBindVertexArray(fullscreenVao_);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindVertexArray(0);
-    cubeShader_.Unbind();
-    CheckGlErrors("Renderer::DrawCube");
+
+    postProcessShader_.Unbind();
+    glEnable(GL_DEPTH_TEST);
+    targetFbo.Unbind();
+    CheckGlErrors("Renderer::ApplyPostProcess");
+}
+
+void Renderer::DrawGizmoAxes(
+    const math::Vec3& worldPosition,
+    const math::Mat4& view,
+    const math::Mat4& projection,
+    float axisLength
+) const {
+    if (!initialized_ || gizmoVao_ == 0 || !gizmoShader_.IsValid()) {
+        return;
+    }
+
+    math::Mat4 model = math::Translate(math::IdentityMat4(), worldPosition);
+    model = math::Scale(model, math::Vec3(axisLength));
+    const math::Mat4 mvp = projection * view * model;
+
+    glDisable(GL_DEPTH_TEST);
+    glLineWidth(2.5f);
+    gizmoShader_.Bind();
+    gizmoShader_.SetMat4("uMVP", math::ValuePtr(mvp));
+    glBindVertexArray(gizmoVao_);
+    glDrawArrays(GL_LINES, 0, 6);
+    glBindVertexArray(0);
+    gizmoShader_.Unbind();
+    glLineWidth(1.0f);
+    glEnable(GL_DEPTH_TEST);
 }
 
 }  // namespace frameflow::renderer

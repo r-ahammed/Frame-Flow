@@ -23,9 +23,11 @@ public:
     void Bind() const;
     void Unbind() const;
 
+    void SetInt(const char* name, int value) const;
     void SetFloat(const char* name, float value) const;
     void SetVec3(const char* name, float x, float y, float z) const;
     void SetVec4(const char* name, float x, float y, float z, float w) const;
+    void SetMat3(const char* name, const float* columnMajor9) const;
     void SetMat4(const char* name, const float* columnMajor16) const;
 
     bool IsValid() const { return programId_ != 0; }

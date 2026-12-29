@@ -56,6 +56,10 @@ bool Window::Initialize(const WindowConfig& config) {
 
     glfwSetWindowUserPointer(window_, this);
     glfwSetFramebufferSizeCallback(window_, OnFramebufferResize);
+    glfwSetScrollCallback(window_, OnScroll);
+
+    firstMouseSample_ = true;
+    pendingScrollY_ = 0.0f;
 
     return true;
 }
@@ -75,6 +79,8 @@ void Window::Shutdown() {
 
     width_ = 0;
     height_ = 0;
+    firstMouseSample_ = true;
+    pendingScrollY_ = 0.0f;
 }
 
 bool Window::ShouldClose() const {
@@ -108,6 +114,44 @@ double Window::GetTimeSeconds() const {
     return glfwGetTime();
 }
 
+InputState Window::PollInputState() {
+    InputState state{};
+    if (window_ == nullptr) {
+        return state;
+    }
+
+    state.forward = glfwGetKey(window_, GLFW_KEY_W) == GLFW_PRESS;
+    state.backward = glfwGetKey(window_, GLFW_KEY_S) == GLFW_PRESS;
+    state.left = glfwGetKey(window_, GLFW_KEY_A) == GLFW_PRESS;
+    state.right = glfwGetKey(window_, GLFW_KEY_D) == GLFW_PRESS;
+    state.up = glfwGetKey(window_, GLFW_KEY_E) == GLFW_PRESS;
+    state.down = glfwGetKey(window_, GLFW_KEY_Q) == GLFW_PRESS;
+    state.boost = glfwGetKey(window_, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+    state.reset = glfwGetKey(window_, GLFW_KEY_F) == GLFW_PRESS;
+
+    state.flyLookActive = glfwGetMouseButton(window_, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
+    state.orbitActive = glfwGetMouseButton(window_, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+
+    double mouseX = 0.0;
+    double mouseY = 0.0;
+    glfwGetCursorPos(window_, &mouseX, &mouseY);
+    if (firstMouseSample_) {
+        lastMouseX_ = mouseX;
+        lastMouseY_ = mouseY;
+        firstMouseSample_ = false;
+    }
+
+    state.mouseDeltaX = static_cast<float>(mouseX - lastMouseX_);
+    state.mouseDeltaY = static_cast<float>(mouseY - lastMouseY_);
+    lastMouseX_ = mouseX;
+    lastMouseY_ = mouseY;
+
+    state.scrollDeltaY = pendingScrollY_;
+    pendingScrollY_ = 0.0f;
+
+    return state;
+}
+
 void Window::SetResizeCallback(ResizeCallback callback) {
     resizeCallback_ = std::move(callback);
 }
@@ -127,6 +171,13 @@ void Window::OnFramebufferResize(GLFWwindow* handle, int width, int height) {
         if (self->resizeCallback_) {
             self->resizeCallback_(width, height);
         }
+    }
+}
+
+void Window::OnScroll(GLFWwindow* handle, [[maybe_unused]] double xOffset, double yOffset) {
+    auto* self = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+    if (self != nullptr) {
+        self->pendingScrollY_ += static_cast<float>(yOffset);
     }
 }
 
