@@ -40,6 +40,7 @@ add_library(FrameFlowCore STATIC
     src/Core/Logger.cpp
     src/Core/Math.cpp
     src/Core/CommandHistory.cpp
+    src/Core/AutosaveManager.cpp
 )
 target_link_libraries(FrameFlowCore
     PUBLIC
@@ -75,6 +76,7 @@ add_library(FrameFlowRenderer STATIC
     src/Renderer/Material.cpp
     src/Renderer/Framebuffer.cpp
     src/Renderer/Renderer.cpp
+    src/Renderer/ParticleSystem.cpp
     external/glad/src/gl.c
 )
 target_include_directories(FrameFlowRenderer
@@ -419,3 +421,16 @@ set_target_properties(FrameFlowRiggingAndFrustumTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME RiggingAndFrustumTests COMMAND FrameFlowRiggingAndFrustumTests)
+
+add_executable(FrameFlowAutosaveAndParticleTests
+    tests/AutosaveAndParticleTests.cpp
+)
+target_link_libraries(FrameFlowAutosaveAndParticleTests
+    PRIVATE
+        FrameFlowCore
+        FrameFlowRenderer
+)
+set_target_properties(FrameFlowAutosaveAndParticleTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME AutosaveAndParticleTests COMMAND FrameFlowAutosaveAndParticleTests)
