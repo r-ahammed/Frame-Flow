@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 13 — Realistic Cinematic Engine / Track 14 — Audio Engine
-- **Current project:** Project 117 — Audio Engine (Multi-Track Mixdown) / Project 111 — Weather System
-- **Current task:** Implemented and verified `WorldGenerator` (`Projects 77–81`, `92`, `98`): deterministic `GenerateVegetation`, `GenerateBuilding`, `GenerateRoadSegment`, `GenerateCityGrid`, and `GenerateEnvironmentPreset` (`SurvivalCamp`, `ForestBiome`, `AbandonedCity`, `DesertOutpost`) populating editable `Scene`, `PointLight`, `BlockCharacterRig`, `AnimationClip`, and `Timeline`. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager`, Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 98 — Survival Story Templates (29-12-2026)
-- **Next project:** Project 117 — Audio Engine (Multi-track WAV mixdown for FFmpeg export)
+- **Current track:** Track 10 — Character & Rigging / Track 13 — Weather & Realistic Cinematic Engine
+- **Current project:** Project 85 — Rigging Support (2-bone IK) / Project 111 — Weather System
+- **Current task:** Implemented and verified `AudioMixer` (`Projects 71`, `117`, `120` foundation): offline multi-track 16-bit PCM WAV mixer with linear sample-rate resampling, `startTimeSeconds`/`inOffsetSeconds` synchronization, stereo panning, and fade-in/fade-out envelopes. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager`, Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 117 — Audio Engine (29-12-2026)
+- **Next project:** Project 85 — Rigging Support (2-bone IK solver)
 
 ### NEXT TASK
 
-**Track 14 — Project 117 & 71: Audio Mixdown & Synchronization**
+**Track 10 — Project 85: Rigging Support (2-Bone IK)**
 
 **Task:**
-Add `AudioMixer` (`src/Audio/AudioMixer.hpp/.cpp`) to mix timeline `Audio` track WAV clips with per-clip start time and gain into a synchronized stereo 16-bit PCM WAV file for FFmpeg muxing, verified via `AudioTests`.
+Add an analytical 2-bone law-of-cosines IK solver (`Skeleton::SolveTwoBoneIK`) to `src/Animation/Skeleton.hpp/.cpp` with pole-vector targeting, and verify joint positions and bend constraints via `RiggingAndFrustumTests`.
 
 **Expected result:**
-Timeline audio tracks mix cleanly into a synchronized WAV file ready for `VideoExporter` MP4 audio muxing.
+Limbs (arms/legs) reach 3D IK targets cleanly using analytical 2-bone IK without iterative drift or allocations.
 
 ---
 
@@ -426,7 +426,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 68 | Render Queue | Implement background/batched job queue with progress reporting and cancellation. | COMPLETED | Project 65, 66, 67 | Users can queue scenes/ranges, monitor ETA/frame progress, and cancel cleanly without freezing the app. |
 | 69 | Frame Caching | Cache rendered frames on disk with dependency hashes to avoid re-rendering unchanged segments. | COMPLETED | Project 68 | Unchanged timeline segments reuse cached frames while modified segments re-render accurately. |
 | 70 | FFmpeg Integration | Connect FRAMEFLOW to FFmpeg (`ffmpeg.exe`) via pipe or managed process for encoding. | COMPLETED | Project 65 | Engine locates FFmpeg, spawns encoding process, streams raw/image frames, and captures exit status/logs. |
-| 71 | Audio Synchronization | Mix timeline audio tracks and align audio stream sample-accurately with rendered video frames. | IN PROGRESS | Project 61, Project 70 | FFmpeg `-i` AAC audio muxing wired in `VideoExporter`; multi-track audio mixdown awaits Track 14 Audio Engine. |
+| 71 | Audio Synchronization | Mix timeline audio tracks and align audio stream sample-accurately with rendered video frames. | COMPLETED | Project 61, Project 70 | FFmpeg `-i` AAC audio muxing wired in `VideoExporter` + `AudioMixer::MixToStereoWav` synchronized resampling/mixdown verified by `AudioTests`. |
 | 72 | MP4 Export System | Provide full MP4 (H.264/H.265 + AAC) export UI, quality presets, and verification. | COMPLETED | Project 70, Project 71 | End-to-end export produces playable, audio-synced MP4 files while leaving the editable project intact. |
 
 ### TRACK 9 — PROCEDURAL WORLD GENERATION
@@ -502,10 +502,10 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 117 | Audio Engine | Integrate OpenAL Soft for multi-track decoding, mixing, spatial/2D playback, and offline mixdown. | IN PROGRESS | Project 61, OpenAL Soft | OpenAL Soft `AudioEngine`/`AudioBuffer`/`AudioSource` + WAV loader tested; multi-track offline mixdown pending. |
+| 117 | Audio Engine | Integrate OpenAL Soft for multi-track decoding, mixing, spatial/2D playback, and offline mixdown. | COMPLETED | Project 61, OpenAL Soft | OpenAL Soft `AudioEngine`/`AudioBuffer`/`AudioSource` + `AudioMixer` multi-track offline mixdown verified by `AudioTests`. |
 | 118 | Sound Effects System | Manage SFX library, event-triggered timeline markers (footsteps, impacts, ambience), and pitch/gain variation. | NOT STARTED | Project 117 | Animation/scene events or timeline clips trigger synchronized sound effects cleanly. |
 | 119 | Voiceover System | Support dialogue track placement, subtitles/captions timing, and viseme/lip-sync hookups. | NOT STARTED | Project 117, Project 89 | Dialogue clips drive timeline subtitles and character mouth animation hooks. |
-| 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | NOT STARTED | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
+| 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | IN PROGRESS | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
 | 121 | Story Structure Engine | Define narrative beats (setup, inciting incident, escalation, climax, resolution) and pacing rules. | COMPLETED | Project 59 | Structured story outlines map cleanly into ordered scene beats with duration estimates. |
 | 122 | Scene Planning System | Translate story beats into scene specs (locations, time of day, style, mood, active cast). | COMPLETED | Project 121, Project 107 | Planner generates valid scene blueprints for each story beat. |
 | 123 | Character and Environment Assignment | Automatically select/generate matching environment presets, props, and character rigs for planned scenes. | NOT STARTED | Project 122, Project 81, 83 | Planned scenes populate with coherent environments and posed/rigged characters. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 91 |
-| **Projects In Progress** | 12 |
+| **Completed Projects** | 93 |
+| **Projects In Progress** | 11 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 33 |
-| **Overall Completion Percentage** | 66.9% (91 / 136) |
+| **Not-Started Projects** | 32 |
+| **Overall Completion Percentage** | 68.4% (93 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1543,6 +1543,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Placed all procedural world/city/preset builders into `WorldGenerator` returning `GeneratedWorldResult` so every generated element remains editable in `Scene` and `Timeline`.
 - **Next recommended task:** Track 14 — Project 117 & 71: Audio Mixdown & Synchronization (`AudioMixer`).
 - **Overall task status:** COMPLETED (91 / 136 projects completed, 66.9%).
+
+### Session ID: SESSION-29-12-2026-027
+
+- **Date:** 29-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 8 (71), Track 14 (117, 120)
+- **Project name:** Multi-Track Audio Mixdown & Synchronization (`AudioMixer`)
+- **Task assigned:** Implement offline stereo 16-bit PCM WAV mixer (`AudioMixer`) with sample-rate resampling, clip offset synchronization, panning, and fade envelopes.
+- **Files created:**
+  - `c:\FrameFlow\src\Audio\AudioMixer.hpp` & `src\Audio\AudioMixer.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `AudioMixer.cpp` to `FrameFlowAudio`)
+  - `c:\FrameFlow\tests\AudioTests.cpp` (added `AudioMixer::MixToStereoWav` + `LoadWavPcm16` assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AudioMixer::LoadWavPcm16`, `WriteStereoWavPcm16`, `MixToStereoWav` supporting mono/stereo WAVs, linear resampling (e.g., 44.1 kHz -> 48 kHz), `startTimeSeconds`, `inOffsetSeconds`, `gain`, `pan`, `fadeInSeconds`, `fadeOutSeconds`, and clamped PCM16 output.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`20/20` tests passed in 1.70s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `20/20` CTest suites (including updated `AudioTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 20`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Visual audio automation curve editor and 2-bone IK solver remain pending.
+- **Decisions made:** Implemented `AudioMixer` as pure standard C++ offline PCM mixing so audio rendering and unit testing remain deterministic and independent of audio hardware availability.
+- **Next recommended task:** Track 10 — Project 85: Rigging Support (`Skeleton::SolveTwoBoneIK`).
+- **Overall task status:** COMPLETED (93 / 136 projects completed, 68.4%).
 
 ---
 

@@ -149,7 +149,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 ## I. Current Development Status
 
 ### Working Now
-- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`20/20` CTest suites passing).
+- **Audio Engine & Offline Mixdown (`FrameFlowAudio`):** OpenAL Soft playback + `AudioMixer` multi-track 16-bit PCM WAV resampling, panning, fade automation, and FFmpeg-ready stereo mixdown (`20/20` CTest suites passing).
 - **Procedural World & Survival Story Generator (`FrameFlowProcedural`):** `WorldGenerator` builds vegetation, roads, buildings, city grids, and `SurvivalCamp` / `ForestBiome` / `AbandonedCity` / `DesertOutpost` presets.
 - **Minecraft Block Character & Animation Library (`FrameFlowProcedural`):** `BlockCharacterBuilder` spawns 6-part articulated character rigs + `WalkCycle`, `IdleWave`, `MineSwing`, and `SprintCycle` clips.
 - **GPU Skeletal Skinning, Render Queue & LRU Frame Cache:** `kSkinnedVertexShader` (`uBoneMatrices[64]`), FIFO `RenderQueue`, and memory-bounded `FrameCache` with dependency-hash invalidation.
@@ -164,12 +164,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Keyframe Animation Engine & 4-Pass HDR Renderer + Dear ImGui Editor:** Full live viewport, hierarchy, inspector, asset browser, timeline, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Multi-track WAV audio mixdown, startup recovery dialog, and 2-bone IK.
+- 2-bone IK solver, startup recovery dialog, and visual timeline audio automation curves.
 
 ---
 
 ## J. Next Task
 
-**Track 14 — Project 117 & 71: Audio Mixdown & Synchronization**
+**Track 10 — Project 85: Rigging Support (2-Bone IK)**
 
-Next, we will add `AudioMixer` to mix timeline audio tracks into a synchronized stereo WAV file for MP4 export!
+Next, we will add an analytical 2-bone IK solver (`Skeleton::SolveTwoBoneIK`) so character limbs reach 3D targets cleanly!

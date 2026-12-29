@@ -1,4 +1,5 @@
 #include "Audio/AudioEngine.hpp"
+#include "Audio/AudioMixer.hpp"
 
 #include <cmath>
 #include <cstdint>
@@ -82,6 +83,34 @@ int main() {
     source.Shutdown();
     buffer.Shutdown();
     engine.Shutdown();
+
+    // Test AudioMixer stereo mixdown with fade automation
+    const std::filesystem::path clipWav =
+        std::filesystem::temp_directory_path() / "frameflow_mix_src.wav";
+    const std::filesystem::path mixWav =
+        std::filesystem::temp_directory_path() / "frameflow_mix_out.wav";
+    WriteTestWav(clipWav, 44100, 4410);
+
+    AudioMixClip mixClip;
+    mixClip.wavFilePath = clipWav.string();
+    mixClip.startTimeSeconds = 0.05;
+    mixClip.gain = 0.8f;
+    mixClip.fadeInSeconds = 0.02;
+    mixClip.fadeOutSeconds = 0.02;
+
+    Expect(AudioMixer::MixToStereoWav({mixClip}, 0.25, 48000, mixWav.string()),
+           "AudioMixer::MixToStereoWav mixes and resamples cleanly");
+
+    int outRate = 0;
+    int outChannels = 0;
+    std::vector<int16_t> mixedSamples;
+    Expect(AudioMixer::LoadWavPcm16(mixWav.string(), outRate, outChannels, mixedSamples),
+           "AudioMixer::LoadWavPcm16 reads mixed stereo WAV");
+    Expect(outRate == 48000 && outChannels == 2 && mixedSamples.size() == 24000,
+           "Mixed stereo WAV has expected 48kHz stereo frame count");
+
+    std::filesystem::remove(clipWav, ec);
+    std::filesystem::remove(mixWav, ec);
 
     if (gFailures > 0) {
         std::cerr << "[AudioTests] " << gFailures << " assertion(s) failed.\n";

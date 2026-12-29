@@ -163,6 +163,7 @@ target_link_libraries(FrameFlowAssets
 # Audio module (OpenAL Soft RAII engine, WAV/PCM buffers, sources)
 add_library(FrameFlowAudio STATIC
     src/Audio/AudioEngine.cpp
+    src/Audio/AudioMixer.cpp
 )
 target_link_libraries(FrameFlowAudio
     PUBLIC
