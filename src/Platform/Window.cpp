@@ -1,8 +1,11 @@
 #include "Platform/Window.hpp"
+#include "Core/Logger.hpp"
 
+#include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
-#include <iostream>
+#include <string>
+#include <utility>
 
 namespace frameflow::platform {
 
@@ -18,24 +21,38 @@ bool Window::Initialize(const WindowConfig& config) {
     glfwSetErrorCallback(OnGlfwError);
 
     if (glfwInit() != GLFW_TRUE) {
-        std::cerr << "[Platform] Failed to initialize GLFW.\n";
+        core::LogError("Platform", "Failed to initialize GLFW.");
         return false;
     }
     glfwInitialized_ = true;
 
-    // Project 1 establishes the native window only; OpenGL context setup belongs to Project 2.
-    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
     window_ = glfwCreateWindow(config.width, config.height, config.title.c_str(), nullptr, nullptr);
     if (window_ == nullptr) {
-        std::cerr << "[Platform] Failed to create GLFW window.\n";
+        core::LogError("Platform", "Failed to create GLFW OpenGL 4.5 window.");
         Shutdown();
         return false;
     }
 
-    width_ = config.width;
-    height_ = config.height;
+    glfwMakeContextCurrent(window_);
+
+    if (gladLoadGL(glfwGetProcAddress) == 0) {
+        core::LogError("Platform", "Failed to initialize GLAD OpenGL loader.");
+        Shutdown();
+        return false;
+    }
+
+    glfwSwapInterval(1);
+
+    int fbWidth = config.width;
+    int fbHeight = config.height;
+    glfwGetFramebufferSize(window_, &fbWidth, &fbHeight);
+    width_ = fbWidth;
+    height_ = fbHeight;
 
     glfwSetWindowUserPointer(window_, this);
     glfwSetFramebufferSizeCallback(window_, OnFramebufferResize);
@@ -44,6 +61,8 @@ bool Window::Initialize(const WindowConfig& config) {
 }
 
 void Window::Shutdown() {
+    resizeCallback_ = nullptr;
+
     if (window_ != nullptr) {
         glfwDestroyWindow(window_);
         window_ = nullptr;
@@ -79,8 +98,25 @@ void Window::PollEvents(double timeoutSeconds) {
     }
 }
 
+void Window::SwapBuffers() const {
+    if (window_ != nullptr) {
+        glfwSwapBuffers(window_);
+    }
+}
+
+double Window::GetTimeSeconds() const {
+    return glfwGetTime();
+}
+
+void Window::SetResizeCallback(ResizeCallback callback) {
+    resizeCallback_ = std::move(callback);
+}
+
 void Window::OnGlfwError(int errorCode, const char* description) {
-    std::cerr << "[GLFW Error " << errorCode << "] " << (description ? description : "Unknown error") << '\n';
+    core::LogError(
+        "GLFW",
+        "Error " + std::to_string(errorCode) + ": " + (description ? description : "Unknown error")
+    );
 }
 
 void Window::OnFramebufferResize(GLFWwindow* handle, int width, int height) {
@@ -88,6 +124,9 @@ void Window::OnFramebufferResize(GLFWwindow* handle, int width, int height) {
     if (self != nullptr) {
         self->width_ = width;
         self->height_ = height;
+        if (self->resizeCallback_) {
+            self->resizeCallback_(width, height);
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 #include "Core/Application.hpp"
+#include "Core/Logger.hpp"
 
-#include <iostream>
+#include <string>
 
 namespace frameflow::core {
 
@@ -16,8 +17,21 @@ int Application::Run() {
         return 1;
     }
 
+    double lastTime = window_.GetTimeSeconds();
+    float rotationAngle = 0.0f;
+
     while (!window_.ShouldClose()) {
-        window_.PollEvents(0.016);
+        const double currentTime = window_.GetTimeSeconds();
+        const double deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
+        rotationAngle += static_cast<float>(deltaTime) * 0.9f;
+
+        window_.PollEvents(0.0);
+
+        renderer_.BeginFrame(0.08f, 0.09f, 0.12f, 1.0f);
+        renderer_.DrawCube(rotationAngle);
+
+        window_.SwapBuffers();
     }
 
     Shutdown();
@@ -35,12 +49,26 @@ bool Application::Initialize() {
     windowConfig.height = config_.windowHeight;
 
     if (!window_.Initialize(windowConfig)) {
-        std::cerr << "[Core] Application initialization failed.\n";
+        core::LogError("Core", "Application window initialization failed.");
+        return false;
+    }
+
+    window_.SetResizeCallback([this](int width, int height) {
+        renderer_.SetViewport(width, height);
+    });
+
+    if (!renderer_.Initialize(window_.GetWidth(), window_.GetHeight())) {
+        core::LogError("Core", "Application renderer initialization failed.");
+        window_.Shutdown();
         return false;
     }
 
     initialized_ = true;
-    std::cout << "[Core] FRAMEFLOW initialized (" << window_.GetWidth() << "x" << window_.GetHeight() << ").\n";
+    core::LogInfo(
+        "Core",
+        "FRAMEFLOW initialized (" + std::to_string(window_.GetWidth()) + "x" +
+            std::to_string(window_.GetHeight()) + ")."
+    );
     return true;
 }
 
@@ -49,9 +77,11 @@ void Application::Shutdown() {
         return;
     }
 
+    // Destroy GPU resources before destroying the OpenGL context/window.
+    renderer_.Shutdown();
     window_.Shutdown();
     initialized_ = false;
-    std::cout << "[Core] FRAMEFLOW shut down cleanly.\n";
+    core::LogInfo("Core", "FRAMEFLOW shut down cleanly.");
 }
 
 }  // namespace frameflow::core

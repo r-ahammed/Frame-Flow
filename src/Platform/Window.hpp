@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 
 struct GLFWwindow;
@@ -13,10 +14,12 @@ struct WindowConfig {
 };
 
 /**
- * @brief Manages the native OS window lifecycle and event polling via GLFW.
+ * @brief Manages the native OS window, OpenGL 4.5 context, and event polling via GLFW/GLAD.
  */
 class Window {
 public:
+    using ResizeCallback = std::function<void(int, int)>;
+
     Window() = default;
     ~Window();
 
@@ -26,7 +29,7 @@ public:
     Window& operator=(Window&&) = delete;
 
     /**
-     * @brief Initializes GLFW (if needed) and creates the native application window.
+     * @brief Initializes GLFW, creates an OpenGL 4.5 Core window, and loads GLAD.
      */
     bool Initialize(const WindowConfig& config);
 
@@ -40,9 +43,13 @@ public:
     void RequestClose();
 
     /**
-     * @brief Waits briefly or polls pending OS/window events to avoid busy-waiting.
+     * @brief Polls or waits for pending OS/window events. Pass 0.0 for continuous rendering.
      */
-    void PollEvents(double timeoutSeconds = 0.016);
+    void PollEvents(double timeoutSeconds = 0.0);
+    void SwapBuffers() const;
+    double GetTimeSeconds() const;
+
+    void SetResizeCallback(ResizeCallback callback);
 
     int GetWidth() const { return width_; }
     int GetHeight() const { return height_; }
@@ -56,6 +63,7 @@ private:
     int width_ = 0;
     int height_ = 0;
     bool glfwInitialized_ = false;
+    ResizeCallback resizeCallback_;
 };
 
 }  // namespace frameflow::platform

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Platform/Window.hpp"
+#include "Renderer/Renderer.hpp"
 
 #include <string>
 
@@ -24,7 +25,7 @@ public:
     Application& operator=(const Application&) = delete;
 
     /**
-     * @brief Initializes core subsystems, runs the main loop, and shuts down cleanly.
+     * @brief Initializes core subsystems, runs the main rendering loop, and shuts down cleanly.
      * @return Process exit code (0 on success, non-zero on initialization failure).
      */
     int Run();
@@ -35,6 +36,7 @@ private:
 
     ApplicationConfig config_;
     platform::Window window_;
+    renderer::Renderer renderer_;
     bool initialized_ = false;
 };
 
