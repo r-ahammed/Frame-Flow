@@ -137,11 +137,13 @@ target_link_libraries(FrameFlowVideo
 add_library(FrameFlowProcedural STATIC
     src/Procedural/Noise.cpp
     src/Procedural/VoxelChunk.cpp
+    src/Procedural/BlockCharacter.cpp
 )
 target_link_libraries(FrameFlowProcedural
     PUBLIC
         FrameFlowCore
         FrameFlowRenderer
+        FrameFlowAnimation
 )
 
 # Assets module (Assimp 3D model importing)
@@ -448,3 +450,15 @@ set_target_properties(FrameFlowRenderQueueAndCacheTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME RenderQueueAndCacheTests COMMAND FrameFlowRenderQueueAndCacheTests)
+
+add_executable(FrameFlowBlockCharacterTests
+    tests/BlockCharacterTests.cpp
+)
+target_link_libraries(FrameFlowBlockCharacterTests
+    PRIVATE
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowBlockCharacterTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME BlockCharacterTests COMMAND FrameFlowBlockCharacterTests)
