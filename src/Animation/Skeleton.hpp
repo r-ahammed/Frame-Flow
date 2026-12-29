@@ -1,0 +1,56 @@
+#pragma once
+
+#include "Core/Math.hpp"
+#include "Scene/SceneObject.hpp"
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace frameflow::animation {
+
+struct Bone {
+    std::string name;
+    int parentIndex = -1;
+    math::Mat4 localBindTransform{1.0f};
+    math::Mat4 inverseBindMatrix{1.0f};
+};
+
+/**
+ * @brief Hierarchical bone skeleton computing skinning bone palettes from local poses.
+ */
+class Skeleton {
+public:
+    int AddBone(
+        const std::string& name,
+        int parentIndex,
+        const math::Mat4& localBindTransform,
+        const math::Mat4& inverseBindMatrix
+    );
+
+    int FindBoneIndex(std::string_view name) const;
+    size_t GetBoneCount() const { return bones_.size(); }
+    const std::vector<Bone>& GetBones() const { return bones_; }
+
+    /**
+     * @brief Computes global transforms and final skinning matrices (global * inverseBind).
+     *        Reuses caller-provided buffers to avoid per-frame heap allocations.
+     */
+    void ComputeBonePalette(
+        const std::vector<math::Mat4>& localPoseOverrides,
+        std::vector<math::Mat4>& outGlobalTransforms,
+        std::vector<math::Mat4>& outFinalSkinningMatrices
+    ) const;
+
+private:
+    std::vector<Bone> bones_;
+};
+
+struct Character {
+    std::string name;
+    scene::ObjectId rootObjectId = scene::kInvalidObjectId;
+    Skeleton skeleton;
+    std::vector<math::Mat4> localPoses;
+};
+
+}  // namespace frameflow::animation

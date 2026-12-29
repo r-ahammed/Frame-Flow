@@ -1,0 +1,57 @@
+#include "Animation/Skeleton.hpp"
+
+#include <iostream>
+#include <vector>
+
+namespace {
+
+int gFailures = 0;
+
+void Expect(bool condition, const char* expr) {
+    if (!condition) {
+        std::cerr << "[FAIL] " << expr << '\n';
+        ++gFailures;
+    }
+}
+
+}  // namespace
+
+int main() {
+    using namespace frameflow::animation;
+    using namespace frameflow::math;
+
+    Skeleton skel;
+    const Mat4 rootBind = Translate(IdentityMat4(), Vec3(0.0f, 1.0f, 0.0f));
+    const Mat4 armBind = Translate(IdentityMat4(), Vec3(1.0f, 0.0f, 0.0f));
+
+    const int rootIdx = skel.AddBone("Root", -1, rootBind, glm::inverse(rootBind));
+    const int armIdx = skel.AddBone("Arm", rootIdx, armBind, glm::inverse(rootBind * armBind));
+
+    Expect(skel.GetBoneCount() == 2, "Skeleton has 2 bones");
+    Expect(skel.FindBoneIndex("Arm") == armIdx, "FindBoneIndex locates Arm");
+
+    // Bind pose should yield identity skinning matrices
+    std::vector<Mat4> globals;
+    std::vector<Mat4> skinning;
+    skel.ComputeBonePalette({}, globals, skinning);
+    Expect(NearlyEqual(skinning[0], IdentityMat4(), 1e-4f), "Root bind pose skinning == Identity");
+    Expect(NearlyEqual(skinning[1], IdentityMat4(), 1e-4f), "Arm bind pose skinning == Identity");
+
+    // Rotate Root by +90 deg around Z -> Arm global offset moves accordingly
+    std::vector<Mat4> poses = {
+        rootBind * Rotate(IdentityMat4(), Radians(90.0f), Vec3(0.0f, 0.0f, 1.0f)),
+        armBind
+    };
+    skel.ComputeBonePalette(poses, globals, skinning);
+    const Vec4 armWorldPos = globals[1] * Vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    Expect(NearlyEqual(armWorldPos, Vec4(0.0f, 2.0f, 0.0f, 1.0f), 1e-4f),
+           "Rotating Root +90 deg Z lifts Arm from (1,1,0) to (0,2,0)");
+
+    if (gFailures > 0) {
+        std::cerr << "[SkeletonTests] " << gFailures << " assertion(s) failed.\n";
+        return 1;
+    }
+
+    std::cout << "[SkeletonTests] All skeleton & character rig assertions passed.\n";
+    return 0;
+}

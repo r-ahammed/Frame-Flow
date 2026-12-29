@@ -10,7 +10,15 @@
 
 namespace frameflow::renderer {
 
+enum class VisualStyle {
+    RealisticLit = 0,
+    AnimeCel,
+    Cartoon3D,
+    MinecraftVoxel
+};
+
 struct RenderEnvironmentSettings {
+    VisualStyle style = VisualStyle::RealisticLit;
     math::Vec3 fogColor{0.08f, 0.09f, 0.12f};
     float fogDensity = 0.035f;
     bool fogEnabled = true;
@@ -73,6 +81,14 @@ public:
         float axisLength = 1.15f
     ) const;
 
+    void DrawOutline(
+        const Mesh& mesh,
+        const math::Mat4& model,
+        const math::Mat4& view,
+        const math::Mat4& projection,
+        float thickness = 0.025f
+    ) const;
+
     const Shader& GetLitShader() const { return litShader_; }
     const Texture2D& GetWhiteTexture() const { return whiteTexture_; }
     const Texture2D& GetCheckerTexture() const { return checkerTexture_; }
@@ -87,6 +103,7 @@ private:
     Shader litShader_;
     Shader shadowShader_;
     Shader postProcessShader_;
+    Shader outlineShader_;
     Shader gizmoShader_;
 
     Framebuffer shadowFbo_;

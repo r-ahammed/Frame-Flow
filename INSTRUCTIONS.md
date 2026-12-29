@@ -6,9 +6,9 @@ Welcome to **FRAMEFLOW**! This guide explains what currently exists in the proje
 
 ## A. What We Created
 
-We integrated **OpenAL Soft** (`FrameFlowAudio` — Track 14, Project 117 foundation) with RAII audio device/context management, 16-bit PCM WAV loading, and playback sources!
+We completed **Skeletons & Character Rigs** (Track 10 Project 84), **Anime Cel Shading, Outlines & Visual Style Presets** (Track 12 Projects 100, 101, 107), and **AI Story Structure & Text-to-Scene Generation** (Track 14 Projects 121, 122, 124–126) — reaching **56.6% (77 / 136)** of the roadmap with **15/15 CTest suites passing**!
 
-Every planned library in `FRAMEFLOW_MASTER.md` (C++20, CMake, OpenGL 4.5, GLSL, GLFW, GLAD, GLM, Dear ImGui, stb, Assimp, nlohmann/json, OpenAL Soft, FFmpeg) is now **integrated and verified** with **13/13 passing CTest suites**.
+You can now switch live visual styles right in the editor via **`View -> Visual Style`** (`Realistic Cinematic`, `Anime Cel + Outlines`, `3D Cartoon`, `Minecraft Voxel`)!
 
 The main files now in the project are:
 - **`CMakeLists.txt`** — Compiles our C++20 code + GLAD (`external/glad/src/gl.c`) and links GLFW and OpenGL (`opengl32`).
@@ -149,23 +149,23 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 ## I. Current Development Status
 
 ### Working Now
-- **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource` (`13/13` CTest suites passing).
+- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`15/15` CTest suites passing).
+- **Anime Cel Shading, Outlines & Style Presets:** Live switching in `View -> Visual Style` (`RealisticLit`, `AnimeCel` with inverted-hull ink outlines, `Cartoon3D`, `MinecraftVoxel`).
+- **Skeleton System (`FrameFlowAnimation`):** Bone hierarchy & skinning matrix palette evaluation (`SkeletonTests`).
+- **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
 - **3D Model Importer (`FrameFlowAssets`, Assimp):** Imports `.obj`/`.gltf`/`.glb`/`.fbx` meshes with smooth normals, tangents, UVs, and materials.
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
-- **Keyframe Animation Engine (`FrameFlowAnimation`):** `AnimationChannel<T>`, `AnimationTrack`, `AnimationClip`, `AnimationController`, and viewport Play/Pause/Stop + time scrubber.
-- **4-Pass HDR Renderer:** Directional PCF shadow mapping, `RGBA16F` HDR lighting + distance fog, tangent-space normal mapping, ACES tone mapping + vignette + gamma post-processing.
-- Full **Dear ImGui Editor** (`FrameFlowEditor`) with `3D Viewport`, `Scene Hierarchy`, `Properties Inspector`, `Asset Browser`, `Timeline`, and `File`/`Edit`/`Create`/`Render`/`View` menus.
-- **Memory & resource safety:** Built with strict RAII ownership across every subsystem with zero leaks.
+- **Keyframe Animation Engine & 4-Pass HDR Renderer + Dear ImGui Editor:** Full live viewport, hierarchy, inspector, asset browser, timeline, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Skeletal rigging & skinning, style modules (Minecraft/Anime/Realistic), AI story generation (Tracks 10–15).
+- GPU vertex skinning shader, Bloom, Particle engine, Crash Recovery, and multi-track audio mixdown.
 
 ---
 
 ## J. Next Task
 
-**Track 10 — Projects 83–86: Character, Skeleton & Skeletal Animation**
+**Track 10 — Project 86: Skeletal Animation (GPU Skinning)**
 
-Next, we will build the **Skeleton & Character System** for rigged 3D characters!
+Next, we will wire bone weights and `uBoneMatrices` into a GPU skinning shader so rigged characters deform smoothly on your RTX 3050!

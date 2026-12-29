@@ -101,6 +101,7 @@ uniform vec3 uCameraPos;
 uniform vec3 uFogColor;
 uniform float uFogDensity;
 uniform int uFogEnabled;
+uniform int uStyleMode;
 
 in vec3 vWorldPos;
 in vec3 vNormal;
@@ -146,23 +147,39 @@ void main() {
     }
     vec3 V = normalize(uCameraPos - vWorldPos);
 
-    // Directional light (Blinn-Phong + PCF Shadow)
+    // Directional light (Blinn-Phong or Cel/Cartoon + PCF Shadow)
     vec3 Ld = normalize(-uDirLight.direction);
-    float diffD = max(dot(N, Ld), 0.0);
+    float rawDiffD = max(dot(N, Ld), 0.0);
+    float diffD = rawDiffD;
+    if (uStyleMode == 1) {
+        // Anime Cel Shading (crisp 3-band ramp)
+        diffD = (rawDiffD > 0.55) ? 1.0 : ((rawDiffD > 0.15) ? 0.55 : 0.22);
+    } else if (uStyleMode == 2) {
+        // 3D Cartoon Shading (4-band vibrant ramp)
+        diffD = floor(rawDiffD * 4.0) / 3.0;
+    }
+
     vec3 Hd = normalize(Ld + V);
-    float specD = pow(max(dot(N, Hd), 0.0), max(uMaterial.shininess, 1.0));
+    float rawSpecD = pow(max(dot(N, Hd), 0.0), max(uMaterial.shininess, 1.0));
+    float specD = (uStyleMode == 1) ? step(0.45, rawSpecD) * 0.65 : rawSpecD;
     float shadow = ComputeShadowPCF(vLightSpacePos, N, Ld);
 
     vec3 ambient = uDirLight.ambientStrength * uDirLight.color * albedo;
+    if (uStyleMode == 1 || uStyleMode == 2) {
+        ambient *= 1.35;
+    }
     vec3 dirDiffuse = diffD * uDirLight.color * uDirLight.intensity * albedo;
     vec3 dirSpec = specD * uMaterial.specularStrength * uDirLight.color * uDirLight.intensity;
-    vec3 dirContribution = ambient + (1.0 - shadow) * (dirDiffuse + dirSpec);
+    vec3 dirContribution = ambient + (1.0 - shadow * 0.75) * (dirDiffuse + dirSpec);
 
     // Point light (Blinn-Phong with attenuation)
     vec3 toPoint = uPointLight.position - vWorldPos;
     float dist = length(toPoint);
     vec3 Lp = toPoint / max(dist, 0.0001);
     float diffP = max(dot(N, Lp), 0.0);
+    if (uStyleMode == 1) {
+        diffP = (diffP > 0.4) ? 0.85 : 0.2;
+    }
     vec3 Hp = normalize(Lp + V);
     float specP = pow(max(dot(N, Hp), 0.0), max(uMaterial.shininess, 1.0));
 
@@ -171,6 +188,12 @@ void main() {
     vec3 pointSpec = specP * uMaterial.specularStrength * uPointLight.color * uPointLight.intensity * attenuation;
 
     vec3 color = dirContribution + pointDiffuse + pointSpec;
+
+    // Anime Fresnel rim highlight
+    if (uStyleMode == 1) {
+        float rim = smoothstep(0.65, 0.95, 1.0 - max(dot(N, V), 0.0));
+        color += rim * 0.35 * uDirLight.color;
+    }
 
     if (uFogEnabled != 0) {
         float viewDist = length(uCameraPos - vWorldPos);
@@ -223,6 +246,30 @@ void main() {
     // Gamma correction
     mapped = pow(mapped, vec3(1.0 / 2.2));
     FragColor = vec4(mapped, 1.0);
+}
+)glsl";
+
+constexpr const char* kOutlineVertexShader = R"glsl(
+#version 450 core
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aNormal;
+
+uniform mat4 uModel;
+uniform mat4 uView;
+uniform mat4 uProjection;
+uniform float uOutlineThickness;
+
+void main() {
+    vec3 extruded = aPos + normalize(aNormal) * uOutlineThickness;
+    gl_Position = uProjection * uView * uModel * vec4(extruded, 1.0);
+}
+)glsl";
+
+constexpr const char* kOutlineFragmentShader = R"glsl(
+#version 450 core
+out vec4 FragColor;
+void main() {
+    FragColor = vec4(0.04, 0.04, 0.06, 1.0);
 }
 )glsl";
 
@@ -296,6 +343,7 @@ bool Renderer::Initialize(int viewportWidth, int viewportHeight) {
     if (!litShader_.CompileFromSource(kLitVertexShader, kLitFragmentShader) ||
         !shadowShader_.CompileFromSource(kShadowVertexShader, kShadowFragmentShader) ||
         !postProcessShader_.CompileFromSource(kPostVertexShader, kPostFragmentShader) ||
+        !outlineShader_.CompileFromSource(kOutlineVertexShader, kOutlineFragmentShader) ||
         !gizmoShader_.CompileFromSource(kGizmoVertexShader, kGizmoFragmentShader)) {
         core::LogError("Renderer", "Failed to initialize renderer shaders.");
         Shutdown();
@@ -374,6 +422,7 @@ void Renderer::Shutdown() {
     shadowFbo_.Shutdown();
 
     gizmoShader_.Shutdown();
+    outlineShader_.Shutdown();
     postProcessShader_.Shutdown();
     shadowShader_.Shutdown();
     litShader_.Shutdown();
@@ -487,6 +536,7 @@ void Renderer::DrawMesh(
     shader->SetVec3("uFogColor", env.fogColor.x, env.fogColor.y, env.fogColor.z);
     shader->SetFloat("uFogDensity", env.fogDensity);
     shader->SetInt("uFogEnabled", env.fogEnabled ? 1 : 0);
+    shader->SetInt("uStyleMode", static_cast<int>(env.style));
 
     mesh.Draw();
     shader->Unbind();
@@ -547,6 +597,30 @@ void Renderer::DrawGizmoAxes(
     gizmoShader_.Unbind();
     glLineWidth(1.0f);
     glEnable(GL_DEPTH_TEST);
+}
+
+void Renderer::DrawOutline(
+    const Mesh& mesh,
+    const math::Mat4& model,
+    const math::Mat4& view,
+    const math::Mat4& projection,
+    float thickness
+) const {
+    if (!initialized_ || !mesh.IsValid() || !outlineShader_.IsValid()) {
+        return;
+    }
+
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_FRONT);
+    outlineShader_.Bind();
+    outlineShader_.SetMat4("uModel", math::ValuePtr(model));
+    outlineShader_.SetMat4("uView", math::ValuePtr(view));
+    outlineShader_.SetMat4("uProjection", math::ValuePtr(projection));
+    outlineShader_.SetFloat("uOutlineThickness", thickness);
+    mesh.Draw();
+    outlineShader_.Unbind();
+    glCullFace(GL_BACK);
+    glDisable(GL_CULL_FACE);
 }
 
 }  // namespace frameflow::renderer

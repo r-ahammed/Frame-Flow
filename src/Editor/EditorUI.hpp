@@ -3,6 +3,7 @@
 #include "Animation/AnimationController.hpp"
 #include "Core/CommandHistory.hpp"
 #include "Core/Math.hpp"
+#include "Renderer/Renderer.hpp"
 #include "Scene/CameraController.hpp"
 #include "Scene/Scene.hpp"
 #include "Video/Timeline.hpp"
@@ -38,6 +39,7 @@ struct EditorState {
     bool requestExit = false;
     bool resetLayoutRequested = false;
 
+    renderer::VisualStyle visualStyle = renderer::VisualStyle::RealisticLit;
     video::ExportSettings exportSettings;
     std::string sceneFilePath = "default_scene.ffscene.json";
     std::string statusMessage = "Ready";

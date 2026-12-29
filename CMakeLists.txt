@@ -106,10 +106,11 @@ target_link_libraries(FrameFlowScene
         nlohmann_json::nlohmann_json
 )
 
-# Animation module (keyframes, interpolation, tracks, clips, controller)
+# Animation module (keyframes, interpolation, tracks, clips, controller, skeletons)
 add_library(FrameFlowAnimation STATIC
     src/Animation/Animation.cpp
     src/Animation/AnimationController.cpp
+    src/Animation/Skeleton.cpp
 )
 target_link_libraries(FrameFlowAnimation
     PUBLIC
@@ -159,6 +160,21 @@ target_link_libraries(FrameFlowAudio
         FrameFlowCore
     PRIVATE
         OpenAL::OpenAL
+)
+
+# AI Story & Text-to-Scene module
+add_library(FrameFlowAI STATIC
+    src/AI/StoryGenerator.cpp
+)
+target_link_libraries(FrameFlowAI
+    PUBLIC
+        FrameFlowCore
+        FrameFlowRenderer
+        FrameFlowScene
+        FrameFlowAnimation
+        FrameFlowVideo
+    PRIVATE
+        nlohmann_json::nlohmann_json
 )
 
 # Editor module (Dear ImGui Docking, viewport panel, hierarchy, inspector, asset browser)
@@ -365,3 +381,27 @@ set_target_properties(FrameFlowAudioTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME AudioTests COMMAND FrameFlowAudioTests)
+
+add_executable(FrameFlowSkeletonTests
+    tests/SkeletonTests.cpp
+)
+target_link_libraries(FrameFlowSkeletonTests
+    PRIVATE
+        FrameFlowAnimation
+)
+set_target_properties(FrameFlowSkeletonTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME SkeletonTests COMMAND FrameFlowSkeletonTests)
+
+add_executable(FrameFlowStoryGeneratorTests
+    tests/StoryGeneratorTests.cpp
+)
+target_link_libraries(FrameFlowStoryGeneratorTests
+    PRIVATE
+        FrameFlowAI
+)
+set_target_properties(FrameFlowStoryGeneratorTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME StoryGeneratorTests COMMAND FrameFlowStoryGeneratorTests)

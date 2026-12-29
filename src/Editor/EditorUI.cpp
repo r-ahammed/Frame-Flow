@@ -254,6 +254,22 @@ void EditorUI::DrawMenuBar(scene::Scene& scene, scene::CameraController& cameraC
         if (ImGui::MenuItem("Reset Default Layout")) {
             state_.resetLayoutRequested = true;
         }
+        ImGui::Separator();
+        if (ImGui::BeginMenu("Visual Style")) {
+            if (ImGui::MenuItem("Realistic Cinematic", nullptr, state_.visualStyle == renderer::VisualStyle::RealisticLit)) {
+                state_.visualStyle = renderer::VisualStyle::RealisticLit;
+            }
+            if (ImGui::MenuItem("Anime Cel + Outlines", nullptr, state_.visualStyle == renderer::VisualStyle::AnimeCel)) {
+                state_.visualStyle = renderer::VisualStyle::AnimeCel;
+            }
+            if (ImGui::MenuItem("3D Cartoon", nullptr, state_.visualStyle == renderer::VisualStyle::Cartoon3D)) {
+                state_.visualStyle = renderer::VisualStyle::Cartoon3D;
+            }
+            if (ImGui::MenuItem("Minecraft Voxel", nullptr, state_.visualStyle == renderer::VisualStyle::MinecraftVoxel)) {
+                state_.visualStyle = renderer::VisualStyle::MinecraftVoxel;
+            }
+            ImGui::EndMenu();
+        }
         ImGui::EndMenu();
     }
 
