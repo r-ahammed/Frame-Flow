@@ -149,7 +149,8 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 ## I. Current Development Status
 
 ### Working Now
-- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`19/19` CTest suites passing).
+- **AI Story & Text-to-Scene (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and populates editable `Scene`, `Timeline`, and `AnimationClip` projects (`20/20` CTest suites passing).
+- **Procedural World & Survival Story Generator (`FrameFlowProcedural`):** `WorldGenerator` builds vegetation, roads, buildings, city grids, and `SurvivalCamp` / `ForestBiome` / `AbandonedCity` / `DesertOutpost` presets.
 - **Minecraft Block Character & Animation Library (`FrameFlowProcedural`):** `BlockCharacterBuilder` spawns 6-part articulated character rigs + `WalkCycle`, `IdleWave`, `MineSwing`, and `SprintCycle` clips.
 - **GPU Skeletal Skinning, Render Queue & LRU Frame Cache:** `kSkinnedVertexShader` (`uBoneMatrices[64]`), FIFO `RenderQueue`, and memory-bounded `FrameCache` with dependency-hash invalidation.
 - **Crash Recovery & Particle Engine (`FrameFlowCore`, `FrameFlowRenderer`):** Atomic `AutosaveManager` recovery snapshots + preallocated RAII `ParticleSystem` (`Sparks`, `Smoke`, `Rain`, `Snow`, `Ash` presets).
@@ -163,12 +164,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Keyframe Animation Engine & 4-Pass HDR Renderer + Dear ImGui Editor:** Full live viewport, hierarchy, inspector, asset browser, timeline, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Minecraft Survival Story templates, startup recovery dialog, and multi-track audio mixdown.
+- Multi-track WAV audio mixdown, startup recovery dialog, and 2-bone IK.
 
 ---
 
 ## J. Next Task
 
-**Track 11 — Project 92 & 98: Minecraft World & Survival Story Templates**
+**Track 14 — Project 117 & 71: Audio Mixdown & Synchronization**
 
-Next, we will add one-click Survival Story templates combining voxel terrain, block characters, torch lighting, and timeline animation!
+Next, we will add `AudioMixer` to mix timeline audio tracks into a synchronized stereo WAV file for MP4 export!

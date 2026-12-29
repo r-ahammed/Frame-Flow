@@ -138,12 +138,14 @@ add_library(FrameFlowProcedural STATIC
     src/Procedural/Noise.cpp
     src/Procedural/VoxelChunk.cpp
     src/Procedural/BlockCharacter.cpp
+    src/Procedural/WorldGenerator.cpp
 )
 target_link_libraries(FrameFlowProcedural
     PUBLIC
         FrameFlowCore
         FrameFlowRenderer
         FrameFlowAnimation
+        FrameFlowVideo
 )
 
 # Assets module (Assimp 3D model importing)
@@ -462,3 +464,15 @@ set_target_properties(FrameFlowBlockCharacterTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME BlockCharacterTests COMMAND FrameFlowBlockCharacterTests)
+
+add_executable(FrameFlowWorldGeneratorTests
+    tests/WorldGeneratorTests.cpp
+)
+target_link_libraries(FrameFlowWorldGeneratorTests
+    PRIVATE
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowWorldGeneratorTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME WorldGeneratorTests COMMAND FrameFlowWorldGeneratorTests)
