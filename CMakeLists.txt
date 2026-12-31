@@ -146,6 +146,7 @@ target_link_libraries(FrameFlowVideo
 add_library(FrameFlowProcedural STATIC
     src/Procedural/Noise.cpp
     src/Procedural/VoxelChunk.cpp
+    src/Procedural/VoxelChunkManager.cpp
     src/Procedural/BlockCharacter.cpp
     src/Procedural/CartoonCharacter.cpp
     src/Procedural/WorldGenerator.cpp

@@ -159,18 +159,18 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
 - **Advanced Lighting & Atmospheric Effects (`FrameFlowRenderer`):** Screen-space radial God-Rays (light shafts) and height-layered atmospheric fog configurable in `Properties -> World` / `Render`.
 - **Pose Library & Mirroring (`FrameFlowAnimation`):** `PoseLibrary` saves, mirrors (`Left`<->`Right`), applies, and keyframes named character poses (`Idle`, `Wave`, `CombatReady`, `Crouch`) (`32/32` CTest suites passing).
-- **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
+- **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, `VoxelChunkManager` LRU chunk streaming, and procedural terrain (`32/32` CTest suites passing).
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Dynamic LRU Voxel Chunk streaming & high-level `CharacterEntity` wrapper (`Projects 75 & 83`).
+- High-level `CharacterEntity` wrapper (`Project 83`).
 
 ---
 
 ## J. Next Task
 
-**Track 9 — Project 75: Chunk Management (`VoxelChunkManager`)**
+**Track 10 — Project 83: Character System (`CharacterEntity`)**
 
-Next, we will add `VoxelChunkManager` for streaming and remeshing voxel chunks around a focus position within a bounded memory budget!
+Next, we will add `CharacterEntity` uniting rig, animation, facial expressions, and locomotion into one high-level character abstraction!

@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 9 — Procedural World Generation (Remaining In-Progress Items)
-- **Current project:** Project 75 — Chunk Management (`VoxelChunkManager`)
-- **Current task:** Implemented and verified screen-space radial God-Rays (`uGodRaysEnabled`, `uGodRayIntensity`, `uLightScreenPos`) in `kPostFragmentShader` and height-attenuated atmospheric fog (`uFogHeightFalloff`) in `kLitFragmentShader` with live `EditorUI` controls (`Properties -> World` / `Render`), completing **Project 109 — Advanced Lighting** and **Project 110 — Atmospheric Effects** (**133 / 136 projects completed — 97.8%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Height-Fog/God-Rays/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `PoseLibrary`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 109 — Advanced Lighting & Project 110 — Atmospheric Effects (31-12-2026)
-- **Next project:** Project 75 — Chunk Management (`VoxelChunkManager`)
+- **Current track:** Track 10 — Character and Rigging Engine (Remaining In-Progress Item)
+- **Current project:** Project 83 — Character System (`CharacterEntity`)
+- **Current task:** Implemented and verified `VoxelChunkManager` (`UpdateFocus` radius streaming, `SetBlockWorld`/`GetBlockWorld` negative-coordinate handling, `RebuildDirtyChunks`, `EvictToBudget` LRU memory cap, `EstimatedMemoryBytes`), completing **Project 75 — Chunk Management** (**134 / 136 projects completed — 98.5%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Height-Fog/God-Rays/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `VoxelChunkManager`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `PoseLibrary`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 75 — Chunk Management (31-12-2026)
+- **Next project:** Project 83 — Character System (`CharacterEntity`)
 
 ### NEXT TASK
 
-**Track 9 — Project 75: Chunk Management (`VoxelChunkManager`)**
+**Track 10 — Project 83: Character System (`CharacterEntity`)**
 
 **Task:**
-Implement `VoxelChunkManager` (`src/Procedural/VoxelChunkManager.hpp/.cpp`) managing an LRU/radius-streamed map of `VoxelChunk`s around a focus position with dirty-chunk remeshing and a memory budget cap, plus unit tests in `tests/ProceduralTests.cpp`.
+Implement `CharacterEntity` (`src/Animation/CharacterEntity.hpp/.cpp`) uniting `SceneObject` root, `Skeleton`, `AnimationController`, `FacialExpressionController`, `PoseLibrary`, and `CharacterLocomotion`, with unit tests in `tests/SkeletonTests.cpp`.
 
 **Expected result:**
-Chunks stream in/out around the focus coordinate deterministically within a bounded memory budget and pass all CTest suites.
+High-level character container spawns/updates rigged characters cleanly and passes all CTest suites.
 
 ---
 
@@ -435,7 +435,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 73 | Procedural Generation Foundation | Create deterministic seeded PRNG, noise library (Perlin/Simplex/FBM), and generator interfaces. | COMPLETED | Project 18 | Same seed + parameters produce identical deterministic procedural output across runs. |
 | 74 | Voxel Engine | Build block registry, voxel grid storage, and greedy/face-culled chunk meshing. | COMPLETED | Project 73, Project 44 | Voxel meshes cull hidden internal faces and render with low memory and high FPS. |
-| 75 | Chunk Management | Implement chunk streaming, dirty-chunk remeshing, and memory budgets around camera/scene bounds. | IN PROGRESS | Project 74 | `VoxelChunk` 16x32x16 storage implemented; multi-chunk streaming manager pending. |
+| 75 | Chunk Management | Implement chunk streaming, dirty-chunk remeshing, and memory budgets around camera/scene bounds. | COMPLETED | Project 74 | `VoxelChunkManager` streams chunks by radius, remeshes dirty chunks, and enforces LRU budget. |
 | 76 | Terrain Generation | Generate heightmap/biome/3D-noise terrains (both voxel and smooth mesh). | COMPLETED | Project 73, Project 75 | Configurable procedural landscapes (plains, hills, mountains, valleys) generate from seeds. |
 | 77 | Vegetation Generator | Procedurally generate and scatter trees, bushes, grass, and foliage using instancing. | COMPLETED | Project 76, Project 44 | Foliage scatters naturally by biome/slope and renders efficiently via instancing. |
 | 78 | Building Generator | Procedurally generate modular buildings, interiors/exteriors, and ruins from rule sets. | COMPLETED | Project 73, Project 14 | Buildings generate with configurable footprints, heights, roofs, windows, and damage variations. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 133 |
-| **Projects In Progress** | 3 |
+| **Completed Projects** | 134 |
+| **Projects In Progress** | 2 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 0 |
-| **Overall Completion Percentage** | 97.8% (133 / 136) |
+| **Overall Completion Percentage** | 98.5% (134 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -3405,6 +3405,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Used an 8-tap post-process radial light-shaft approximation with height-attenuated fog in the existing HDR pipeline instead of heavy volumetric froxel grids to stay well within the 4 GB VRAM budget.
 - **Next recommended task:** Track 9 — Project 75: Chunk Management (`VoxelChunkManager`).
 - **Overall task status:** COMPLETED (133 / 136 projects completed, 97.8%).
+
+### Session ID: SESSION-31-12-2026-059
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 9 (75)
+- **Project name:** Chunk Management (`VoxelChunkManager`)
+- **Task assigned:** Implement LRU/radius-streamed `VoxelChunkManager` with dirty-chunk remeshing and memory budget cap, verified via `ProceduralTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Procedural\VoxelChunkManager.hpp` & `src\Procedural\VoxelChunkManager.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `VoxelChunkManager.cpp` to `FrameFlowProcedural`)
+  - `c:\FrameFlow\tests\ProceduralTests.cpp` (added `VoxelChunkManager` streaming, negative-coord, dirty remesh, LRU eviction, and memory footprint tests)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `VoxelChunkManager`: `UpdateFocus`, `SetBlockWorld`, `GetBlockWorld`, `RebuildDirtyChunks`, `GetChunk`, `EvictToBudget`, `EstimatedMemoryBytes`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` tests passed in 1.57s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `32/32` CTest suites (including updated `ProceduralTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 32`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 75.
+- **Decisions made:** Used deterministic LRU + squared-distance eviction order so active focus chunks remain resident within `maxCachedChunks_`.
+- **Next recommended task:** Track 10 — Project 83: Character System (`CharacterEntity`).
+- **Overall task status:** COMPLETED (134 / 136 projects completed, 98.5%).
 
 ---
 

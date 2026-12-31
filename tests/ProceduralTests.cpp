@@ -1,5 +1,6 @@
 #include "Procedural/Noise.hpp"
 #include "Procedural/VoxelChunk.hpp"
+#include "Procedural/VoxelChunkManager.hpp"
 
 #include <iostream>
 #include <vector>
@@ -57,6 +58,23 @@ int main() {
     t2.BuildMeshData(tv2, ti2);
     Expect(!tv1.empty() && tv1.size() == tv2.size() && ti1.size() == ti2.size(),
            "Deterministic terrain chunk generates identical mesh sizes");
+
+    // 5. VoxelChunkManager streaming, dirty remeshing & LRU eviction
+    VoxelChunkManager manager(777, 10);
+    const size_t initialCreated = manager.UpdateFocus({0.0f, 0.0f, 0.0f}, 1);
+    Expect(initialCreated == 9, "UpdateFocus(radius=1) creates 3x3=9 chunks");
+    Expect(manager.LoadedChunkCount() == 9, "Manager holds 9 chunks within budget 10");
+    Expect(manager.DirtyChunkCount() == 0, "UpdateFocus remeshes all dirty chunks");
+
+    manager.SetBlockWorld(-1, 20, -1, BlockType::Stone);
+    Expect(manager.GetBlockWorld(-1, 20, -1) == BlockType::Stone, "Negative world coordinate maps to chunk (-1,-1)");
+    Expect(manager.DirtyChunkCount() == 1, "Editing a block marks only its owning chunk dirty");
+    Expect(manager.RebuildDirtyChunks() == 1, "RebuildDirtyChunks remeshes the edited chunk");
+    Expect(manager.DirtyChunkCount() == 0, "Dirty count returns to 0 after rebuild");
+
+    manager.UpdateFocus({160.0f, 0.0f, 160.0f}, 1);
+    Expect(manager.LoadedChunkCount() == 10, "LRU eviction caps loaded chunks at maxCachedChunks (10)");
+    Expect(manager.EstimatedMemoryBytes() > 0, "EstimatedMemoryBytes reports non-zero chunk memory footprint");
 
     if (gFailures > 0) {
         std::cerr << "[ProceduralTests] " << gFailures << " assertion(s) failed.\n";
