@@ -85,6 +85,8 @@ void RenderSceneNode(
             mat.shadowTint = obj->render.shadowTint;
             mat.specularStrength = obj->render.specularStrength;
             mat.shininess = obj->render.shininess;
+            mat.metallic = obj->render.metallic;
+            mat.roughness = obj->render.roughness;
             mat.rimStrength = obj->render.rimStrength;
             mat.celSpecThreshold = obj->render.celSpecThreshold;
             mat.useVertexColor = obj->render.useVertexColor;

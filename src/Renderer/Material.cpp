@@ -12,6 +12,8 @@ void Material::Bind(const Texture2D& fallbackWhiteTexture, const Texture2D* fall
     shader->SetVec3("uMaterial.shadowTint", shadowTint.x, shadowTint.y, shadowTint.z);
     shader->SetFloat("uMaterial.specularStrength", specularStrength);
     shader->SetFloat("uMaterial.shininess", shininess);
+    shader->SetFloat("uMaterial.metallic", metallic);
+    shader->SetFloat("uMaterial.roughness", roughness);
     shader->SetFloat("uMaterial.rimStrength", rimStrength);
     shader->SetFloat("uMaterial.celSpecThreshold", celSpecThreshold);
     shader->SetInt("uMaterial.useVertexColor", useVertexColor ? 1 : 0);

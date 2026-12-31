@@ -624,8 +624,10 @@ void EditorUI::DrawPropertiesPanel(scene::Scene& scene) {
             }
             ImGui::ColorEdit3("Base Color", &obj->render.baseColor.x);
             ImGui::ColorEdit3("Anime Shadow Tint", &obj->render.shadowTint.x);
+            ImGui::SliderFloat("Metallic", &obj->render.metallic, 0.0f, 1.0f);
+            ImGui::SliderFloat("Roughness", &obj->render.roughness, 0.05f, 1.0f);
             ImGui::SliderFloat("Specular", &obj->render.specularStrength, 0.0f, 2.0f);
-            ImGui::SliderFloat("Roughness/Shininess", &obj->render.shininess, 2.0f, 128.0f);
+            ImGui::SliderFloat("Shininess", &obj->render.shininess, 2.0f, 128.0f);
             ImGui::SliderFloat("Anime Rim Light", &obj->render.rimStrength, 0.0f, 1.5f);
             ImGui::SliderFloat("Cel Spec Step", &obj->render.celSpecThreshold, 0.05f, 0.95f);
             ImGui::Checkbox("Vertex Colors", &obj->render.useVertexColor);

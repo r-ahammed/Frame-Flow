@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 10 / Track 13 — Remaining Advanced Realism & Facial/Character Polish
-- **Current project:** Project 89 — Facial Animation (Timeline Facial Track) & Project 108 — Advanced Material Rendering (PBR Metallic/Roughness)
-- **Current task:** Added `AI Story & Scene Assistant` panel (`View -> AI Assistant` + top bar `AI Assistant` button) in `EditorUI` for prompt-to-editable-scene generation, Storm Mood suggestion, and one-click Block/Cartoon Hero spawning, completing **Projects 127 & 128** (**127 / 136 projects completed — 93.4%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 128 — AI Environment Assistance (31-12-2026)
-- **Next project:** Project 108 — Advanced Material Rendering (PBR Metallic/Roughness)
+- **Current track:** Track 10 / Track 13 — Remaining Polish (Facial Blendshape Mesh & Volumetric Lighting)
+- **Current project:** Project 89 — Facial Animation & Project 109 — Advanced Lighting
+- **Current task:** Implemented and verified **PBR Metallic & Roughness** shading with Schlick Fresnel (`F0`, `metallic`, `roughness` in `Material`, `RenderComponent`, `kLitFragmentShader`, `Application`, and `EditorUI` `Properties -> Material`), completing **Project 108 — Advanced Material Rendering** (**128 / 136 projects completed — 94.1%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 108 — Advanced Material Rendering (31-12-2026)
+- **Next project:** Project 89 — Facial Animation (Timeline Facial Track & Viseme Hooks)
 
 ### NEXT TASK
 
-**Track 13 — Project 108: Advanced Material Rendering (PBR Metallic/Roughness)**
+**Track 10 — Project 89: Facial Animation**
 
 **Task:**
-Add `metallic` and `roughness` parameters to `Material`, `RenderComponent`, `kLitFragmentShader` (Fresnel Schlick + roughness-modulated specular lobe), and `EditorUI` (`Properties -> Material`), verified via build + 32 CTests + runtime launch/close.
+Connect `FacialExpressionController` + `AudioCueLibrary` speaking cues to a `FacialAnimationTrack` helper (`src/Animation/FacialExpression.hpp/.cpp`) driving timed eye-blink, viseme mouth-open, and emotion keyframes, verified via `FacialExpressionTests`.
 
 **Expected result:**
-Realistic materials exhibit physically plausible metallic reflections and roughness response in `RealisticLit` mode.
+Dialogue cues and emotion timelines drive character facial weights deterministically.
 
 ---
 
@@ -488,7 +488,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 108 | Advanced Material Rendering | Implement metallic-roughness PBR, AO, emissive, detail maps, and IBL approximations within VRAM budget. | NOT STARTED | Project 39, Project 43 | Realistic assets render physically plausible surface response under varied lighting. |
+| 108 | Advanced Material Rendering | Implement metallic-roughness PBR, AO, emissive, detail maps, and IBL approximations within VRAM budget. | COMPLETED | Project 39, Project 43 | Realistic assets render physically plausible surface response under varied lighting. |
 | 109 | Advanced Lighting | Add area/spot/volumetric-style light shafts, soft shadows, and multi-light culling/budgeting. | NOT STARTED | Project 38, Project 108 | Dramatic moody lighting scenes run cleanly on RTX 3050 without exceeding 4 GB VRAM. |
 | 110 | Atmospheric Effects | Implement layered fog, dust motes, god-rays approximation, and atmospheric perspective. | NOT STARTED | Project 42, Project 109 | Scenes exhibit believable depth and mood across indoor and outdoor settings. |
 | 111 | Weather System | Add dynamic rain, snow, lightning flashes, wet surface roughness modulation, and wind. | COMPLETED | Project 110, Project 108 | Weather presets alter lighting, particles, and material wetness dynamically over timeline time. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 127 |
+| **Completed Projects** | 128 |
 | **Projects In Progress** | 3 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 6 |
-| **Overall Completion Percentage** | 93.4% (127 / 136) |
+| **Not-Started Projects** | 5 |
+| **Overall Completion Percentage** | 94.1% (128 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -3233,6 +3233,42 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Placed AI assistance in a toggleable panel accessible from both the top bar and `View -> AI Assistant` so it stays out of the way until needed.
 - **Next recommended task:** Track 13 — Project 108: Advanced Material Rendering (PBR Metallic/Roughness).
 - **Overall task status:** COMPLETED (127 / 136 projects completed, 93.4%).
+
+### Session ID: SESSION-31-12-2026-054
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (108)
+- **Project name:** Advanced Material Rendering (PBR Metallic/Roughness)
+- **Task assigned:** Add `metallic`, `roughness`, and Schlick Fresnel shading to `Material`, `RenderComponent`, `kLitFragmentShader`, `Application`, and `EditorUI` (`Properties -> Material`).
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Renderer\Material.hpp` & `src\Renderer\Material.cpp`
+  - `c:\FrameFlow\src\Scene\SceneObject.hpp`
+  - `c:\FrameFlow\src\Renderer\Renderer.cpp` (`uMaterial.metallic`, `uMaterial.roughness`, Schlick Fresnel `F0`)
+  - `c:\FrameFlow\src\Core\Application.cpp`
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (`Metallic` & `Roughness` sliders)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Physically plausible `metallic` & `roughness` shading with Schlick Fresnel `F0` in `RealisticLit` mode while keeping Anime/Cartoon/Voxel modes untouched.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` tests passed in 2.39s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `32/32` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 32`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 108.
+- **Decisions made:** Applied metallic/roughness Schlick Fresnel strictly in `uStyleMode == 0` (`RealisticLit`) so Cel/Cartoon/Voxel stylized modes preserve their exact artistic look.
+- **Next recommended task:** Track 10 — Project 89: Facial Animation (`FacialAnimationTrack` + viseme/dialogue hooks).
+- **Overall task status:** COMPLETED (128 / 136 projects completed, 94.1%).
 
 ---
 

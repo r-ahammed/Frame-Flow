@@ -127,6 +127,8 @@ struct MaterialUniforms {
     vec3 shadowTint;
     float specularStrength;
     float shininess;
+    float metallic;
+    float roughness;
     float rimStrength;
     float celSpecThreshold;
     int useVertexColor;
@@ -220,8 +222,12 @@ void main() {
     }
 
     vec3 Hd = normalize(Ld + V);
-    float rawSpecD = pow(max(dot(N, Hd), 0.0), max(uMaterial.shininess, 1.0));
+    float pbrPower = mix(256.0, 4.0, clamp(uMaterial.roughness, 0.02, 1.0));
+    float effectiveShininess = (uStyleMode == 0) ? max(uMaterial.shininess, pbrPower) : max(uMaterial.shininess, 1.0);
+    float rawSpecD = pow(max(dot(N, Hd), 0.0), effectiveShininess);
     float specD = (uStyleMode == 1) ? step(uMaterial.celSpecThreshold, rawSpecD) * 0.65 : rawSpecD;
+    vec3 F0 = mix(vec3(0.04), albedo, clamp(uMaterial.metallic, 0.0, 1.0));
+    vec3 fresnelD = F0 + (1.0 - F0) * pow(1.0 - max(dot(Hd, V), 0.0), 5.0);
     float shadow = ComputeShadowPCF(vLightSpacePos, N, Ld);
 
     vec3 ambient = uDirLight.ambientStrength * uDirLight.color * albedo;
@@ -230,11 +236,13 @@ void main() {
     } else if (uStyleMode == 2) {
         ambient *= 1.35;
     }
-    vec3 dirDiffuse = diffD * uDirLight.color * uDirLight.intensity * albedo;
+    vec3 diffuseFactor = (uStyleMode == 0) ? (1.0 - clamp(uMaterial.metallic, 0.0, 1.0)) * albedo : albedo;
+    vec3 dirDiffuse = diffD * uDirLight.color * uDirLight.intensity * diffuseFactor;
     if (uStyleMode == 1 && diffD < 0.56) {
         dirDiffuse *= uMaterial.shadowTint;
     }
-    vec3 dirSpec = specD * uMaterial.specularStrength * uDirLight.color * uDirLight.intensity;
+    vec3 specColorD = (uStyleMode == 0) ? fresnelD : vec3(1.0);
+    vec3 dirSpec = specD * uMaterial.specularStrength * specColorD * uDirLight.color * uDirLight.intensity;
     vec3 dirContribution = ambient + (1.0 - shadow * 0.75) * (dirDiffuse + dirSpec);
 
     // Point light (Blinn-Phong with attenuation)
