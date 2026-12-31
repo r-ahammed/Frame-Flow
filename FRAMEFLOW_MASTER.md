@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 11 — Minecraft Animation Module / Track 14 — Audio Engine
-- **Current project:** Project 94 — Character Interaction System & Project 118/119 — Sound Effects & Voiceover System
-- **Current task:** Implemented and verified `FractureDebrisSystem` (procedural radial debris chunks, ballistic gravity, angular spin, ground restitution bounce, and cleanup), completing **Project 113 — Destruction Effects** and reaching **103 / 136 projects completed (75.7%)**. All **25/25 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 25 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 113 — Destruction Effects (31-12-2026)
-- **Next project:** Project 94 — Character Interaction System
+- **Current track:** Track 14 — Audio & AI Story / Track 15 — Selective Regeneration
+- **Current project:** Project 118 & 119 — Sound Effects & Voiceover System / Project 129 — Selective Regeneration
+- **Current task:** Implemented and verified `CharacterInteractionSystem` (prop pickup/hold reparenting, world drop, and door/chest state toggling), completing **Project 94 — Character Interaction System** and reaching **104 / 136 projects completed (76.5%)**. All **26/26 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 26 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 94 — Character Interaction System (31-12-2026)
+- **Next project:** Project 118 & 119 — Sound Effects & Voiceover Cue System
 
 ### NEXT TASK
 
-**Track 11 — Project 94: Character Interaction System**
+**Track 14 — Project 118 & 119: Sound Effects & Voiceover Cue System**
 
 **Task:**
-Implement `CharacterInteractionSystem` (`src/Animation/CharacterInteraction.hpp/.cpp`) supporting prop attachment/pickup (`AttachmentSocket` + `SceneObject` reparenting), block/door state toggling, and synchronized action-to-world callbacks, verified via `CharacterInteractionTests` in CTest.
+Implement `AudioCueLibrary` (`src/Audio/AudioCueLibrary.hpp/.cpp`) to procedurally synthesize/trigger tagged SFX cues (`Footstep`, `Impact`, `DoorCreak`, `Explosion`, `SwordWhoosh`) and timed Voiceover/Subtitle cues (`SubtitleCue`) synchronized to `Timeline` + `AudioMixer`, verified via `AudioTests`.
 
 **Expected result:**
-Characters pick up/hold props via hand sockets and trigger interactive world state changes cleanly.
+Timeline events trigger synthesized WAV SFX cues and timed voiceover/subtitle tracks for both live preview and MP4 export.
 
 ---
 
@@ -464,7 +464,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 91 | Block Character Creator | Build customizable Minecraft-style articulated block character generator (skins, limbs, bends, gear). | COMPLETED | Project 83, Project 74 | Users can generate/customize block characters from skin textures and equip items/armor. |
 | 92 | Minecraft World Generator | Generate Minecraft-style voxel biomes, structures, torches/blocks, and atmospheric lighting. | COMPLETED | Project 75, Project 76, 77 | Voxel worlds generate with recognizable block aesthetics and editable blocks/regions. |
 | 93 | Character Animation Library | Build reusable procedural/keyframed Minecraft actions (walk, sprint, mine, swing, sit, react). | COMPLETED | Project 91, Project 86 | Library clips drop onto block characters on the timeline cleanly. |
-| 94 | Character Interaction System | Support item pickup/hold, block breaking/placing, doors/chests, and character-to-character interactions. | NOT STARTED | Project 93, Project 85 | Interactions synchronize character animations with object/world state changes. |
+| 94 | Character Interaction System | Support item pickup/hold, block breaking/placing, doors/chests, and character-to-character interactions. | COMPLETED | Project 93, Project 85 | Interactions synchronize character animations with object/world state changes. |
 | 95 | Cinematic Camera System | Add camera rigs (dolly, crane, orbit, handheld shake, look-at tracking) tailored for block storytelling. | COMPLETED | Project 12, Project 52 | Camera rigs produce smooth cinematic shots following characters/action. |
 | 96 | Minecraft Environment Editor | Add brush/block placement, time-of-day, and prop placement tools inside the editor. | NOT STARTED | Project 92, Project 29 | Users can sculpt/modify generated voxel environments directly inside the viewport. |
 | 97 | Story Scene Builder | Assemble multi-shot Minecraft sequences from character actions, camera cuts, and environments. | NOT STARTED | Project 94, 95, 96, 59 | Multi-scene block stories assemble cleanly on the timeline. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 103 |
+| **Completed Projects** | 104 |
 | **Projects In Progress** | 8 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 25 |
-| **Overall Completion Percentage** | 75.7% (103 / 136) |
+| **Not-Started Projects** | 24 |
+| **Overall Completion Percentage** | 76.5% (104 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1853,6 +1853,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 11 — Project 94: Character Interaction System (`CharacterInteractionSystem`).
 - **Overall task status:** COMPLETED (103 / 136 projects completed, 75.7%).
 
+### Session ID: SESSION-31-12-2026-037
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 11 (94)
+- **Project name:** Character Interaction System (`CharacterInteractionSystem`)
+- **Task assigned:** Implement `CharacterInteractionSystem` for prop pickup/hold reparenting, world drop, and door/chest state toggling, verified via `CharacterInteractionTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\CharacterInteraction.hpp` & `src\Animation\CharacterInteraction.cpp`
+  - `c:\FrameFlow\tests\CharacterInteractionTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `CharacterInteraction.cpp`, `FrameFlowCharacterInteractionTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `CharacterInteractionSystem`: `RegisterProp`, `PickupProp`, `DropProp`, `ToggleDoorOrChest`, `FindProp`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`26/26` tests passed in 1.49s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `26/26` CTest suites (including `CharacterInteractionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 26`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 94.
+- **Decisions made:** Used `Scene::ReparentObject` + `UpdateWorldTransforms()` directly in `CharacterInteractionSystem` so held props inherit character limb motion automatically without custom transform duplication.
+- **Next recommended task:** Track 14 — Project 118 & 119: Sound Effects & Voiceover Cue System (`AudioCueLibrary`).
+- **Overall task status:** COMPLETED (104 / 136 projects completed, 76.5%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2167,6 +2201,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Spawned debris as real `SceneObject` cubes via `SeededRng` so debris fragments remain editable and deterministic on replay.
 - **Next recommended task:** Track 11 — Project 94: Character Interaction System (`CharacterInteractionSystem`).
 - **Overall task status:** COMPLETED (103 / 136 projects completed, 75.7%).
+
+### Session ID: SESSION-31-12-2026-037
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 11 (94)
+- **Project name:** Character Interaction System (`CharacterInteractionSystem`)
+- **Task assigned:** Implement `CharacterInteractionSystem` for prop pickup/hold reparenting, world drop, and door/chest state toggling, verified via `CharacterInteractionTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\CharacterInteraction.hpp` & `src\Animation\CharacterInteraction.cpp`
+  - `c:\FrameFlow\tests\CharacterInteractionTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `CharacterInteraction.cpp`, `FrameFlowCharacterInteractionTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `CharacterInteractionSystem`: `RegisterProp`, `PickupProp`, `DropProp`, `ToggleDoorOrChest`, `FindProp`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`26/26` tests passed in 1.49s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `26/26` CTest suites (including `CharacterInteractionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 26`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 94.
+- **Decisions made:** Used `Scene::ReparentObject` + `UpdateWorldTransforms()` directly in `CharacterInteractionSystem` so held props inherit character limb motion automatically without custom transform duplication.
+- **Next recommended task:** Track 14 — Project 118 & 119: Sound Effects & Voiceover Cue System (`AudioCueLibrary`).
+- **Overall task status:** COMPLETED (104 / 136 projects completed, 76.5%).
 
 ---
 

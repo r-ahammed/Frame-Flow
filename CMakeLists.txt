@@ -117,6 +117,7 @@ add_library(FrameFlowAnimation STATIC
     src/Animation/AnimationController.cpp
     src/Animation/Skeleton.cpp
     src/Animation/FacialExpression.cpp
+    src/Animation/CharacterInteraction.cpp
 )
 target_link_libraries(FrameFlowAnimation
     PUBLIC
@@ -543,3 +544,16 @@ set_target_properties(FrameFlowDestructionTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME DestructionTests COMMAND FrameFlowDestructionTests)
+
+add_executable(FrameFlowCharacterInteractionTests
+    tests/CharacterInteractionTests.cpp
+)
+target_link_libraries(FrameFlowCharacterInteractionTests
+    PRIVATE
+        FrameFlowAnimation
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowCharacterInteractionTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME CharacterInteractionTests COMMAND FrameFlowCharacterInteractionTests)
