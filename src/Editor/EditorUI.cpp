@@ -1,4 +1,5 @@
 #include "Editor/EditorUI.hpp"
+#include "AI/StoryGenerator.hpp"
 #include "Core/Logger.hpp"
 #include "Procedural/CartoonCharacter.hpp"
 #include "Procedural/WorldGenerator.hpp"
@@ -241,6 +242,12 @@ ViewportFrameInfo EditorUI::Draw(
         DrawAssetBrowserPanel(scene);
     }
 
+    if (state_.showAiAssistantPanel) {
+        ImGui::SetNextWindowPos(ImVec2(workPos.x + 64.0f, workPos.y + 64.0f), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(380.0f, 260.0f), ImGuiCond_FirstUseEver);
+        DrawAiAssistantPanel(scene, timeline);
+    }
+
     if (state_.showExportDialog) {
         DrawExportDialog();
     }
@@ -416,6 +423,7 @@ void EditorUI::DrawMenuBar(
         ImGui::MenuItem("Properties", nullptr, &state_.showInspectorPanel);
         ImGui::MenuItem("Timeline", nullptr, &state_.showTimelinePanel);
         ImGui::MenuItem("Asset Browser", nullptr, &state_.showAssetBrowserPanel);
+        ImGui::MenuItem("AI Assistant", nullptr, &state_.showAiAssistantPanel);
         ImGui::Separator();
         ImGui::MenuItem("Show Gizmos", nullptr, &state_.showGizmos);
         if (ImGui::MenuItem("Frame Reset (Home)")) {
@@ -455,6 +463,10 @@ void EditorUI::DrawMenuBar(
     workspaceBtn("Animation", BlenderWorkspace::Animation);
     workspaceBtn("Shading", BlenderWorkspace::Shading);
     workspaceBtn("Rendering", BlenderWorkspace::Rendering);
+    ImGui::Separator();
+    if (ImGui::SmallButton("AI Assistant")) {
+        state_.showAiAssistantPanel = !state_.showAiAssistantPanel;
+    }
 }
 
 void EditorUI::DrawOutlinerPanel(scene::Scene& scene) {
@@ -743,6 +755,47 @@ void EditorUI::DrawAssetBrowserPanel(scene::Scene& scene) {
         }
     }
     ImGui::EndChild();
+
+    ImGui::End();
+}
+
+void EditorUI::DrawAiAssistantPanel(scene::Scene& scene, video::Timeline* timeline) {
+    if (!ImGui::Begin("AI Story & Scene Assistant", &state_.showAiAssistantPanel)) {
+        ImGui::End();
+        return;
+    }
+
+    ImGui::TextColored(ImVec4(0.91f, 0.56f, 0.16f, 1.0f), "Prompt-to-Scene & AI Assistance");
+    ImGui::InputTextMultiline("##AIPrompt", aiPrompt_, sizeof(aiPrompt_), ImVec2(-1.0f, 72.0f));
+
+    if (ImGui::Button("Generate Editable Story Scene")) {
+        const auto plan = ai::StoryGenerator::GeneratePlanFromPrompt(aiPrompt_);
+        video::Timeline tempTimeline;
+        animation::AnimationClip tempClip;
+        video::Timeline* targetTimeline = timeline ? timeline : &tempTimeline;
+        ai::StoryGenerator::BuildEditableProjectFromPlan(plan, scene, *targetTimeline, tempClip);
+        state_.envSettings.style = plan.primaryStyle;
+        state_.statusMessage = "AI generated story: " + plan.title;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Suggest Storm Mood")) {
+        state_.weatherPresetIndex = 2;
+        state_.weatherIntensity = 0.85f;
+        state_.envSettings.fogEnabled = true;
+        state_.statusMessage = "AI set Storm mood lighting & weather";
+    }
+
+    if (ImGui::Button("Add Block Hero")) {
+        const auto rig = procedural::BlockCharacterBuilder::SpawnIntoScene(scene);
+        scene.SetSelectedObject(rig.rootId);
+        state_.statusMessage = "AI added Block Hero rig";
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Add Cartoon Hero")) {
+        const auto rig = procedural::CartoonCharacterBuilder::SpawnIntoScene(scene);
+        scene.SetSelectedObject(rig.rootId);
+        state_.statusMessage = "AI added Cartoon Hero rig";
+    }
 
     ImGui::End();
 }

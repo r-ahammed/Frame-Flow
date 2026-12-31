@@ -53,6 +53,7 @@ struct EditorState {
     bool showHierarchyPanel = true;   // Blender Outliner
     bool showInspectorPanel = true;   // Blender Properties
     bool showAssetBrowserPanel = false;
+    bool showAiAssistantPanel = false;
     bool showTimelinePanel = true;
     bool showViewportPanel = true;
     bool showExportDialog = false;
@@ -121,6 +122,7 @@ private:
     void DrawOutlinerNode(scene::Scene& scene, scene::ObjectId id);
     void DrawPropertiesPanel(scene::Scene& scene);
     void DrawAssetBrowserPanel(scene::Scene& scene);
+    void DrawAiAssistantPanel(scene::Scene& scene, video::Timeline* timeline);
     void DrawExportDialog();
     void DrawRecoveryDialog();
     void DrawTimelinePanel(video::Timeline& timeline, animation::AnimationController* animController, core::CommandHistory* history);
@@ -135,6 +137,7 @@ private:
     EditorState state_;
     char hierarchyFilter_[128]{};
     char assetFilter_[128]{};
+    char aiPrompt_[512] = "Minecraft survival night around campfire";
     bool initialized_ = false;
 };
 
