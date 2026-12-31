@@ -147,6 +147,7 @@ add_library(FrameFlowProcedural STATIC
     src/Procedural/CartoonCharacter.cpp
     src/Procedural/WorldGenerator.cpp
     src/Procedural/DestructionEffects.cpp
+    src/Procedural/NodeGraph.cpp
 )
 target_link_libraries(FrameFlowProcedural
     PUBLIC
@@ -600,3 +601,15 @@ set_target_properties(FrameFlowInstancedBatchTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME InstancedBatchTests COMMAND FrameFlowInstancedBatchTests)
+
+add_executable(FrameFlowNodeGraphTests
+    tests/NodeGraphTests.cpp
+)
+target_link_libraries(FrameFlowNodeGraphTests
+    PRIVATE
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowNodeGraphTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME NodeGraphTests COMMAND FrameFlowNodeGraphTests)
