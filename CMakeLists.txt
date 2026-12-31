@@ -77,6 +77,7 @@ add_library(FrameFlowRenderer STATIC
     src/Renderer/Framebuffer.cpp
     src/Renderer/Renderer.cpp
     src/Renderer/ParticleSystem.cpp
+    src/Renderer/WeatherSystem.cpp
     external/glad/src/gl.c
 )
 target_include_directories(FrameFlowRenderer
@@ -478,3 +479,15 @@ set_target_properties(FrameFlowWorldGeneratorTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME WorldGeneratorTests COMMAND FrameFlowWorldGeneratorTests)
+
+add_executable(FrameFlowWeatherSystemTests
+    tests/WeatherSystemTests.cpp
+)
+target_link_libraries(FrameFlowWeatherSystemTests
+    PRIVATE
+        FrameFlowRenderer
+)
+set_target_properties(FrameFlowWeatherSystemTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME WeatherSystemTests COMMAND FrameFlowWeatherSystemTests)

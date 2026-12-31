@@ -44,6 +44,8 @@ struct EditorState {
     bool resetLayoutRequested = false;
 
     renderer::RenderEnvironmentSettings envSettings{};
+    int weatherPresetIndex = 0;  // 0=Clear, 1=Rain, 2=Storm, 3=Snow, 4=Ash
+    float weatherIntensity = 0.85f;
     video::ExportSettings exportSettings;
     std::string sceneFilePath = "default_scene.ffscene.json";
     std::string statusMessage = "Ready";

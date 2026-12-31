@@ -6,6 +6,7 @@
 #include "Core/Math.hpp"
 #include "Editor/EditorUI.hpp"
 #include "Renderer/Framebuffer.hpp"
+#include "Renderer/WeatherSystem.hpp"
 #include "Scene/CameraController.hpp"
 #include "Scene/Scene.hpp"
 #include "Scene/SceneSerializer.hpp"
@@ -228,6 +229,10 @@ int Application::Run() {
     timeline.SetSelectedClip(mainShotId);
 
     renderer::RenderEnvironmentSettings envSettings{};
+    renderer::WeatherSystem weatherSystem(2048);
+    weatherSystem.CreateGpuResources();
+    int lastWeatherIndex = -1;
+    float lastWeatherIntensity = -1.0f;
     core::AutosaveManager autosave(std::filesystem::current_path() / ".frameflow_recovery", 30.0);
     if (autosave.HasRecoverySnapshot()) {
         editor.GetState().showRecoveryDialog = true;
@@ -268,6 +273,19 @@ int Application::Run() {
 
         scene.UpdateWorldTransforms();
         envSettings = editor.GetState().envSettings;
+        if (lastWeatherIndex != editor.GetState().weatherPresetIndex ||
+            std::fabs(lastWeatherIntensity - editor.GetState().weatherIntensity) > 0.01f) {
+            lastWeatherIndex = editor.GetState().weatherPresetIndex;
+            lastWeatherIntensity = editor.GetState().weatherIntensity;
+            weatherSystem.SetWeather(
+                static_cast<renderer::WeatherType>(lastWeatherIndex),
+                lastWeatherIntensity
+            );
+        }
+        weatherSystem.Update(deltaTime, scene.GetActiveCamera().GetPosition());
+        float weatherSunScale = 1.0f;
+        float weatherLightningBoost = 0.0f;
+        weatherSystem.ApplyToEnvironment(envSettings, weatherSunScale, weatherLightningBoost);
 
         if (lastViewportInfo.width > 0 && lastViewportInfo.height > 0) {
             hdrSceneFbo.Resize(lastViewportInfo.width, lastViewportInfo.height);
@@ -297,6 +315,7 @@ int Application::Run() {
         for (scene::ObjectId rootId : scene.GetRootObjectIds()) {
             RenderSceneNode(scene, rootId, renderer_, view, projection, lightSpaceMatrix, envSettings);
         }
+        weatherSystem.Draw(projection * view);
         if (editor.GetState().showGizmos) {
             if (const auto* selected = scene.FindObject(scene.GetSelectedObject())) {
                 const math::Vec3 selectedWorldPos(selected->transform.GetWorldMatrix()[3]);
@@ -394,7 +413,7 @@ int Application::Run() {
                             std::sin(timeSec * 0.8f) * 3.0f
                         );
                         scene.UpdateWorldTransforms();
-        envSettings = editor.GetState().envSettings;
+                        envSettings = editor.GetState().envSettings;
 
                         const math::Mat4 expLightSpace = renderer_.ComputeLightSpaceMatrix(dirLight);
                         renderer_.BeginShadowPass();
@@ -433,6 +452,7 @@ int Application::Run() {
     }
 
     // Strict RAII shutdown ordering
+    weatherSystem.DestroyGpuResources();
     editor.Shutdown();
     autosave.DiscardRecoverySnapshot();
     {

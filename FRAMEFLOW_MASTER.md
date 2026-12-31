@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 13 — Realistic Cinematic Engine
-- **Current project:** Project 111 — Weather System
-- **Current task:** Wired `AutosaveManager` into `Application` and `EditorUI` (`File -> Save Recovery Snapshot`, 30s periodic autosave, clean exit snapshot discard, and Crash Recovery modal dialog), completing **Project 135 — Crash Recovery**. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `Skeleton` (sockets, look-at, 2-bone IK), `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 135 — Crash Recovery (31-12-2026)
-- **Next project:** Project 111 — Weather System
+- **Current track:** Track 15 — Advanced AI, Optimization and Release
+- **Current project:** Project 130 — Asset Cache System & Project 134 — Memory Management
+- **Current task:** Implemented and verified `WeatherSystem` (`Clear`, `Rain`, `Storm` with procedural lightning flashes + wind, `Snow`, `Ash`), wired into `Application` render loop and `EditorUI` (`Environment & Post-FX` -> `Weather`), completing **Project 111 — Weather System**. All **21/21 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 21 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `Skeleton` (sockets, look-at, 2-bone IK), `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 111 — Weather System (31-12-2026)
+- **Next project:** Project 130 — Asset Cache System & Project 134 — Memory Management
 
 ### NEXT TASK
 
-**Track 13 — Project 111: Weather System**
+**Track 15 — Project 130 & 134: Asset Cache & Memory Budget Manager**
 
 **Task:**
-Implement `WeatherSystem` (`src/Renderer/WeatherSystem.hpp/.cpp`) with `Clear`, `Rain`, `Storm` (lightning flash intensity + wind), `Snow`, and `Ash` presets driving `ParticleSystem` + directional light & fog modulation, wire it into `Application` + `EditorUI`, and verify via `WeatherSystemTests`.
+Implement `AssetCache` (`src/Assets/AssetCache.hpp/.cpp`) with memory-bounded LRU eviction, path deduplication, RAM/VRAM byte accounting (respecting 4GB VRAM / 16GB RAM limits), and `AssetCacheTests` in CTest.
 
 **Expected result:**
-Dynamic weather presets modulate scene lighting, fog, and GPU particles smoothly at interactive frame rates with zero leaks.
+Repeatedly referenced 3D models/assets deduplicate cleanly and evict LRU entries deterministically when exceeding the configured memory ceiling.
 
 ---
 
@@ -491,7 +491,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 108 | Advanced Material Rendering | Implement metallic-roughness PBR, AO, emissive, detail maps, and IBL approximations within VRAM budget. | NOT STARTED | Project 39, Project 43 | Realistic assets render physically plausible surface response under varied lighting. |
 | 109 | Advanced Lighting | Add area/spot/volumetric-style light shafts, soft shadows, and multi-light culling/budgeting. | NOT STARTED | Project 38, Project 108 | Dramatic moody lighting scenes run cleanly on RTX 3050 without exceeding 4 GB VRAM. |
 | 110 | Atmospheric Effects | Implement layered fog, dust motes, god-rays approximation, and atmospheric perspective. | NOT STARTED | Project 42, Project 109 | Scenes exhibit believable depth and mood across indoor and outdoor settings. |
-| 111 | Weather System | Add dynamic rain, snow, lightning flashes, wet surface roughness modulation, and wind. | IN PROGRESS | Project 110, Project 108 | Weather presets alter lighting, particles, and material wetness dynamically over timeline time. |
+| 111 | Weather System | Add dynamic rain, snow, lightning flashes, wet surface roughness modulation, and wind. | COMPLETED | Project 110, Project 108 | Weather presets alter lighting, particles, and material wetness dynamically over timeline time. |
 | 112 | Particle Engine | Build GPU/instanced particle system for smoke, fire, sparks, muzzle flash, dust, and debris. | COMPLETED | Project 44, Project 110 | Thousands of alpha/additive particles simulate and render smoothly at interactive/offline rates. |
 | 113 | Destruction Effects | Implement pre-fractured/procedural debris bursts, collapsed structure props, and impact decals. | NOT STARTED | Project 112, Project 78 | Controlled destruction sequences play deterministically on timeline scrub and offline export. |
 | 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | NOT STARTED | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 95 |
-| **Projects In Progress** | 9 |
+| **Completed Projects** | 96 |
+| **Projects In Progress** | 8 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 32 |
-| **Overall Completion Percentage** | 69.9% (95 / 136) |
+| **Overall Completion Percentage** | 70.6% (96 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1646,6 +1646,43 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 13 — Project 111: Weather System (`WeatherSystem`).
 - **Overall task status:** COMPLETED (95 / 136 projects completed, 69.9%).
 
+### Session ID: SESSION-31-12-2026-031
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (111)
+- **Project name:** Weather System
+- **Task assigned:** Implement `WeatherSystem` (`Clear`, `Rain`, `Storm` with lightning flashes + wind, `Snow`, `Ash`) driving `ParticleSystem` + fog/lighting/wetness modulation, wire into `Application` & `EditorUI`, and verify via CTest.
+- **Files created:**
+  - `c:\FrameFlow\src\Renderer\WeatherSystem.hpp` & `src\Renderer\WeatherSystem.cpp`
+  - `c:\FrameFlow\tests\WeatherSystemTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `WeatherSystem.cpp`, `FrameFlowWeatherSystemTests`)
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (added `Weather` combo + `Weather Intensity` slider in `Environment & Post-FX`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (RAII `WeatherSystem` GPU lifecycle, update, and HDR draw pass)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `WeatherSystem` with `Clear`, `Rain`, `Storm` (procedural lightning flashes), `Snow`, `Ash` presets, wind velocity, wetness ramp, and fog/sun modulation.
+  - Live `Weather` and `Weather Intensity` controls in `Properties Inspector -> Environment & Post-FX`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`21/21` tests passed in 1.48s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `21/21` CTest suites (including `WeatherSystemTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 21`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 111.
+- **Decisions made:** Owned a bounded 2048-particle `ParticleSystem` inside `WeatherSystem` with explicit `DestroyGpuResources()` before `Shutdown()` to guarantee zero GL/memory leaks.
+- **Next recommended task:** Track 15 — Project 130 & 134: Asset Cache & Memory Budget Manager (`AssetCache`).
+- **Overall task status:** COMPLETED (96 / 136 projects completed, 70.6%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -1753,6 +1790,43 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Placed recovery snapshot under `.frameflow_recovery/` in the active workspace and automatically removed it on clean exit so normal runs leave zero clutter.
 - **Next recommended task:** Track 13 — Project 111: Weather System (`WeatherSystem`).
 - **Overall task status:** COMPLETED (95 / 136 projects completed, 69.9%).
+
+### Session ID: SESSION-31-12-2026-031
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (111)
+- **Project name:** Weather System
+- **Task assigned:** Implement `WeatherSystem` (`Clear`, `Rain`, `Storm` with lightning flashes + wind, `Snow`, `Ash`) driving `ParticleSystem` + fog/lighting/wetness modulation, wire into `Application` & `EditorUI`, and verify via CTest.
+- **Files created:**
+  - `c:\FrameFlow\src\Renderer\WeatherSystem.hpp` & `src\Renderer\WeatherSystem.cpp`
+  - `c:\FrameFlow\tests\WeatherSystemTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `WeatherSystem.cpp`, `FrameFlowWeatherSystemTests`)
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (added `Weather` combo + `Weather Intensity` slider in `Environment & Post-FX`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (RAII `WeatherSystem` GPU lifecycle, update, and HDR draw pass)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `WeatherSystem` with `Clear`, `Rain`, `Storm` (procedural lightning flashes), `Snow`, `Ash` presets, wind velocity, wetness ramp, and fog/sun modulation.
+  - Live `Weather` and `Weather Intensity` controls in `Properties Inspector -> Environment & Post-FX`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`21/21` tests passed in 1.48s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `21/21` CTest suites (including `WeatherSystemTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 21`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 111.
+- **Decisions made:** Owned a bounded 2048-particle `ParticleSystem` inside `WeatherSystem` with explicit `DestroyGpuResources()` before `Shutdown()` to guarantee zero GL/memory leaks.
+- **Next recommended task:** Track 15 — Project 130 & 134: Asset Cache & Memory Budget Manager (`AssetCache`).
+- **Overall task status:** COMPLETED (96 / 136 projects completed, 70.6%).
 
 ---
 

@@ -605,6 +605,10 @@ void EditorUI::DrawInspectorPanel(scene::Scene& scene) {
         ImGui::Separator();
         ImGui::SliderFloat("Exposure", &state_.envSettings.exposure, 0.3f, 2.5f);
         ImGui::SliderFloat("Vignette", &state_.envSettings.vignetteStrength, 0.0f, 0.6f);
+        ImGui::Separator();
+        const char* weatherItems[] = {"Clear", "Rain", "Storm (Lightning)", "Snow", "Ash"};
+        ImGui::Combo("Weather", &state_.weatherPresetIndex, weatherItems, 5);
+        ImGui::SliderFloat("Weather Intensity", &state_.weatherIntensity, 0.0f, 1.0f);
     }
 
     ImGui::End();
