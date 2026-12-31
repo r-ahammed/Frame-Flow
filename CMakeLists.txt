@@ -41,6 +41,7 @@ add_library(FrameFlowCore STATIC
     src/Core/Math.cpp
     src/Core/CommandHistory.cpp
     src/Core/AutosaveManager.cpp
+    src/Core/DependencyGraph.cpp
 )
 target_link_libraries(FrameFlowCore
     PUBLIC
@@ -558,3 +559,16 @@ set_target_properties(FrameFlowCharacterInteractionTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME CharacterInteractionTests COMMAND FrameFlowCharacterInteractionTests)
+
+add_executable(FrameFlowDependencyGraphTests
+    tests/DependencyGraphTests.cpp
+)
+target_link_libraries(FrameFlowDependencyGraphTests
+    PRIVATE
+        FrameFlowCore
+        FrameFlowVideo
+)
+set_target_properties(FrameFlowDependencyGraphTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME DependencyGraphTests COMMAND FrameFlowDependencyGraphTests)

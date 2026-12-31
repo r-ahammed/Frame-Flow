@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 15 — Advanced AI, Optimization and Release
-- **Current project:** Project 129 — Selective Regeneration & Project 132 — Non-Destructive Editing
-- **Current task:** Implemented and verified `AudioCueLibrary` (procedural SFX WAV synthesizer for `Footstep`, `Impact`, `DoorCreak`, `Explosion`, `SwordWhoosh` + timed `SubtitleCue` / `.srt` export + `BuildVoiceoverMixClips`), completing **Projects 118 & 119** and reaching **106 / 136 projects completed (77.9%)**. All **26/26 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 26 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer` + `AudioCueLibrary`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 119 — Voiceover System (31-12-2026)
-- **Next project:** Project 129 — Selective Regeneration (Dependency Graph)
+- **Current track:** Track 14 / Track 15 — AI Assistance & Release
+- **Current project:** Project 123 — Character and Environment Assignment & Project 127/128 — AI Character/Environment Assistance
+- **Current task:** Implemented and verified `DependencyGraph` (domain-isolated visual/camera/lighting vs. audio dependency hashes + dirty visual frame-range consumption paired with `FrameCache`), completing **Project 129 — Selective Regeneration** and reaching **107 / 136 projects completed (78.7%)**. All **27/27 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 27 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer` + `AudioCueLibrary`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 129 — Selective Regeneration (31-12-2026)
+- **Next project:** Project 123, 127 & 128 — AI Character & Environment Assistance
 
 ### NEXT TASK
 
-**Track 15 — Project 129: Selective Regeneration (Dependency Graph)**
+**Track 14 & 15 — Project 123, 127 & 128: AI Character & Environment Assignment**
 
 **Task:**
-Implement `DependencyGraph` (`src/Core/DependencyGraph.hpp/.cpp`) tracking Scene Object, Camera, and Audio Track dependency hashes so `FrameCache` invalidates only affected frame ranges when an object/camera changes and keeps visual frames cached on audio-only edits, verified via `DependencyGraphTests` in CTest.
+Extend `StoryGenerator` (`src/AI/StoryGenerator.hpp/.cpp`) to automatically assign `BlockCharacterBuilder` rigs + `StylizedActionBuilder` / `BlockAnimationPreset` clips and `WorldGenerator` environment presets per story beat, verified via `StoryGeneratorTests`.
 
 **Expected result:**
-Audio-only edits reuse 100% of cached visual frames and object/camera edits invalidate only minimal affected frame ranges.
+Text prompts generate complete multi-character, environment-populated, animated editable scenes automatically.
 
 ---
 
@@ -519,7 +519,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 127 | AI Character Assistance | Assist users with pose suggestions, expression tuning, action variations, and dialogue timing edits. | NOT STARTED | Project 126, Project 87 | AI-assisted edits apply as standard undoable commands on existing character tracks. |
 | 128 | AI Environment Assistance | Assist users with set dressing, lighting mood adjustments, weather suggestions, and prop placement. | NOT STARTED | Project 126, Project 81 | AI suggestions modify scene data cleanly without overwriting manual user edits. |
-| 129 | Selective Regeneration | Implement fine-grained dependency graph so edits regenerate only affected scenes, tracks, or cached frames. | IN PROGRESS | Project 69, Project 125 | Changing an object, camera, or audio track invalidates and re-renders only minimal affected outputs. |
+| 129 | Selective Regeneration | Implement fine-grained dependency graph so edits regenerate only affected scenes, tracks, or cached frames. | COMPLETED | Project 69, Project 125 | Changing an object, camera, or audio track invalidates and re-renders only minimal affected outputs. |
 | 130 | Asset Cache System | Build persistent content-addressed asset & thumbnail/mesh/texture cache across projects. | COMPLETED | Project 32, Project 69 | Repeated assets load rapidly from cache while respecting disk and RAM/VRAM caps. |
 | 131 | Node-Based Editor | Add visual node-graph editor for procedural shaders, world generation rules, or animation/story logic. | NOT STARTED | Project 28, Project 73 | Node graph edits compile/evaluate cleanly and serialize inside project files. |
 | 132 | Non-Destructive Editing | Audit and enforce layered overrides so procedural/AI outputs can always be tweaked without loss. | NOT STARTED | Project 129, Project 63 | Re-running procedural/AI generators preserves user overrides cleanly. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 106 |
-| **Projects In Progress** | 8 |
+| **Completed Projects** | 107 |
+| **Projects In Progress** | 7 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 22 |
-| **Overall Completion Percentage** | 77.9% (106 / 136) |
+| **Overall Completion Percentage** | 78.7% (107 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1922,6 +1922,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 15 — Project 129: Selective Regeneration (`DependencyGraph`).
 - **Overall task status:** COMPLETED (106 / 136 projects completed, 77.9%).
 
+### Session ID: SESSION-31-12-2026-039
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 15 (129)
+- **Project name:** Selective Regeneration (`DependencyGraph`)
+- **Task assigned:** Implement `DependencyGraph` isolating visual/camera/lighting hashes from audio track hashes and emitting minimal dirty visual frame ranges for `FrameCache`, verified via `DependencyGraphTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Core\DependencyGraph.hpp` & `src\Core\DependencyGraph.cpp`
+  - `c:\FrameFlow\tests\DependencyGraphTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `DependencyGraph.cpp` to `FrameFlowCore`, added `FrameFlowDependencyGraphTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `DependencyGraph`: `SetNodeRange`, `MarkChanged`, `ComputeVisualFrameHash`, `ComputeAudioMixHash`, `ConsumeDirtyVisualRanges`, `ConsumeAudioDirty`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`27/27` tests passed in 2.36s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `27/27` CTest suites (including `DependencyGraphTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 27`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 129.
+- **Decisions made:** Separated `AudioTrack` hashing from `ComputeVisualFrameHash(frameIndex)` so audio-only edits never invalidate cached visual frames.
+- **Next recommended task:** Track 14 & 15 — Project 123, 127 & 128: AI Character & Environment Assignment.
+- **Overall task status:** COMPLETED (107 / 136 projects completed, 78.7%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2305,6 +2339,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Synthesized SFX procedurally in pure C++ so unit tests and templates never depend on copyrighted external WAV assets.
 - **Next recommended task:** Track 15 — Project 129: Selective Regeneration (`DependencyGraph`).
 - **Overall task status:** COMPLETED (106 / 136 projects completed, 77.9%).
+
+### Session ID: SESSION-31-12-2026-039
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 15 (129)
+- **Project name:** Selective Regeneration (`DependencyGraph`)
+- **Task assigned:** Implement `DependencyGraph` isolating visual/camera/lighting hashes from audio track hashes and emitting minimal dirty visual frame ranges for `FrameCache`, verified via `DependencyGraphTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Core\DependencyGraph.hpp` & `src\Core\DependencyGraph.cpp`
+  - `c:\FrameFlow\tests\DependencyGraphTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `DependencyGraph.cpp` to `FrameFlowCore`, added `FrameFlowDependencyGraphTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `DependencyGraph`: `SetNodeRange`, `MarkChanged`, `ComputeVisualFrameHash`, `ComputeAudioMixHash`, `ConsumeDirtyVisualRanges`, `ConsumeAudioDirty`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`27/27` tests passed in 2.36s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `27/27` CTest suites (including `DependencyGraphTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 27`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 129.
+- **Decisions made:** Separated `AudioTrack` hashing from `ComputeVisualFrameHash(frameIndex)` so audio-only edits never invalidate cached visual frames.
+- **Next recommended task:** Track 14 & 15 — Project 123, 127 & 128: AI Character & Environment Assignment.
+- **Overall task status:** COMPLETED (107 / 136 projects completed, 78.7%).
 
 ---
 
