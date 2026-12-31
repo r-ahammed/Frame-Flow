@@ -3474,6 +3474,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 4 — Project 28: Main Editor Layout (optional `external/imgui` docking branch upgrade).
 - **Overall task status:** COMPLETED (135 / 136 projects completed, 99.3%).
 
+### Session ID: SESSION-31-12-2026-061
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 4 (28)
+- **Project name:** Main Editor Layout (Connected Blender-Style Seam Splitters)
+- **Task assigned:** Replace independent per-window resize/move controls with connected Blender-style seam splitters so dragging any shared edge simultaneously shrinks one panel and grows the adjacent panel.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` (added `mainSplitRatio`, `timelineSplitRatio`, `outlinerSplitRatio` to `EditorState`)
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (added `DrawConnectedSplitter`, `kDockedPaneFlags` on `3D Viewport`, `Timeline`, `Outliner`, and `Properties`, proportional resize/visibility clamping, and Blender Blue seam hover highlight)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Locked the 4 docked workspace panels (`3D Viewport`, `Timeline`, `Outliner`, `Properties`) flush with `ImGuiCond_Always` and `kDockedPaneFlags` (`NoMove | NoResize | NoCollapse`).
+  - Added 3 connected seam splitters (`##MainVertSplitter`, `##TimelineHorizSplitter`, `##OutlinerHorizSplitter`) with `ResizeEW`/`ResizeNS` cursors and 2 px Blender Blue highlight lines on hover/drag.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` + `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` passed in 1.27s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+  - `cmake --build "c:\FrameFlow\build_release"`
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `32/32` Debug CTest suites + live `FRAMEFLOW.exe` launch/close check + Release rebuild.
+- **Test results:** Passed (`100% tests passed out of 32`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Floating tear-off windows still require Dear ImGui `docking` branch (`Project 28`).
+- **Decisions made:** Used normalized split ratios (`mainSplitRatio`, `timelineSplitRatio`, `outlinerSplitRatio`) + 6 px seam splitter windows so OS window resizes scale panels proportionally without gaps or overlaps.
+- **Next recommended task:** Track 4 — Project 28: Main Editor Layout (optional `external/imgui` docking branch upgrade).
+- **Overall task status:** COMPLETED (connected splitters verified; 135 / 136 projects completed, 99.3%).
+
 ---
 
 ## 10. TECHNICAL DECISION LOG

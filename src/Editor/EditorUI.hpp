@@ -69,6 +69,10 @@ struct EditorState {
     BlenderToolMode activeTool = BlenderToolMode::Select;
     PropertiesTab propertiesTab = PropertiesTab::Object;
 
+    float mainSplitRatio = 0.75f;      // Left (Viewport+Timeline) vs Right (Outliner+Properties)
+    float timelineSplitRatio = 0.76f;  // Top (3D Viewport) vs Bottom (Timeline)
+    float outlinerSplitRatio = 0.38f;  // Top (Outliner) vs Bottom (Properties)
+
     renderer::RenderEnvironmentSettings envSettings{};
     int weatherPresetIndex = 0;  // 0=Clear, 1=Rain, 2=Storm, 3=Snow, 4=Ash
     float weatherIntensity = 0.85f;

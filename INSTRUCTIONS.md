@@ -162,7 +162,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, `VoxelChunkManager` LRU chunk streaming, and procedural terrain (`32/32` CTest suites passing).
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
-- **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
+- **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, connected seam splitters (drag any shared border between `3D Viewport`, `Timeline`, `Outliner`, and `Properties` to resize adjacent panels together), `T`-panel Tool Shelf + shading pills, tabbed `Properties` (`Object`, `Material`, `World`, `Render`), and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
 - Tear-off Dear ImGui docking (`Project 28` — currently using Blender-style fixed split-pane layout on Dear ImGui `master`).
