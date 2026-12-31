@@ -191,6 +191,7 @@ target_link_libraries(FrameFlowAI
         FrameFlowScene
         FrameFlowAnimation
         FrameFlowVideo
+        FrameFlowProcedural
     PRIVATE
         nlohmann_json::nlohmann_json
 )

@@ -42,10 +42,11 @@ int main() {
     AnimationClip animClip;
     StoryGenerator::BuildEditableProjectFromPlan(roundTrip, scene, timeline, animClip);
 
-    Expect(scene.GetObjectCount() >= 2, "Generated scene has editable objects");
+    Expect(scene.GetObjectCount() >= 10, "Generated scene has procedural environment & articulated character rig");
+    Expect(scene.FindObjectByName("CampfireLogA") != nullptr, "Minecraft survival prompt assigns SurvivalCamp props");
     Expect(timeline.GetTracks().size() == 3, "Generated timeline has Scene/Animation/Audio tracks");
     Expect(timeline.GetTotalDuration() > 15.0f, "Generated timeline spans all story beats");
-    Expect(!animClip.GetTracks().empty(), "Generated animation clip has hero keyframes");
+    Expect(animClip.GetTracks().size() >= 2, "Generated animation clip has limb + root keyframes");
 
     if (gFailures > 0) {
         std::cerr << "[StoryGeneratorTests] " << gFailures << " assertion(s) failed.\n";

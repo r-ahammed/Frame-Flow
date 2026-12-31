@@ -1,5 +1,6 @@
 #include "AI/StoryGenerator.hpp"
 #include "Core/Logger.hpp"
+#include "Procedural/WorldGenerator.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -130,35 +131,51 @@ void StoryGenerator::BuildEditableProjectFromPlan(
     outAnimClip.Clear();
     outAnimClip.SetName(plan.title);
 
-    // 1. Populate editable scene environment + hero object
+    // 1. Populate editable scene environment + articulated hero rig from style & prompt
     const scene::ObjectId groundId = outScene.CreateObject("GeneratedGround");
     if (auto* ground = outScene.FindObject(groundId)) {
-        ground->transform.SetPosition(math::Vec3(0.0f, -1.0f, 0.0f));
+        ground->transform.SetPosition(math::Vec3(0.0f, -0.05f, 0.0f));
         ground->render.meshType = scene::PrimitiveMeshType::Plane;
         ground->render.useCheckerTexture = (plan.primaryStyle == renderer::VisualStyle::MinecraftVoxel);
         ground->render.useVertexColor = false;
     }
 
-    const scene::ObjectId heroId = outScene.CreateObject("StoryHero");
-    if (auto* hero = outScene.FindObject(heroId)) {
-        hero->render.meshType = (plan.primaryStyle == renderer::VisualStyle::AnimeCel)
-                                    ? scene::PrimitiveMeshType::Sphere
-                                    : scene::PrimitiveMeshType::Cube;
-        hero->render.useVertexColor = (hero->render.meshType == scene::PrimitiveMeshType::Cube);
+    procedural::EnvironmentPreset envPreset = procedural::EnvironmentPreset::SurvivalCamp;
+    switch (plan.primaryStyle) {
+        case renderer::VisualStyle::MinecraftVoxel:
+            envPreset = procedural::EnvironmentPreset::SurvivalCamp;
+            break;
+        case renderer::VisualStyle::RealisticLit:
+            envPreset = procedural::EnvironmentPreset::AbandonedCity;
+            break;
+        case renderer::VisualStyle::AnimeCel:
+            envPreset = procedural::EnvironmentPreset::DesertOutpost;
+            break;
+        case renderer::VisualStyle::Cartoon3D:
+            envPreset = procedural::EnvironmentPreset::ForestBiome;
+            break;
     }
+
+    const auto worldRes = procedural::WorldGenerator::GenerateEnvironmentPreset(
+        outScene, nullptr, envPreset, 1337u);
+    const scene::ObjectId heroId = worldRes.heroRig.rootId;
     outScene.SetSelectedObject(heroId);
-    outScene.GetActiveCamera().SetPosition(math::Vec3(0.0f, 1.5f, 6.0f));
-    outScene.GetActiveCamera().LookAt(math::Vec3(0.0f));
+    outScene.GetActiveCamera().SetPosition(math::Vec3(0.0f, 2.2f, 7.0f));
+    outScene.GetActiveCamera().LookAt(math::Vec3(0.0f, 1.0f, 0.0f));
     outScene.UpdateWorldTransforms();
 
-    // 2. Populate editable Timeline tracks & clips + keyframed AnimationTrack
+    // 2. Populate editable Timeline tracks & clips + keyframed AnimationTracks
     outTimeline = video::Timeline{};
     outTimeline.SetFps(30.0f);
     const video::TrackId sceneTrack = outTimeline.AddTrack("Story Shots", video::TrackType::Scene);
     const video::TrackId animTrackId = outTimeline.AddTrack("Hero Action", video::TrackType::Animation);
     const video::TrackId audioTrackId = outTimeline.AddTrack("Narration / SFX", video::TrackType::Audio);
 
-    auto& heroAnimTrack = outAnimClip.AddTrack(heroId, "StoryHero");
+    for (const auto& limbTrack : worldRes.heroClip.GetTracks()) {
+        outAnimClip.GetTracks().push_back(limbTrack);
+    }
+
+    auto& heroAnimTrack = outAnimClip.AddTrack(heroId, "StoryHeroRoot");
     float cursor = 0.0f;
     for (size_t i = 0; i < plan.beats.size(); ++i) {
         const auto& beat = plan.beats[i];

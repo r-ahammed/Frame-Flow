@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 14 / Track 15 — AI Assistance & Release
-- **Current project:** Project 123 — Character and Environment Assignment & Project 127/128 — AI Character/Environment Assistance
-- **Current task:** Implemented and verified `DependencyGraph` (domain-isolated visual/camera/lighting vs. audio dependency hashes + dirty visual frame-range consumption paired with `FrameCache`), completing **Project 129 — Selective Regeneration** and reaching **107 / 136 projects completed (78.7%)**. All **27/27 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 27 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer` + `AudioCueLibrary`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 129 — Selective Regeneration (31-12-2026)
-- **Next project:** Project 123, 127 & 128 — AI Character & Environment Assistance
+- **Current track:** Track 12 / Track 13 / Track 15
+- **Current project:** Project 104 — Anime Environment Generator & Project 115 — Realistic Environment Generator
+- **Current task:** Extended `StoryGenerator::BuildEditableProjectFromPlan` to automatically assign matching `WorldGenerator` environment presets (`SurvivalCamp`, `AbandonedCity`, `DesertOutpost`, `ForestBiome`) + articulated `BlockCharacterRig` + procedural limb `AnimationClip` tracks, completing **Project 123 — Character and Environment Assignment** (`Projects 127–128` `IN PROGRESS`, **108 / 136 completed — 79.4%**). All **27/27 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 27 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer` + `AudioCueLibrary`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 123 — Character and Environment Assignment (31-12-2026)
+- **Next project:** Project 104 & 115 — Anime & Realistic Environment Generators
 
 ### NEXT TASK
 
-**Track 14 & 15 — Project 123, 127 & 128: AI Character & Environment Assignment**
+**Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators**
 
 **Task:**
-Extend `StoryGenerator` (`src/AI/StoryGenerator.hpp/.cpp`) to automatically assign `BlockCharacterBuilder` rigs + `StylizedActionBuilder` / `BlockAnimationPreset` clips and `WorldGenerator` environment presets per story beat, verified via `StoryGeneratorTests`.
+Add `CherryBlossomShrine` (pink blossom canopy trees, torii/shrine pillars, warm sunset lighting) and `ZombieApocalypseStreet` (ruined buildings, road debris, street barriers, overcast moody fog) presets to `WorldGenerator`, verified via `WorldGeneratorTests`.
 
 **Expected result:**
-Text prompts generate complete multi-character, environment-populated, animated editable scenes automatically.
+Both stylized Anime and Realistic Apocalypse environments generate deterministically as editable scenes.
 
 ---
 
@@ -508,7 +508,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | IN PROGRESS | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
 | 121 | Story Structure Engine | Define narrative beats (setup, inciting incident, escalation, climax, resolution) and pacing rules. | COMPLETED | Project 59 | Structured story outlines map cleanly into ordered scene beats with duration estimates. |
 | 122 | Scene Planning System | Translate story beats into scene specs (locations, time of day, style, mood, active cast). | COMPLETED | Project 121, Project 107 | Planner generates valid scene blueprints for each story beat. |
-| 123 | Character and Environment Assignment | Automatically select/generate matching environment presets, props, and character rigs for planned scenes. | NOT STARTED | Project 122, Project 81, 83 | Planned scenes populate with coherent environments and posed/rigged characters. |
+| 123 | Character and Environment Assignment | Automatically select/generate matching environment presets, props, and character rigs for planned scenes. | COMPLETED | Project 122, Project 81, 83 | Planned scenes populate with coherent environments and posed/rigged characters. |
 | 124 | Camera and Action Planner | Generate shot lists, camera framing, transitions, and character blocking/action clips per beat. | COMPLETED | Project 123, Project 95 | Planner outputs non-overlapping shots, camera keyframes, and action tracks onto the timeline. |
 | 125 | Story JSON Format | Formalize versioned JSON schema bridging AI/scripted stories with editable FRAMEFLOW projects. | COMPLETED | Project 26, Project 124 | Any Story JSON validates against schema and imports/exports losslessly to editable project structures. |
 | 126 | Text-to-Scene Generation | Convert user text prompts/scripts into complete editable Story JSON and populated FRAMEFLOW timelines. | COMPLETED | Project 125 | Prompt input generates a full multi-scene editable project (not a flat video) ready for user tweaking. |
@@ -517,8 +517,8 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 127 | AI Character Assistance | Assist users with pose suggestions, expression tuning, action variations, and dialogue timing edits. | NOT STARTED | Project 126, Project 87 | AI-assisted edits apply as standard undoable commands on existing character tracks. |
-| 128 | AI Environment Assistance | Assist users with set dressing, lighting mood adjustments, weather suggestions, and prop placement. | NOT STARTED | Project 126, Project 81 | AI suggestions modify scene data cleanly without overwriting manual user edits. |
+| 127 | AI Character Assistance | Assist users with pose suggestions, expression tuning, action variations, and dialogue timing edits. | IN PROGRESS | Project 126, Project 87 | AI-assisted edits apply as standard undoable commands on existing character tracks. |
+| 128 | AI Environment Assistance | Assist users with set dressing, lighting mood adjustments, weather suggestions, and prop placement. | IN PROGRESS | Project 126, Project 81 | AI suggestions modify scene data cleanly without overwriting manual user edits. |
 | 129 | Selective Regeneration | Implement fine-grained dependency graph so edits regenerate only affected scenes, tracks, or cached frames. | COMPLETED | Project 69, Project 125 | Changing an object, camera, or audio track invalidates and re-renders only minimal affected outputs. |
 | 130 | Asset Cache System | Build persistent content-addressed asset & thumbnail/mesh/texture cache across projects. | COMPLETED | Project 32, Project 69 | Repeated assets load rapidly from cache while respecting disk and RAM/VRAM caps. |
 | 131 | Node-Based Editor | Add visual node-graph editor for procedural shaders, world generation rules, or animation/story logic. | NOT STARTED | Project 28, Project 73 | Node graph edits compile/evaluate cleanly and serialize inside project files. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 107 |
-| **Projects In Progress** | 7 |
+| **Completed Projects** | 108 |
+| **Projects In Progress** | 9 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 22 |
-| **Overall Completion Percentage** | 78.7% (107 / 136) |
+| **Not-Started Projects** | 19 |
+| **Overall Completion Percentage** | 79.4% (108 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1956,6 +1956,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 14 & 15 — Project 123, 127 & 128: AI Character & Environment Assignment.
 - **Overall task status:** COMPLETED (107 / 136 projects completed, 78.7%).
 
+### Session ID: SESSION-31-12-2026-040
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 (123), Track 15 (127, 128)
+- **Project name:** AI Character & Environment Assignment (`StoryGenerator`)
+- **Task assigned:** Connect `StoryGenerator::BuildEditableProjectFromPlan` to `WorldGenerator` + `BlockCharacterBuilder` so prompts automatically populate matching environments, articulated rigs, and limb animations.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (linked `FrameFlowProcedural` into `FrameFlowAI`)
+  - `c:\FrameFlow\src\AI\StoryGenerator.cpp` (automatic style-to-preset mapping, `WorldGenerator::GenerateEnvironmentPreset`, and limb animation track assignment)
+  - `c:\FrameFlow\tests\StoryGeneratorTests.cpp` (verified generated environment props + articulated character + limb/root tracks)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `StoryGenerator::BuildEditableProjectFromPlan` now populates full `SurvivalCamp`, `AbandonedCity`, `DesertOutpost`, or `ForestBiome` environments plus an articulated `BlockCharacterRig` and limb animation tracks.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`27/27` tests passed in 1.29s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `27/27` CTest suites (including updated `StoryGeneratorTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 27`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Interactive per-track AI suggestion commands in `EditorUI` remain pending for Projects 127 & 128.
+- **Decisions made:** Mapped each `VisualStyle` in `StoryGenerator` to a deterministic `EnvironmentPreset` so every generated story produces an immediately rich, editable 3D world.
+- **Next recommended task:** Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators.
+- **Overall task status:** COMPLETED (108 / 136 projects completed, 79.4%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2373,6 +2407,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Separated `AudioTrack` hashing from `ComputeVisualFrameHash(frameIndex)` so audio-only edits never invalidate cached visual frames.
 - **Next recommended task:** Track 14 & 15 — Project 123, 127 & 128: AI Character & Environment Assignment.
 - **Overall task status:** COMPLETED (107 / 136 projects completed, 78.7%).
+
+### Session ID: SESSION-31-12-2026-040
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 (123), Track 15 (127, 128)
+- **Project name:** AI Character & Environment Assignment (`StoryGenerator`)
+- **Task assigned:** Connect `StoryGenerator::BuildEditableProjectFromPlan` to `WorldGenerator` + `BlockCharacterBuilder` so prompts automatically populate matching environments, articulated rigs, and limb animations.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (linked `FrameFlowProcedural` into `FrameFlowAI`)
+  - `c:\FrameFlow\src\AI\StoryGenerator.cpp` (automatic style-to-preset mapping, `WorldGenerator::GenerateEnvironmentPreset`, and limb animation track assignment)
+  - `c:\FrameFlow\tests\StoryGeneratorTests.cpp` (verified generated environment props + articulated character + limb/root tracks)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `StoryGenerator::BuildEditableProjectFromPlan` now populates full `SurvivalCamp`, `AbandonedCity`, `DesertOutpost`, or `ForestBiome` environments plus an articulated `BlockCharacterRig` and limb animation tracks.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`27/27` tests passed in 1.29s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `27/27` CTest suites (including updated `StoryGeneratorTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 27`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Interactive per-track AI suggestion commands in `EditorUI` remain pending for Projects 127 & 128.
+- **Decisions made:** Mapped each `VisualStyle` in `StoryGenerator` to a deterministic `EnvironmentPreset` so every generated story produces an immediately rich, editable 3D world.
+- **Next recommended task:** Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators.
+- **Overall task status:** COMPLETED (108 / 136 projects completed, 79.4%).
 
 ---
 
