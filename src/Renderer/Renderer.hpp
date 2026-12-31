@@ -30,6 +30,10 @@ struct RenderEnvironmentSettings {
     bool bloomEnabled = true;
     float bloomThreshold = 1.0f;
     float bloomIntensity = 0.35f;
+    float chromaticAberration = 0.0015f;
+    float filmGrain = 0.02f;
+    float saturation = 1.05f;
+    float contrast = 1.02f;
 };
 
 /**

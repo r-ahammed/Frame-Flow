@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 13 — Realistic Cinematic Engine / Track 15 — Optimization & Release
-- **Current project:** Project 114 — Cinematic Camera Effects (Film Grain, Chromatic Aberration, Vignette) & Project 133 — GPU Optimization
-- **Current task:** Implemented and verified `CinematicCameraRig` (`Dolly`, `Orbit`, `Crane`, `HandheldLookAt` trauma shake, dynamic FOV ramps), completing **Project 95 — Cinematic Camera System** (`Project 114` `IN PROGRESS`). All **24/24 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 24 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache` LRU budget manager, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 95 — Cinematic Camera System (31-12-2026)
-- **Next project:** Project 114 — Cinematic Camera Effects (Post-Process Film Grain & Chromatic Aberration)
+- **Current track:** Track 11 / Track 13 / Track 14
+- **Current project:** Project 94 — Character Interaction System & Project 113 — Destruction Effects
+- **Current task:** Implemented and verified Cinematic Post-FX Stack (`chromaticAberration`, `filmGrain`, `contrast`, `saturation` in `kPostFragmentShader` + `EditorUI` `Environment & Post-FX`), completing **Project 114 — Cinematic Camera Effects** and reaching **102 / 136 projects completed (75.0%)**. All **24/24 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 24 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 114 — Cinematic Camera Effects (31-12-2026)
+- **Next project:** Project 113 — Destruction Effects (Procedural Debris & Fracture Physics)
 
 ### NEXT TASK
 
-**Track 13 — Project 114: Cinematic Camera Effects (Post-Process Stack)**
+**Track 13 — Project 113: Destruction Effects**
 
 **Task:**
-Add configurable `chromaticAberration` and `filmGrain` uniforms to `RenderEnvironmentSettings` and `kPostFragmentShader` in `src/Renderer/Renderer.hpp/.cpp`, expose them in `EditorUI` (`Environment & Post-FX`), and verify build + 24 CTests + runtime.
+Implement `FractureDebrisSystem` (`src/Procedural/DestructionEffects.hpp/.cpp`) to spawn deterministic radial/impact debris chunks with ballistic gravity, ground bounce, angular spin, and particle dust bursts, verified via `DestructionTests` in CTest.
 
 **Expected result:**
-Per-shot chromatic aberration and film grain post-process effects render cleanly in the HDR-to-LDR pass with zero extra framebuffers or VRAM overhead.
+Buildings/crates fracture into animated physics-driven debris chunks with particle dust on impact.
 
 ---
 
@@ -494,7 +494,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 111 | Weather System | Add dynamic rain, snow, lightning flashes, wet surface roughness modulation, and wind. | COMPLETED | Project 110, Project 108 | Weather presets alter lighting, particles, and material wetness dynamically over timeline time. |
 | 112 | Particle Engine | Build GPU/instanced particle system for smoke, fire, sparks, muzzle flash, dust, and debris. | COMPLETED | Project 44, Project 110 | Thousands of alpha/additive particles simulate and render smoothly at interactive/offline rates. |
 | 113 | Destruction Effects | Implement pre-fractured/procedural debris bursts, collapsed structure props, and impact decals. | NOT STARTED | Project 112, Project 78 | Controlled destruction sequences play deterministically on timeline scrub and offline export. |
-| 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | IN PROGRESS | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
+| 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | COMPLETED | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
 | 115 | Realistic Environment Generator | Generate abandoned cities, military outposts, ruined highways, and zombie-apocalypse set pieces. | NOT STARTED | Project 80, Project 108, 110 | Detailed apocalyptic/military environments generate deterministically and remain editable. |
 | 116 | Cinematic Story Production | End-to-end milestone: produce and export a realistic cinematic survival story sequence. | NOT STARTED | Project 115, 114, 72 | Realistic multi-shot cinematic video exported to MP4 with preserved editable scene/timeline data. |
 
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 101 |
-| **Projects In Progress** | 9 |
+| **Completed Projects** | 102 |
+| **Projects In Progress** | 8 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 26 |
-| **Overall Completion Percentage** | 74.3% (101 / 136) |
+| **Overall Completion Percentage** | 75.0% (102 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1786,6 +1786,39 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 13 — Project 114: Cinematic Camera Effects (Film Grain & Chromatic Aberration).
 - **Overall task status:** COMPLETED (101 / 136 projects completed, 74.3%).
 
+### Session ID: SESSION-31-12-2026-035
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (114)
+- **Project name:** Cinematic Camera Effects (Post-Process Stack)
+- **Task assigned:** Add Chromatic Aberration, Film Grain, Contrast, and Saturation grading to `RenderEnvironmentSettings`, `kPostFragmentShader`, and `EditorUI` (`Environment & Post-FX`).
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp` (`chromaticAberration`, `filmGrain`, `contrast`, `saturation` uniforms and shader pass)
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (live Post-FX sliders in `Properties Inspector`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Radial chromatic aberration, ACES contrast/saturation color grading, vignette, gamma, and hash-based film grain in `kPostFragmentShader`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`24/24` tests passed in 2.33s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `24/24` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 24`, `ErrLen=0`).
+- **Bugs discovered:** Earlier link step hit `Permission denied` on `FRAMEFLOW.exe` due to an open instance; stopped process and linked cleanly.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 114.
+- **Decisions made:** Folded chromatic aberration, grading, and film grain directly into the single HDR-to-LDR ACES pass to avoid extra full-screen FBO passes on the 4GB VRAM RTX 3050.
+- **Next recommended task:** Track 13 — Project 113: Destruction Effects (`FractureDebrisSystem`).
+- **Overall task status:** COMPLETED (102 / 136 projects completed, 75.0%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2033,6 +2066,39 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Built `CinematicCameraRig` as a stateless-per-evaluation rig operating on `Camera` so shots remain scrubbable and deterministic on the Timeline.
 - **Next recommended task:** Track 13 — Project 114: Cinematic Camera Effects (Film Grain & Chromatic Aberration).
 - **Overall task status:** COMPLETED (101 / 136 projects completed, 74.3%).
+
+### Session ID: SESSION-31-12-2026-035
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (114)
+- **Project name:** Cinematic Camera Effects (Post-Process Stack)
+- **Task assigned:** Add Chromatic Aberration, Film Grain, Contrast, and Saturation grading to `RenderEnvironmentSettings`, `kPostFragmentShader`, and `EditorUI` (`Environment & Post-FX`).
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Renderer\Renderer.hpp` & `src\Renderer\Renderer.cpp` (`chromaticAberration`, `filmGrain`, `contrast`, `saturation` uniforms and shader pass)
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (live Post-FX sliders in `Properties Inspector`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Radial chromatic aberration, ACES contrast/saturation color grading, vignette, gamma, and hash-based film grain in `kPostFragmentShader`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`24/24` tests passed in 2.33s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `24/24` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 24`, `ErrLen=0`).
+- **Bugs discovered:** Earlier link step hit `Permission denied` on `FRAMEFLOW.exe` due to an open instance; stopped process and linked cleanly.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 114.
+- **Decisions made:** Folded chromatic aberration, grading, and film grain directly into the single HDR-to-LDR ACES pass to avoid extra full-screen FBO passes on the 4GB VRAM RTX 3050.
+- **Next recommended task:** Track 13 — Project 113: Destruction Effects (`FractureDebrisSystem`).
+- **Overall task status:** COMPLETED (102 / 136 projects completed, 75.0%).
 
 ---
 

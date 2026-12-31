@@ -604,7 +604,11 @@ void EditorUI::DrawInspectorPanel(scene::Scene& scene) {
         ImGui::SliderFloat("Fog Density", &state_.envSettings.fogDensity, 0.0f, 0.15f, "%.3f");
         ImGui::Separator();
         ImGui::SliderFloat("Exposure", &state_.envSettings.exposure, 0.3f, 2.5f);
+        ImGui::SliderFloat("Contrast", &state_.envSettings.contrast, 0.7f, 1.5f);
+        ImGui::SliderFloat("Saturation", &state_.envSettings.saturation, 0.0f, 1.8f);
         ImGui::SliderFloat("Vignette", &state_.envSettings.vignetteStrength, 0.0f, 0.6f);
+        ImGui::SliderFloat("Chromatic Aberration", &state_.envSettings.chromaticAberration, 0.0f, 0.01f, "%.4f");
+        ImGui::SliderFloat("Film Grain", &state_.envSettings.filmGrain, 0.0f, 0.12f, "%.3f");
         ImGui::Separator();
         const char* weatherItems[] = {"Clear", "Rain", "Storm (Lightning)", "Snow", "Ash"};
         ImGui::Combo("Weather", &state_.weatherPresetIndex, weatherItems, 5);

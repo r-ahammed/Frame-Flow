@@ -282,6 +282,10 @@ uniform int uBloomEnabled;
 uniform float uBloomIntensity;
 uniform float uExposure;
 uniform float uVignetteStrength;
+uniform float uChromaticAberration;
+uniform float uFilmGrain;
+uniform float uSaturation;
+uniform float uContrast;
 
 out vec4 FragColor;
 
@@ -294,20 +298,47 @@ vec3 AcesToneMap(vec3 x) {
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
 }
 
+float Hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
 void main() {
-    vec3 hdrColor = texture(uHdrSceneTex, vUV).rgb;
+    vec2 centered = vUV - vec2(0.5);
+    vec3 hdrColor;
+    if (uChromaticAberration > 0.00001) {
+        vec2 offset = centered * uChromaticAberration;
+        hdrColor.r = texture(uHdrSceneTex, clamp(vUV + offset, 0.0, 1.0)).r;
+        hdrColor.g = texture(uHdrSceneTex, vUV).g;
+        hdrColor.b = texture(uHdrSceneTex, clamp(vUV - offset, 0.0, 1.0)).b;
+    } else {
+        hdrColor = texture(uHdrSceneTex, vUV).rgb;
+    }
+
     if (uBloomEnabled != 0) {
         hdrColor += texture(uBloomTex, vUV).rgb * uBloomIntensity;
     }
     vec3 mapped = AcesToneMap(hdrColor * uExposure);
 
+    // Color grading (contrast & saturation)
+    mapped = clamp((mapped - 0.5) * uContrast + 0.5, 0.0, 1.0);
+    float luma = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+    mapped = clamp(mix(vec3(luma), mapped, uSaturation), 0.0, 1.0);
+
     // Subtle vignette
-    vec2 centered = vUV - vec2(0.5);
     float vignette = 1.0 - dot(centered, centered) * uVignetteStrength;
     mapped *= clamp(vignette, 0.0, 1.0);
 
     // Gamma correction
     mapped = pow(mapped, vec3(1.0 / 2.2));
+
+    // Film grain
+    if (uFilmGrain > 0.0001) {
+        float grain = (Hash12(gl_FragCoord.xy) - 0.5) * uFilmGrain;
+        mapped = clamp(mapped + vec3(grain), 0.0, 1.0);
+    }
+
     FragColor = vec4(mapped, 1.0);
 }
 )glsl";
@@ -768,6 +799,10 @@ void Renderer::ApplyPostProcess(
     postProcessShader_.SetFloat("uBloomIntensity", settings.bloomIntensity);
     postProcessShader_.SetFloat("uExposure", settings.exposure);
     postProcessShader_.SetFloat("uVignetteStrength", settings.vignetteStrength);
+    postProcessShader_.SetFloat("uChromaticAberration", settings.chromaticAberration);
+    postProcessShader_.SetFloat("uFilmGrain", settings.filmGrain);
+    postProcessShader_.SetFloat("uSaturation", settings.saturation);
+    postProcessShader_.SetFloat("uContrast", settings.contrast);
 
     glBindVertexArray(fullscreenVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
