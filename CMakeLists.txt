@@ -142,6 +142,7 @@ add_library(FrameFlowProcedural STATIC
     src/Procedural/VoxelChunk.cpp
     src/Procedural/BlockCharacter.cpp
     src/Procedural/WorldGenerator.cpp
+    src/Procedural/DestructionEffects.cpp
 )
 target_link_libraries(FrameFlowProcedural
     PUBLIC
@@ -530,3 +531,15 @@ set_target_properties(FrameFlowCinematicCameraTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME CinematicCameraTests COMMAND FrameFlowCinematicCameraTests)
+
+add_executable(FrameFlowDestructionTests
+    tests/DestructionTests.cpp
+)
+target_link_libraries(FrameFlowDestructionTests
+    PRIVATE
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowDestructionTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME DestructionTests COMMAND FrameFlowDestructionTests)

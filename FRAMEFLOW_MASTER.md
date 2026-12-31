@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 11 / Track 13 / Track 14
-- **Current project:** Project 94 — Character Interaction System & Project 113 — Destruction Effects
-- **Current task:** Implemented and verified Cinematic Post-FX Stack (`chromaticAberration`, `filmGrain`, `contrast`, `saturation` in `kPostFragmentShader` + `EditorUI` `Environment & Post-FX`), completing **Project 114 — Cinematic Camera Effects** and reaching **102 / 136 projects completed (75.0%)**. All **24/24 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 24 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 114 — Cinematic Camera Effects (31-12-2026)
-- **Next project:** Project 113 — Destruction Effects (Procedural Debris & Fracture Physics)
+- **Current track:** Track 11 — Minecraft Animation Module / Track 14 — Audio Engine
+- **Current project:** Project 94 — Character Interaction System & Project 118/119 — Sound Effects & Voiceover System
+- **Current task:** Implemented and verified `FractureDebrisSystem` (procedural radial debris chunks, ballistic gravity, angular spin, ground restitution bounce, and cleanup), completing **Project 113 — Destruction Effects** and reaching **103 / 136 projects completed (75.7%)**. All **25/25 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 25 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 113 — Destruction Effects (31-12-2026)
+- **Next project:** Project 94 — Character Interaction System
 
 ### NEXT TASK
 
-**Track 13 — Project 113: Destruction Effects**
+**Track 11 — Project 94: Character Interaction System**
 
 **Task:**
-Implement `FractureDebrisSystem` (`src/Procedural/DestructionEffects.hpp/.cpp`) to spawn deterministic radial/impact debris chunks with ballistic gravity, ground bounce, angular spin, and particle dust bursts, verified via `DestructionTests` in CTest.
+Implement `CharacterInteractionSystem` (`src/Animation/CharacterInteraction.hpp/.cpp`) supporting prop attachment/pickup (`AttachmentSocket` + `SceneObject` reparenting), block/door state toggling, and synchronized action-to-world callbacks, verified via `CharacterInteractionTests` in CTest.
 
 **Expected result:**
-Buildings/crates fracture into animated physics-driven debris chunks with particle dust on impact.
+Characters pick up/hold props via hand sockets and trigger interactive world state changes cleanly.
 
 ---
 
@@ -493,7 +493,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 110 | Atmospheric Effects | Implement layered fog, dust motes, god-rays approximation, and atmospheric perspective. | NOT STARTED | Project 42, Project 109 | Scenes exhibit believable depth and mood across indoor and outdoor settings. |
 | 111 | Weather System | Add dynamic rain, snow, lightning flashes, wet surface roughness modulation, and wind. | COMPLETED | Project 110, Project 108 | Weather presets alter lighting, particles, and material wetness dynamically over timeline time. |
 | 112 | Particle Engine | Build GPU/instanced particle system for smoke, fire, sparks, muzzle flash, dust, and debris. | COMPLETED | Project 44, Project 110 | Thousands of alpha/additive particles simulate and render smoothly at interactive/offline rates. |
-| 113 | Destruction Effects | Implement pre-fractured/procedural debris bursts, collapsed structure props, and impact decals. | NOT STARTED | Project 112, Project 78 | Controlled destruction sequences play deterministically on timeline scrub and offline export. |
+| 113 | Destruction Effects | Implement pre-fractured/procedural debris bursts, collapsed structure props, and impact decals. | COMPLETED | Project 112, Project 78 | Controlled destruction sequences play deterministically on timeline scrub and offline export. |
 | 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | COMPLETED | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
 | 115 | Realistic Environment Generator | Generate abandoned cities, military outposts, ruined highways, and zombie-apocalypse set pieces. | NOT STARTED | Project 80, Project 108, 110 | Detailed apocalyptic/military environments generate deterministically and remain editable. |
 | 116 | Cinematic Story Production | End-to-end milestone: produce and export a realistic cinematic survival story sequence. | NOT STARTED | Project 115, 114, 72 | Realistic multi-shot cinematic video exported to MP4 with preserved editable scene/timeline data. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 102 |
+| **Completed Projects** | 103 |
 | **Projects In Progress** | 8 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 26 |
-| **Overall Completion Percentage** | 75.0% (102 / 136) |
+| **Not-Started Projects** | 25 |
+| **Overall Completion Percentage** | 75.7% (103 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1819,6 +1819,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 13 — Project 113: Destruction Effects (`FractureDebrisSystem`).
 - **Overall task status:** COMPLETED (102 / 136 projects completed, 75.0%).
 
+### Session ID: SESSION-31-12-2026-036
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (113)
+- **Project name:** Destruction Effects (`FractureDebrisSystem`)
+- **Task assigned:** Implement `FractureDebrisSystem` for procedural debris chunks, ballistic gravity, angular spin, and ground bounce, verified via `DestructionTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Procedural\DestructionEffects.hpp` & `src\Procedural\DestructionEffects.cpp`
+  - `c:\FrameFlow\tests\DestructionTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `DestructionEffects.cpp`, `FrameFlowDestructionTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `FractureDebrisSystem`: `TriggerFracture`, `Update` (gravity, spin, restitution ground bounce, settling), `Clear`, and `GetActiveCount`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`25/25` tests passed in 1.22s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `25/25` CTest suites (including `DestructionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 25`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 113.
+- **Decisions made:** Spawned debris as real `SceneObject` cubes via `SeededRng` so debris fragments remain editable and deterministic on replay.
+- **Next recommended task:** Track 11 — Project 94: Character Interaction System (`CharacterInteractionSystem`).
+- **Overall task status:** COMPLETED (103 / 136 projects completed, 75.7%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2099,6 +2133,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Folded chromatic aberration, grading, and film grain directly into the single HDR-to-LDR ACES pass to avoid extra full-screen FBO passes on the 4GB VRAM RTX 3050.
 - **Next recommended task:** Track 13 — Project 113: Destruction Effects (`FractureDebrisSystem`).
 - **Overall task status:** COMPLETED (102 / 136 projects completed, 75.0%).
+
+### Session ID: SESSION-31-12-2026-036
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 13 (113)
+- **Project name:** Destruction Effects (`FractureDebrisSystem`)
+- **Task assigned:** Implement `FractureDebrisSystem` for procedural debris chunks, ballistic gravity, angular spin, and ground bounce, verified via `DestructionTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Procedural\DestructionEffects.hpp` & `src\Procedural\DestructionEffects.cpp`
+  - `c:\FrameFlow\tests\DestructionTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `DestructionEffects.cpp`, `FrameFlowDestructionTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `FractureDebrisSystem`: `TriggerFracture`, `Update` (gravity, spin, restitution ground bounce, settling), `Clear`, and `GetActiveCount`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`25/25` tests passed in 1.22s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `25/25` CTest suites (including `DestructionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 25`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 113.
+- **Decisions made:** Spawned debris as real `SceneObject` cubes via `SeededRng` so debris fragments remain editable and deterministic on replay.
+- **Next recommended task:** Track 11 — Project 94: Character Interaction System (`CharacterInteractionSystem`).
+- **Overall task status:** COMPLETED (103 / 136 projects completed, 75.7%).
 
 ---
 
