@@ -143,6 +143,7 @@ add_library(FrameFlowProcedural STATIC
     src/Procedural/Noise.cpp
     src/Procedural/VoxelChunk.cpp
     src/Procedural/BlockCharacter.cpp
+    src/Procedural/CartoonCharacter.cpp
     src/Procedural/WorldGenerator.cpp
     src/Procedural/DestructionEffects.cpp
 )
@@ -573,3 +574,15 @@ set_target_properties(FrameFlowDependencyGraphTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME DependencyGraphTests COMMAND FrameFlowDependencyGraphTests)
+
+add_executable(FrameFlowCartoonCharacterTests
+    tests/CartoonCharacterTests.cpp
+)
+target_link_libraries(FrameFlowCartoonCharacterTests
+    PRIVATE
+        FrameFlowProcedural
+)
+set_target_properties(FrameFlowCartoonCharacterTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME CartoonCharacterTests COMMAND FrameFlowCartoonCharacterTests)
