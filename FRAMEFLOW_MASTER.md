@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 10 / Track 13 — Remaining Polish (Character Movement & Atmospheric Lighting)
-- **Current project:** Project 88 — Character Movement & Project 109 — Advanced Lighting
-- **Current task:** Implemented and verified `FacialAnimationTrack` (`AddKeyframe`, `AddDialogueWindow`, timed emotion & lip-sync `mouthOpen` evaluation), completing **Project 89 — Facial Animation** (**129 / 136 projects completed — 94.9%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 89 — Facial Animation (31-12-2026)
-- **Next project:** Project 88 — Character Movement (Waypoint Locomotion & Grounding)
+- **Current track:** Track 10 / Track 13 — Final Remaining Features (Pose Editor & Advanced Lighting)
+- **Current project:** Project 87 — Pose Editor & Project 109 — Advanced Lighting
+- **Current task:** Implemented and verified `CharacterLocomotion` (waypoint path-following, yaw-toward-velocity steering, ground clamping, `Idle`/`Walk`/`Sprint` state transitions), completing **Project 88 — Character Movement** (**130 / 136 projects completed — 95.6%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 88 — Character Movement (31-12-2026)
+- **Next project:** Project 87 — Pose Editor (Pose Library & Mirroring)
 
 ### NEXT TASK
 
-**Track 10 — Project 88: Character Movement**
+**Track 10 — Project 87: Pose Editor**
 
 **Task:**
-Implement `CharacterLocomotion` (`src/Animation/CharacterLocomotion.hpp/.cpp`) for smooth waypoint path-following, yaw-toward-velocity steering, ground height clamping, and speed-matched walk/sprint state transitions, verified via `CharacterInteractionTests` or `CharacterLocomotionTests`.
+Implement `PoseLibrary` (`src/Animation/PoseLibrary.hpp/.cpp`) to save, mirror (left/right limb swap), and apply named character poses (`Idle`, `CombatReady`, `Wave`, `Crouch`) onto `SceneObject` hierarchies and `AnimationClip` keyframes, verified via `SkeletonTests`.
 
 **Expected result:**
-Characters follow 3D waypoint paths smoothly while orienting along movement direction and grounding cleanly.
+Named poses save, mirror across left/right limbs, and keyframe cleanly onto characters.
 
 ---
 
@@ -453,7 +453,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | COMPLETED | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
 | 86 | Skeletal Animation | Implement GPU vertex skinning shaders and skeletal keyframe clip evaluation/blending. | COMPLETED | Project 84, Project 53 | Skinned characters animate smoothly via GPU bone matrices without CPU vertex-skinning bottlenecks. |
 | 87 | Pose Editor | Add interactive viewport bone picking and pose keyframing in the editor. | NOT STARTED | Project 85, Project 24 | Users can rotate/move character bones directly in the viewport and keyframe poses. |
-| 88 | Character Movement | Implement path following, walk/run cycle blending, ground clamping, and root motion support. | NOT STARTED | Project 86, Project 76 | Characters navigate paths across terrain/streets with synced locomotion cycles. |
+| 88 | Character Movement | Implement path following, walk/run cycle blending, ground clamping, and root motion support. | COMPLETED | Project 86, Project 76 | Characters navigate paths across terrain/streets with synced locomotion cycles. |
 | 89 | Facial Animation | Support blendshapes/morph targets and/or 2D/rigged facial expression channels. | COMPLETED | Project 83, Project 52 | Characters animate blinking, mouth shapes (visemes), and emotional expressions over time. |
 | 90 | Animation Retargeting | Map skeletal animation clips across compatible character rigs of differing proportions. | COMPLETED | Project 84, Project 86 | Shared animation clips play cleanly on multiple character models without severe distortion. |
 
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 129 |
+| **Completed Projects** | 130 |
 | **Projects In Progress** | 3 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 4 |
-| **Overall Completion Percentage** | 94.9% (129 / 136) |
+| **Not-Started Projects** | 3 |
+| **Overall Completion Percentage** | 95.6% (130 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -3302,6 +3302,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Built `FacialAnimationTrack` as a pure time-indexed evaluator so dialogue lip-sync and emotion tracks scrub deterministically during both viewport preview and offline MP4 export.
 - **Next recommended task:** Track 10 — Project 88: Character Movement (`CharacterLocomotion`).
 - **Overall task status:** COMPLETED (129 / 136 projects completed, 94.9%).
+
+### Session ID: SESSION-31-12-2026-056
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 (88)
+- **Project name:** Character Movement (`CharacterLocomotion`)
+- **Task assigned:** Implement `CharacterLocomotion` for 3D waypoint path-following, yaw-toward-velocity steering, ground height clamping, and `Idle`/`Walk`/`Sprint` state transitions.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\CharacterLocomotion.hpp` & `src\Animation\CharacterLocomotion.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `CharacterLocomotion.cpp` to `FrameFlowAnimation`)
+  - `c:\FrameFlow\tests\CharacterInteractionTests.cpp` (added waypoint locomotion & state transition assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `CharacterLocomotion`: `SetWaypoints`, `SetSpeed`, `SetGroundY`, `Update`, `GetState`, `HasReachedEnd`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` tests passed in 1.71s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `32/32` CTest suites (including updated `CharacterInteractionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 32`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 88.
+- **Decisions made:** Decoupled `CharacterLocomotion` from specific character rig classes so it drives any `SceneObject` root (BlockHero, CartoonHero, or imported GLTF characters).
+- **Next recommended task:** Track 10 — Project 87: Pose Editor (`PoseLibrary`).
+- **Overall task status:** COMPLETED (130 / 136 projects completed, 95.6%).
 
 ---
 

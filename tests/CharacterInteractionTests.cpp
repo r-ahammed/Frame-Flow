@@ -1,4 +1,5 @@
 #include "Animation/CharacterInteraction.hpp"
+#include "Animation/CharacterLocomotion.hpp"
 #include "Procedural/BlockCharacter.hpp"
 
 #include <cassert>
@@ -32,6 +33,19 @@ int main() {
     assert(std::fabs(scene.FindObject(doorId)->transform.GetRotationDegrees().y - 90.0f) < 1e-3f);
     assert(interactions.ToggleDoorOrChest(scene, doorId, 90.0f));
     assert(!interactions.FindProp(doorId)->isOpen);
+
+    // 4. CharacterLocomotion waypoint pathing & yaw steering
+    frameflow::animation::CharacterLocomotion loco;
+    loco.SetSpeed(5.0f);
+    loco.SetGroundY(0.0f);
+    loco.SetWaypoints({{5.0f, 0.0f, 0.0f}}, false);
+    assert(loco.GetState() == frameflow::animation::LocomotionState::Sprint);
+    for (int i = 0; i < 20; ++i) {
+        loco.Update(scene, rig.rootId, 0.1f);
+    }
+    assert(loco.HasReachedEnd());
+    assert(loco.GetState() == frameflow::animation::LocomotionState::Idle);
+    assert(std::fabs(scene.FindObject(rig.rootId)->transform.GetPosition().x - 5.0f) < 1e-3f);
 
     std::cout << "[PASS] CharacterInteractionTests passed." << std::endl;
     return 0;
