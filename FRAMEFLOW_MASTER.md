@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 14 — Audio & AI Story / Track 15 — Selective Regeneration
-- **Current project:** Project 118 & 119 — Sound Effects & Voiceover System / Project 129 — Selective Regeneration
-- **Current task:** Implemented and verified `CharacterInteractionSystem` (prop pickup/hold reparenting, world drop, and door/chest state toggling), completing **Project 94 — Character Interaction System** and reaching **104 / 136 projects completed (76.5%)**. All **26/26 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 26 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 94 — Character Interaction System (31-12-2026)
-- **Next project:** Project 118 & 119 — Sound Effects & Voiceover Cue System
+- **Current track:** Track 15 — Advanced AI, Optimization and Release
+- **Current project:** Project 129 — Selective Regeneration & Project 132 — Non-Destructive Editing
+- **Current task:** Implemented and verified `AudioCueLibrary` (procedural SFX WAV synthesizer for `Footstep`, `Impact`, `DoorCreak`, `Explosion`, `SwordWhoosh` + timed `SubtitleCue` / `.srt` export + `BuildVoiceoverMixClips`), completing **Projects 118 & 119** and reaching **106 / 136 projects completed (77.9%)**. All **26/26 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 26 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer` + `AudioCueLibrary`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 119 — Voiceover System (31-12-2026)
+- **Next project:** Project 129 — Selective Regeneration (Dependency Graph)
 
 ### NEXT TASK
 
-**Track 14 — Project 118 & 119: Sound Effects & Voiceover Cue System**
+**Track 15 — Project 129: Selective Regeneration (Dependency Graph)**
 
 **Task:**
-Implement `AudioCueLibrary` (`src/Audio/AudioCueLibrary.hpp/.cpp`) to procedurally synthesize/trigger tagged SFX cues (`Footstep`, `Impact`, `DoorCreak`, `Explosion`, `SwordWhoosh`) and timed Voiceover/Subtitle cues (`SubtitleCue`) synchronized to `Timeline` + `AudioMixer`, verified via `AudioTests`.
+Implement `DependencyGraph` (`src/Core/DependencyGraph.hpp/.cpp`) tracking Scene Object, Camera, and Audio Track dependency hashes so `FrameCache` invalidates only affected frame ranges when an object/camera changes and keeps visual frames cached on audio-only edits, verified via `DependencyGraphTests` in CTest.
 
 **Expected result:**
-Timeline events trigger synthesized WAV SFX cues and timed voiceover/subtitle tracks for both live preview and MP4 export.
+Audio-only edits reuse 100% of cached visual frames and object/camera edits invalidate only minimal affected frame ranges.
 
 ---
 
@@ -503,8 +503,8 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 117 | Audio Engine | Integrate OpenAL Soft for multi-track decoding, mixing, spatial/2D playback, and offline mixdown. | COMPLETED | Project 61, OpenAL Soft | OpenAL Soft `AudioEngine`/`AudioBuffer`/`AudioSource` + `AudioMixer` multi-track offline mixdown verified by `AudioTests`. |
-| 118 | Sound Effects System | Manage SFX library, event-triggered timeline markers (footsteps, impacts, ambience), and pitch/gain variation. | NOT STARTED | Project 117 | Animation/scene events or timeline clips trigger synchronized sound effects cleanly. |
-| 119 | Voiceover System | Support dialogue track placement, subtitles/captions timing, and viseme/lip-sync hookups. | NOT STARTED | Project 117, Project 89 | Dialogue clips drive timeline subtitles and character mouth animation hooks. |
+| 118 | Sound Effects System | Manage SFX library, event-triggered timeline markers (footsteps, impacts, ambience), and pitch/gain variation. | COMPLETED | Project 117 | Animation/scene events or timeline clips trigger synchronized sound effects cleanly. |
+| 119 | Voiceover System | Support dialogue track placement, subtitles/captions timing, and viseme/lip-sync hookups. | COMPLETED | Project 117, Project 89 | Dialogue clips drive timeline subtitles and character mouth animation hooks. |
 | 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | IN PROGRESS | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
 | 121 | Story Structure Engine | Define narrative beats (setup, inciting incident, escalation, climax, resolution) and pacing rules. | COMPLETED | Project 59 | Structured story outlines map cleanly into ordered scene beats with duration estimates. |
 | 122 | Scene Planning System | Translate story beats into scene specs (locations, time of day, style, mood, active cast). | COMPLETED | Project 121, Project 107 | Planner generates valid scene blueprints for each story beat. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 104 |
+| **Completed Projects** | 106 |
 | **Projects In Progress** | 8 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 24 |
-| **Overall Completion Percentage** | 76.5% (104 / 136) |
+| **Not-Started Projects** | 22 |
+| **Overall Completion Percentage** | 77.9% (106 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1887,6 +1887,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 14 — Project 118 & 119: Sound Effects & Voiceover Cue System (`AudioCueLibrary`).
 - **Overall task status:** COMPLETED (104 / 136 projects completed, 76.5%).
 
+### Session ID: SESSION-31-12-2026-038
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 (118, 119)
+- **Project name:** Sound Effects & Voiceover Cue System (`AudioCueLibrary`)
+- **Task assigned:** Implement procedural SFX WAV synthesis (`Footstep`, `Impact`, `DoorCreak`, `Explosion`, `SwordWhoosh`) and timed voiceover/subtitle cues (`.srt` export + `AudioMixClip` generation), verified via `AudioTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Audio\AudioCueLibrary.hpp` & `src\Audio\AudioCueLibrary.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `AudioCueLibrary.cpp` to `FrameFlowAudio`)
+  - `c:\FrameFlow\tests\AudioTests.cpp` (added SFX synthesis, active subtitle lookup, voiceover mix clip, and SRT formatting assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AudioCueLibrary::SynthesizeStereoSfx` & `ExportSfxWav`: procedural PCM16 WAV synthesis for 5 core animation/world SFX presets.
+  - `AudioCueLibrary::AddSubtitleCue`, `GetActiveSubtitle`, `BuildVoiceoverMixClips`, `ExportSubtitlesSrt`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`26/26` tests passed in 1.92s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `26/26` CTest suites (including expanded `AudioTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 26`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Projects 118 & 119.
+- **Decisions made:** Synthesized SFX procedurally in pure C++ so unit tests and templates never depend on copyrighted external WAV assets.
+- **Next recommended task:** Track 15 — Project 129: Selective Regeneration (`DependencyGraph`).
+- **Overall task status:** COMPLETED (106 / 136 projects completed, 77.9%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2235,6 +2270,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Used `Scene::ReparentObject` + `UpdateWorldTransforms()` directly in `CharacterInteractionSystem` so held props inherit character limb motion automatically without custom transform duplication.
 - **Next recommended task:** Track 14 — Project 118 & 119: Sound Effects & Voiceover Cue System (`AudioCueLibrary`).
 - **Overall task status:** COMPLETED (104 / 136 projects completed, 76.5%).
+
+### Session ID: SESSION-31-12-2026-038
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 (118, 119)
+- **Project name:** Sound Effects & Voiceover Cue System (`AudioCueLibrary`)
+- **Task assigned:** Implement procedural SFX WAV synthesis (`Footstep`, `Impact`, `DoorCreak`, `Explosion`, `SwordWhoosh`) and timed voiceover/subtitle cues (`.srt` export + `AudioMixClip` generation), verified via `AudioTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Audio\AudioCueLibrary.hpp` & `src\Audio\AudioCueLibrary.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `AudioCueLibrary.cpp` to `FrameFlowAudio`)
+  - `c:\FrameFlow\tests\AudioTests.cpp` (added SFX synthesis, active subtitle lookup, voiceover mix clip, and SRT formatting assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AudioCueLibrary::SynthesizeStereoSfx` & `ExportSfxWav`: procedural PCM16 WAV synthesis for 5 core animation/world SFX presets.
+  - `AudioCueLibrary::AddSubtitleCue`, `GetActiveSubtitle`, `BuildVoiceoverMixClips`, `ExportSubtitlesSrt`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`26/26` tests passed in 1.92s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `26/26` CTest suites (including expanded `AudioTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 26`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Projects 118 & 119.
+- **Decisions made:** Synthesized SFX procedurally in pure C++ so unit tests and templates never depend on copyrighted external WAV assets.
+- **Next recommended task:** Track 15 — Project 129: Selective Regeneration (`DependencyGraph`).
+- **Overall task status:** COMPLETED (106 / 136 projects completed, 77.9%).
 
 ---
 

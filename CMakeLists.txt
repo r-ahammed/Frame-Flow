@@ -170,6 +170,7 @@ target_link_libraries(FrameFlowAssets
 add_library(FrameFlowAudio STATIC
     src/Audio/AudioEngine.cpp
     src/Audio/AudioMixer.cpp
+    src/Audio/AudioCueLibrary.cpp
 )
 target_link_libraries(FrameFlowAudio
     PUBLIC

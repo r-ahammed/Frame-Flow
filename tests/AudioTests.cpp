@@ -1,3 +1,4 @@
+#include "Audio/AudioCueLibrary.hpp"
 #include "Audio/AudioEngine.hpp"
 #include "Audio/AudioMixer.hpp"
 
@@ -111,6 +112,24 @@ int main() {
 
     std::filesystem::remove(clipWav, ec);
     std::filesystem::remove(mixWav, ec);
+
+    // Test AudioCueLibrary SFX synthesis & timed subtitles
+    const std::filesystem::path sfxWav =
+        std::filesystem::temp_directory_path() / "frameflow_sfx_impact.wav";
+    Expect(AudioCueLibrary::ExportSfxWav(SfxPreset::Impact, sfxWav.string(), 48000),
+           "AudioCueLibrary::ExportSfxWav generates valid WAV");
+
+    AudioCueLibrary cues;
+    cues.AddSubtitleCue({0.5, 2.0, "Hero", "Watch out!", sfxWav.string()});
+    Expect(cues.GetActiveSubtitle(1.0) != nullptr && cues.GetActiveSubtitle(1.0)->speaker == "Hero",
+           "AudioCueLibrary::GetActiveSubtitle resolves active cue");
+    Expect(cues.GetActiveSubtitle(3.0) == nullptr,
+           "AudioCueLibrary::GetActiveSubtitle returns null outside cue range");
+    Expect(cues.BuildVoiceoverMixClips().size() == 1,
+           "AudioCueLibrary::BuildVoiceoverMixClips builds mix clip");
+    Expect(cues.ExportSubtitlesSrt().find("00:00:00,500 --> 00:00:02,500") != std::string::npos,
+           "AudioCueLibrary::ExportSubtitlesSrt formats SRT timestamps");
+    std::filesystem::remove(sfxWav, ec);
 
     if (gFailures > 0) {
         std::cerr << "[AudioTests] " << gFailures << " assertion(s) failed.\n";
