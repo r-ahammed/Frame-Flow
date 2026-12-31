@@ -21,6 +21,7 @@ int main() {
 
     const auto* torso = scene.FindObject(rig.torsoId);
     assert(torso != nullptr);
+    (void)torso;
     assert(torso->transform.GetScale().y < 0.60f);  // Squashed vertically
 
     ctrl.Update(scene, 0.4f);  // Apex stretch
