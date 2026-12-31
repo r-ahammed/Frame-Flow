@@ -24,7 +24,10 @@ struct RenderEnvironmentSettings {
     VisualStyle style = VisualStyle::RealisticLit;
     math::Vec3 fogColor{0.08f, 0.09f, 0.12f};
     float fogDensity = 0.035f;
+    float fogHeightFalloff = 0.22f;
     bool fogEnabled = true;
+    bool godRaysEnabled = true;
+    float godRayIntensity = 0.22f;
     float exposure = 1.1f;
     float vignetteStrength = 0.18f;
     bool bloomEnabled = true;

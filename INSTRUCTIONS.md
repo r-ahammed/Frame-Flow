@@ -157,6 +157,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
+- **Advanced Lighting & Atmospheric Effects (`FrameFlowRenderer`):** Screen-space radial God-Rays (light shafts) and height-layered atmospheric fog configurable in `Properties -> World` / `Render`.
 - **Pose Library & Mirroring (`FrameFlowAnimation`):** `PoseLibrary` saves, mirrors (`Left`<->`Right`), applies, and keyframes named character poses (`Idle`, `Wave`, `CombatReady`, `Crouch`) (`32/32` CTest suites passing).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
@@ -164,12 +165,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Volumetric God-Rays & height-layered atmospheric fog (`Projects 109–110`).
+- Dynamic LRU Voxel Chunk streaming & high-level `CharacterEntity` wrapper (`Projects 75 & 83`).
 
 ---
 
 ## J. Next Task
 
-**Track 13 — Project 109 & 110: Advanced Lighting & Atmospheric Effects**
+**Track 9 — Project 75: Chunk Management (`VoxelChunkManager`)**
 
-Next, we will add screen-space radial God-Rays and height-layered atmospheric fog!
+Next, we will add `VoxelChunkManager` for streaming and remeshing voxel chunks around a focus position within a bounded memory budget!

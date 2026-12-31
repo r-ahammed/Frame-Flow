@@ -687,6 +687,7 @@ void EditorUI::DrawPropertiesPanel(scene::Scene& scene) {
             ImGui::Checkbox("Volumetric Fog", &state_.envSettings.fogEnabled);
             ImGui::ColorEdit3("Fog Color", &state_.envSettings.fogColor.x);
             ImGui::SliderFloat("Fog Density", &state_.envSettings.fogDensity, 0.0f, 0.15f, "%.3f");
+            ImGui::SliderFloat("Fog Height Falloff", &state_.envSettings.fogHeightFalloff, 0.0f, 1.0f);
         }
     } else if (state_.propertiesTab == PropertiesTab::Render) {
         if (ImGui::CollapsingHeader("Shading & Post-Processing", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -698,6 +699,8 @@ void EditorUI::DrawPropertiesPanel(scene::Scene& scene) {
             ImGui::Checkbox("HDR Bloom", &state_.envSettings.bloomEnabled);
             ImGui::SliderFloat("Bloom Mix", &state_.envSettings.bloomIntensity, 0.0f, 1.5f);
             ImGui::SliderFloat("Bloom Knee", &state_.envSettings.bloomThreshold, 0.2f, 3.0f);
+            ImGui::Checkbox("God Rays (Light Shafts)", &state_.envSettings.godRaysEnabled);
+            ImGui::SliderFloat("God Ray Intensity", &state_.envSettings.godRayIntensity, 0.0f, 1.0f);
             ImGui::Separator();
             ImGui::SliderFloat("Exposure", &state_.envSettings.exposure, 0.3f, 2.5f);
             ImGui::SliderFloat("Contrast", &state_.envSettings.contrast, 0.7f, 1.5f);

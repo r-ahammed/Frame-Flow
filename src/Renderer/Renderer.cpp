@@ -162,6 +162,7 @@ uniform vec3 uCameraPos;
 
 uniform vec3 uFogColor;
 uniform float uFogDensity;
+uniform float uFogHeightFalloff;
 uniform int uFogEnabled;
 uniform int uStyleMode;
 
@@ -270,7 +271,8 @@ void main() {
 
     if (uFogEnabled != 0) {
         float viewDist = length(uCameraPos - vWorldPos);
-        float fogFactor = 1.0 - exp(-pow(viewDist * uFogDensity, 2.0));
+        float heightAtten = exp(-max(vWorldPos.y, 0.0) * max(uFogHeightFalloff, 0.0));
+        float fogFactor = 1.0 - exp(-pow(viewDist * uFogDensity * mix(0.45, 1.35, heightAtten), 2.0));
         color = mix(color, uFogColor, clamp(fogFactor, 0.0, 1.0));
     }
 
@@ -302,6 +304,8 @@ uniform float uChromaticAberration;
 uniform float uFilmGrain;
 uniform float uSaturation;
 uniform float uContrast;
+uniform int uGodRaysEnabled;
+uniform float uGodRayIntensity;
 
 out vec4 FragColor;
 
@@ -334,6 +338,21 @@ void main() {
 
     if (uBloomEnabled != 0) {
         hdrColor += texture(uBloomTex, vUV).rgb * uBloomIntensity;
+    }
+    if (uGodRaysEnabled != 0 && uGodRayIntensity > 0.001) {
+        vec2 sunUV = vec2(0.5, 0.82);
+        vec2 rayStep = (vUV - sunUV) * (0.28 / 8.0);
+        vec3 shaft = vec3(0.0);
+        vec2 sampleUV = vUV;
+        float weight = 1.0;
+        for (int i = 0; i < 8; ++i) {
+            sampleUV -= rayStep;
+            vec3 s = texture(uHdrSceneTex, clamp(sampleUV, 0.0, 1.0)).rgb;
+            float l = dot(s, vec3(0.2126, 0.7152, 0.0722));
+            shaft += s * step(0.85, l) * weight;
+            weight *= 0.84;
+        }
+        hdrColor += (shaft / 8.0) * uGodRayIntensity;
     }
     vec3 mapped = AcesToneMap(hdrColor * uExposure);
 
@@ -673,6 +692,7 @@ void BindLitPassUniforms(
     const RenderEnvironmentSettings& env = envSettings ? *envSettings : defaultEnv;
     shader.SetVec3("uFogColor", env.fogColor.x, env.fogColor.y, env.fogColor.z);
     shader.SetFloat("uFogDensity", env.fogDensity);
+    shader.SetFloat("uFogHeightFalloff", env.fogHeightFalloff);
     shader.SetInt("uFogEnabled", env.fogEnabled ? 1 : 0);
     shader.SetInt("uStyleMode", static_cast<int>(env.style));
 }
@@ -819,6 +839,8 @@ void Renderer::ApplyPostProcess(
     postProcessShader_.SetFloat("uFilmGrain", settings.filmGrain);
     postProcessShader_.SetFloat("uSaturation", settings.saturation);
     postProcessShader_.SetFloat("uContrast", settings.contrast);
+    postProcessShader_.SetInt("uGodRaysEnabled", settings.godRaysEnabled ? 1 : 0);
+    postProcessShader_.SetFloat("uGodRayIntensity", settings.godRayIntensity);
 
     glBindVertexArray(fullscreenVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
