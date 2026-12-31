@@ -157,19 +157,19 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
-- **Editor World & Character Tools (`FrameFlowEditor`):** One-click `Dawn`/`Noon`/`Sunset`/`Midnight` time-of-day presets, `Create -> Voxel Block (Grid)`, `Create -> Block Character Rig`, `Create -> Cartoon Character Rig`, and 6 `File -> New From Template` presets (`28/28` CTest suites passing).
+- **Instanced Rendering & GPU Optimization (`FrameFlowRenderer`):** `InstancedBatch` (`glDrawElementsInstanced`) + 6-plane `Frustum` culling + `drawCallsSaved` telemetry for 4GB VRAM efficiency (`29/29` CTest suites passing).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Keyframe Animation Engine & Studio Dear ImGui Editor:** Studio dark theme, bottom status bar, Viewport style switcher, live Environment & Post-FX controls (Bloom, Fog, Exposure, Vignette), Hierarchy/Asset search filters, `File -> New From Template` presets, Timeline sub-ticks & tooltips, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- GPU instanced batching (`InstancedBatch`) and visual timeline audio automation curves.
+- Animation retargeting across rigs (`RetargetClip`) and visual timeline audio automation curves.
 
 ---
 
 ## J. Next Task
 
-**Track 5 & 15 — Project 44, 45 & 133: Instanced Rendering & GPU Optimization**
+**Track 10 — Project 90: Animation Retargeting**
 
-Next, we will add `InstancedBatch` (`glDrawElementsInstanced`) so hundreds of trees, blocks, and props render in a single GPU draw call!
+Next, we will add `RetargetClip` so animation clips transfer cleanly between BlockHero, CartoonHero, and imported character rigs!

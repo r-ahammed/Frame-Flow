@@ -79,6 +79,7 @@ add_library(FrameFlowRenderer STATIC
     src/Renderer/Renderer.cpp
     src/Renderer/ParticleSystem.cpp
     src/Renderer/WeatherSystem.cpp
+    src/Renderer/InstancedBatch.cpp
     external/glad/src/gl.c
 )
 target_include_directories(FrameFlowRenderer
@@ -586,3 +587,15 @@ set_target_properties(FrameFlowCartoonCharacterTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME CartoonCharacterTests COMMAND FrameFlowCartoonCharacterTests)
+
+add_executable(FrameFlowInstancedBatchTests
+    tests/InstancedBatchTests.cpp
+)
+target_link_libraries(FrameFlowInstancedBatchTests
+    PRIVATE
+        FrameFlowRenderer
+)
+set_target_properties(FrameFlowInstancedBatchTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME InstancedBatchTests COMMAND FrameFlowInstancedBatchTests)
