@@ -99,6 +99,7 @@ endif()
 add_library(FrameFlowScene STATIC
     src/Scene/Camera.cpp
     src/Scene/CameraController.cpp
+    src/Scene/CinematicCameraRig.cpp
     src/Scene/TransformComponent.cpp
     src/Scene/Scene.cpp
     src/Scene/SceneSerializer.cpp
@@ -517,3 +518,15 @@ set_target_properties(FrameFlowFacialExpressionTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME FacialExpressionTests COMMAND FrameFlowFacialExpressionTests)
+
+add_executable(FrameFlowCinematicCameraTests
+    tests/CinematicCameraTests.cpp
+)
+target_link_libraries(FrameFlowCinematicCameraTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowCinematicCameraTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME CinematicCameraTests COMMAND FrameFlowCinematicCameraTests)

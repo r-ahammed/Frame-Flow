@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 11 / Track 13 / Track 15
-- **Current project:** Project 95 — Cinematic Camera System / Project 114 — Cinematic Camera Effects
-- **Current task:** Implemented and verified `FacialExpressionController` (`Neutral`, `Happy`, `Angry`, `Surprised`, `Sad`, `Blink`, `Speaking` blend weights + auto-blink timer) and `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash` keyframed clips), completing **Projects 103 & 105** and reaching **100 / 136 projects completed (73.5%)**. All **23/23 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 23 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache` LRU budget manager, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 105 — Stylized Action Animation (31-12-2026)
-- **Next project:** Project 95 & 114 — Cinematic Camera Rig & Effects
+- **Current track:** Track 13 — Realistic Cinematic Engine / Track 15 — Optimization & Release
+- **Current project:** Project 114 — Cinematic Camera Effects (Film Grain, Chromatic Aberration, Vignette) & Project 133 — GPU Optimization
+- **Current task:** Implemented and verified `CinematicCameraRig` (`Dolly`, `Orbit`, `Crane`, `HandheldLookAt` trauma shake, dynamic FOV ramps), completing **Project 95 — Cinematic Camera System** (`Project 114` `IN PROGRESS`). All **24/24 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 24 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache` LRU budget manager, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 95 — Cinematic Camera System (31-12-2026)
+- **Next project:** Project 114 — Cinematic Camera Effects (Post-Process Film Grain & Chromatic Aberration)
 
 ### NEXT TASK
 
-**Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects**
+**Track 13 — Project 114: Cinematic Camera Effects (Post-Process Stack)**
 
 **Task:**
-Implement `CinematicCameraRig` (`src/Scene/CinematicCameraRig.hpp/.cpp`) with Dolly, Orbit, Crane, Look-At tracking, and damped handheld camera shake, verified via `CameraTests`.
+Add configurable `chromaticAberration` and `filmGrain` uniforms to `RenderEnvironmentSettings` and `kPostFragmentShader` in `src/Renderer/Renderer.hpp/.cpp`, expose them in `EditorUI` (`Environment & Post-FX`), and verify build + 24 CTests + runtime.
 
 **Expected result:**
-Cameras execute smooth dolly/crane/orbit/shake motions deterministically for both Minecraft and Realistic cinematic shots.
+Per-shot chromatic aberration and film grain post-process effects render cleanly in the HDR-to-LDR pass with zero extra framebuffers or VRAM overhead.
 
 ---
 
@@ -465,7 +465,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 92 | Minecraft World Generator | Generate Minecraft-style voxel biomes, structures, torches/blocks, and atmospheric lighting. | COMPLETED | Project 75, Project 76, 77 | Voxel worlds generate with recognizable block aesthetics and editable blocks/regions. |
 | 93 | Character Animation Library | Build reusable procedural/keyframed Minecraft actions (walk, sprint, mine, swing, sit, react). | COMPLETED | Project 91, Project 86 | Library clips drop onto block characters on the timeline cleanly. |
 | 94 | Character Interaction System | Support item pickup/hold, block breaking/placing, doors/chests, and character-to-character interactions. | NOT STARTED | Project 93, Project 85 | Interactions synchronize character animations with object/world state changes. |
-| 95 | Cinematic Camera System | Add camera rigs (dolly, crane, orbit, handheld shake, look-at tracking) tailored for block storytelling. | NOT STARTED | Project 12, Project 52 | Camera rigs produce smooth cinematic shots following characters/action. |
+| 95 | Cinematic Camera System | Add camera rigs (dolly, crane, orbit, handheld shake, look-at tracking) tailored for block storytelling. | COMPLETED | Project 12, Project 52 | Camera rigs produce smooth cinematic shots following characters/action. |
 | 96 | Minecraft Environment Editor | Add brush/block placement, time-of-day, and prop placement tools inside the editor. | NOT STARTED | Project 92, Project 29 | Users can sculpt/modify generated voxel environments directly inside the viewport. |
 | 97 | Story Scene Builder | Assemble multi-shot Minecraft sequences from character actions, camera cuts, and environments. | NOT STARTED | Project 94, 95, 96, 59 | Multi-scene block stories assemble cleanly on the timeline. |
 | 98 | Survival Story Templates | Provide parameterized templates (first night, cave exploration, base defense, boss encounter). | COMPLETED | Project 97 | Templates generate editable starter projects ready for customization. |
@@ -494,7 +494,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 111 | Weather System | Add dynamic rain, snow, lightning flashes, wet surface roughness modulation, and wind. | COMPLETED | Project 110, Project 108 | Weather presets alter lighting, particles, and material wetness dynamically over timeline time. |
 | 112 | Particle Engine | Build GPU/instanced particle system for smoke, fire, sparks, muzzle flash, dust, and debris. | COMPLETED | Project 44, Project 110 | Thousands of alpha/additive particles simulate and render smoothly at interactive/offline rates. |
 | 113 | Destruction Effects | Implement pre-fractured/procedural debris bursts, collapsed structure props, and impact decals. | NOT STARTED | Project 112, Project 78 | Controlled destruction sequences play deterministically on timeline scrub and offline export. |
-| 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | NOT STARTED | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
+| 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | IN PROGRESS | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
 | 115 | Realistic Environment Generator | Generate abandoned cities, military outposts, ruined highways, and zombie-apocalypse set pieces. | NOT STARTED | Project 80, Project 108, 110 | Detailed apocalyptic/military environments generate deterministically and remain editable. |
 | 116 | Cinematic Story Production | End-to-end milestone: produce and export a realistic cinematic survival story sequence. | NOT STARTED | Project 115, 114, 72 | Realistic multi-shot cinematic video exported to MP4 with preserved editable scene/timeline data. |
 
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 100 |
-| **Projects In Progress** | 8 |
+| **Completed Projects** | 101 |
+| **Projects In Progress** | 9 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 28 |
-| **Overall Completion Percentage** | 73.5% (100 / 136) |
+| **Not-Started Projects** | 26 |
+| **Overall Completion Percentage** | 74.3% (101 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1752,6 +1752,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects (`CinematicCameraRig`).
 - **Overall task status:** COMPLETED (100 / 136 projects completed, 73.5%).
 
+### Session ID: SESSION-31-12-2026-034
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 11 (95), Track 13 (114)
+- **Project name:** Cinematic Camera Rig (`CinematicCameraRig`)
+- **Task assigned:** Implement `CinematicCameraRig` supporting Dolly, Orbit, Crane, Look-At tracking, FOV ramps, and damped handheld trauma shake, verified via `CinematicCameraTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Scene\CinematicCameraRig.hpp` & `src\Scene\CinematicCameraRig.cpp`
+  - `c:\FrameFlow\tests\CinematicCameraTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `CinematicCameraRig.cpp`, `FrameFlowCinematicCameraTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `CinematicCameraRig`: `Dolly`, `Orbit`, `Crane`, `HandheldLookAt` modes, smoothstep interpolation, dynamic FOV ramping, and quadratic trauma-damped handheld camera shake.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`24/24` tests passed in 2.60s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `24/24` CTest suites (including `CinematicCameraTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 24`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Post-process film grain & chromatic aberration remain pending for Project 114.
+- **Decisions made:** Built `CinematicCameraRig` as a stateless-per-evaluation rig operating on `Camera` so shots remain scrubbable and deterministic on the Timeline.
+- **Next recommended task:** Track 13 — Project 114: Cinematic Camera Effects (Film Grain & Chromatic Aberration).
+- **Overall task status:** COMPLETED (101 / 136 projects completed, 74.3%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -1965,6 +1999,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Built `StylizedActionBuilder` atop `AnimationClip` + `InterpolationMode::Step` / `EaseInOut` so stylized anime/cartoon clips drop straight onto the Timeline and `AnimationController`.
 - **Next recommended task:** Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects (`CinematicCameraRig`).
 - **Overall task status:** COMPLETED (100 / 136 projects completed, 73.5%).
+
+### Session ID: SESSION-31-12-2026-034
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 11 (95), Track 13 (114)
+- **Project name:** Cinematic Camera Rig (`CinematicCameraRig`)
+- **Task assigned:** Implement `CinematicCameraRig` supporting Dolly, Orbit, Crane, Look-At tracking, FOV ramps, and damped handheld trauma shake, verified via `CinematicCameraTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Scene\CinematicCameraRig.hpp` & `src\Scene\CinematicCameraRig.cpp`
+  - `c:\FrameFlow\tests\CinematicCameraTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `CinematicCameraRig.cpp`, `FrameFlowCinematicCameraTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `CinematicCameraRig`: `Dolly`, `Orbit`, `Crane`, `HandheldLookAt` modes, smoothstep interpolation, dynamic FOV ramping, and quadratic trauma-damped handheld camera shake.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`24/24` tests passed in 2.60s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `24/24` CTest suites (including `CinematicCameraTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 24`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Post-process film grain & chromatic aberration remain pending for Project 114.
+- **Decisions made:** Built `CinematicCameraRig` as a stateless-per-evaluation rig operating on `Camera` so shots remain scrubbable and deterministic on the Timeline.
+- **Next recommended task:** Track 13 — Project 114: Cinematic Camera Effects (Film Grain & Chromatic Aberration).
+- **Overall task status:** COMPLETED (101 / 136 projects completed, 74.3%).
 
 ---
 
