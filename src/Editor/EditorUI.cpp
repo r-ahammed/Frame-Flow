@@ -1,5 +1,6 @@
 #include "Editor/EditorUI.hpp"
 #include "Core/Logger.hpp"
+#include "Procedural/CartoonCharacter.hpp"
 #include "Procedural/WorldGenerator.hpp"
 #include "Scene/SceneSerializer.hpp"
 
@@ -375,6 +376,23 @@ void EditorUI::DrawMenuBar(
             scene.SetSelectedObject(rig.rootId);
             state_.statusMessage = "Spawned Block Character Rig";
         }
+        if (ImGui::MenuItem("Cartoon Character Rig")) {
+            const auto rig = procedural::CartoonCharacterBuilder::SpawnIntoScene(scene);
+            scene.SetSelectedObject(rig.rootId);
+            state_.statusMessage = "Spawned Cartoon Character Rig";
+        }
+        if (ImGui::MenuItem("Voxel Block (Grid)")) {
+            const auto id = scene.CreateObject("VoxelBlock");
+            if (auto* blk = scene.FindObject(id)) {
+                blk->transform.SetPosition(scene.GetActiveCamera().GetPosition() +
+                                           scene.GetActiveCamera().GetForward() * 3.0f);
+                blk->render.meshType = scene::PrimitiveMeshType::Cube;
+                blk->render.baseColor = {0.42f, 0.65f, 0.32f};
+                blk->render.useVertexColor = false;
+            }
+            scene.SetSelectedObject(id);
+            state_.statusMessage = "Placed Voxel Block";
+        }
         ImGui::EndMenu();
     }
 
@@ -583,6 +601,37 @@ void EditorUI::DrawInspectorPanel(scene::Scene& scene) {
     ImGui::Separator();
     if (ImGui::CollapsingHeader("Scene Lighting", ImGuiTreeNodeFlags_DefaultOpen)) {
         auto& dir = scene.GetDirectionalLight();
+        if (ImGui::SmallButton("Dawn")) {
+            dir.direction = {-0.6f, -0.35f, -0.5f};
+            dir.color = {1.0f, 0.78f, 0.58f};
+            dir.intensity = 0.85f;
+            dir.ambientStrength = 0.24f;
+            state_.envSettings.fogColor = {0.16f, 0.14f, 0.18f};
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Noon")) {
+            dir.direction = {-0.35f, -1.0f, -0.25f};
+            dir.color = {1.0f, 0.98f, 0.94f};
+            dir.intensity = 1.15f;
+            dir.ambientStrength = 0.22f;
+            state_.envSettings.fogColor = {0.18f, 0.24f, 0.34f};
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Sunset")) {
+            dir.direction = {0.75f, -0.28f, -0.45f};
+            dir.color = {1.0f, 0.58f, 0.34f};
+            dir.intensity = 1.0f;
+            dir.ambientStrength = 0.20f;
+            state_.envSettings.fogColor = {0.20f, 0.11f, 0.12f};
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Midnight")) {
+            dir.direction = {-0.2f, -0.8f, 0.3f};
+            dir.color = {0.38f, 0.48f, 0.78f};
+            dir.intensity = 0.32f;
+            dir.ambientStrength = 0.12f;
+            state_.envSettings.fogColor = {0.03f, 0.04f, 0.07f};
+        }
         ImGui::DragFloat3("Sun Direction", &dir.direction.x, 0.02f);
         ImGui::ColorEdit3("Sun Color", &dir.color.x);
         ImGui::SliderFloat("Sun Intensity", &dir.intensity, 0.0f, 3.0f);
