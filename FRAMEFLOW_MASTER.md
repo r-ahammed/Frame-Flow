@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 10 — Character and Rigging Engine (Remaining In-Progress Item)
-- **Current project:** Project 83 — Character System (`CharacterEntity`)
-- **Current task:** Implemented and verified `VoxelChunkManager` (`UpdateFocus` radius streaming, `SetBlockWorld`/`GetBlockWorld` negative-coordinate handling, `RebuildDirtyChunks`, `EvictToBudget` LRU memory cap, `EstimatedMemoryBytes`), completing **Project 75 — Chunk Management** (**134 / 136 projects completed — 98.5%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Height-Fog/God-Rays/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `VoxelChunkManager`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `PoseLibrary`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 75 — Chunk Management (31-12-2026)
-- **Next project:** Project 83 — Character System (`CharacterEntity`)
+- **Current track:** Track 4 — FRAMEFLOW Editor Interface (Final Remaining In-Progress Item: Project 28)
+- **Current project:** Project 28 — Main Editor Layout (`IN PROGRESS` — Dear ImGui `master` non-docking branch; Blender-style fixed split-pane workspace implemented)
+- **Current task:** Implemented and verified `CharacterEntity` (`src/Animation/CharacterEntity.hpp/.cpp`) uniting `SceneObject` root, named part map, `Skeleton`, `AnimationController`, `FacialExpressionController`, `PoseLibrary`, and `CharacterLocomotion`, completing **Project 83 — Character System** (**135 / 136 projects completed — 99.3%**). Verified both Debug (`build/`, 1.41s) and Release (`build_release/`, 1.97s) with **32/32 CTest suites passing (`100%`)** and clean `FRAMEFLOW.exe` runtime launch/close.
+- **Engine implementation status:** 32 CTest suites passing (`100%`) in both Debug and Release, 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Height-Fog/God-Rays/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `VoxelChunkManager`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `CharacterEntity`, `Skeleton` + `RetargetByPartName`, `PoseLibrary`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 83 — Character System (31-12-2026)
+- **Next project:** Project 28 — Main Editor Layout (Optional upgrade of `external/imgui` to `docking` branch)
 
 ### NEXT TASK
 
-**Track 10 — Project 83: Character System (`CharacterEntity`)**
+**Track 4 — Project 28: Main Editor Layout (Docking Branch Upgrade)**
 
 **Task:**
-Implement `CharacterEntity` (`src/Animation/CharacterEntity.hpp/.cpp`) uniting `SceneObject` root, `Skeleton`, `AnimationController`, `FacialExpressionController`, `PoseLibrary`, and `CharacterLocomotion`, with unit tests in `tests/SkeletonTests.cpp`.
+Optionally upgrade `external/imgui` from `master` to the `docking` branch (`ImGuiConfigFlags_DockingEnable`) if tear-off/dockable floating windows are desired on top of the existing Blender-style split-pane workspace.
 
 **Expected result:**
-High-level character container spawns/updates rigged characters cleanly and passes all CTest suites.
+All 136/136 projects marked `COMPLETED` (currently 135/136 — 99.3% complete with all engine, rendering, animation, procedural, audio, AI, and export systems verified).
 
 ---
 
@@ -448,7 +448,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 82 | 3D Model Importer | Integrate Assimp / glTF loader for meshes, materials, hierarchies, and embedded textures. | COMPLETED | Project 17, Assimp | External `.gltf`/`.glb`/`.fbx`/`.obj` models import cleanly into FRAMEFLOW assets and scenes. |
-| 83 | Character System | Create high-level Character entity uniting mesh, skeleton, materials, and animation controller. | IN PROGRESS | Project 82, Project 19 | `Character` struct uniting `Skeleton` & `ObjectId` added; full scene-component integration pending. |
+| 83 | Character System | Create high-level Character entity uniting mesh, skeleton, materials, and animation controller. | COMPLETED | Project 82, Project 19 | `CharacterEntity` unites `SceneObject` root, named part map, `Skeleton`, `AnimationController`, `FacialExpressionController`, `PoseLibrary`, and `CharacterLocomotion`. |
 | 84 | Skeleton System | Implement bone hierarchy, bind poses, inverse bind matrices, and bone transform buffers. | COMPLETED | Project 82 | Skeleton structures load from glTF/Assimp or procedural rigs and compute accurate bone palettes. |
 | 85 | Rigging Support | Add skeletal constraints, IK basics (2-bone/look-at), and attachment sockets (hands/head). | COMPLETED | Project 84 | Props attach to bone sockets; basic IK targets guide limbs and head look-at. |
 | 86 | Skeletal Animation | Implement GPU vertex skinning shaders and skeletal keyframe clip evaluation/blending. | COMPLETED | Project 84, Project 53 | Skinned characters animate smoothly via GPU bone matrices without CPU vertex-skinning bottlenecks. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 134 |
-| **Projects In Progress** | 2 |
+| **Completed Projects** | 135 |
+| **Projects In Progress** | 1 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 0 |
-| **Overall Completion Percentage** | 98.5% (134 / 136) |
+| **Overall Completion Percentage** | 99.3% (135 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -3439,6 +3439,40 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Used deterministic LRU + squared-distance eviction order so active focus chunks remain resident within `maxCachedChunks_`.
 - **Next recommended task:** Track 10 — Project 83: Character System (`CharacterEntity`).
 - **Overall task status:** COMPLETED (134 / 136 projects completed, 98.5%).
+
+### Session ID: SESSION-31-12-2026-060
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 (83)
+- **Project name:** Character System (`CharacterEntity`)
+- **Task assigned:** Implement high-level `CharacterEntity` uniting scene root, named parts, `Skeleton`, `AnimationController`, `FacialExpressionController`, `PoseLibrary`, and `CharacterLocomotion`, and verify both Debug and Release builds.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\CharacterEntity.hpp` & `src\Animation\CharacterEntity.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `CharacterEntity.cpp` to `FrameFlowAnimation`)
+  - `c:\FrameFlow\tests\SkeletonTests.cpp` (added `CharacterEntity` part lookup, preset pose, expression blending, and waypoint locomotion assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `CharacterEntity`: `Initialize`, `RegisterPart`, `FindPart`, `ApplyPresetPose`, `SetExpression`, `SetWaypoints`, `Update`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` + `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` passed in 1.41s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+  - `cmake --build "c:\FrameFlow\build_release"` + `ctest --test-dir "c:\FrameFlow\build_release" --output-on-failure` (`32/32` passed in 1.97s)
+- **Build result:** Success in both Debug and Release.
+- **Tests performed:** `32/32` Debug CTest suites, `32/32` Release CTest suites, and live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 32` in both Debug and Release, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** Only Project 28 (`Main Editor Layout`) remains `IN PROGRESS` (Blender-style fixed split-pane layout is implemented; `ImGuiConfigFlags_DockingEnable` requires switching `external/imgui` from `master` to `docking` branch).
+- **Decisions made:** Kept `CharacterEntity` non-owning of `SceneObject`s (`rootId_` + `partIds_`) to match FRAMEFLOW's flat scene-ID architecture and avoid dangling pointers.
+- **Next recommended task:** Track 4 — Project 28: Main Editor Layout (optional `external/imgui` docking branch upgrade).
+- **Overall task status:** COMPLETED (135 / 136 projects completed, 99.3%).
 
 ---
 

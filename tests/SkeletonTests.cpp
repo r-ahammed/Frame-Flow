@@ -1,4 +1,5 @@
 #include "Animation/Animation.hpp"
+#include "Animation/CharacterEntity.hpp"
 #include "Animation/PoseLibrary.hpp"
 #include "Animation/Skeleton.hpp"
 
@@ -85,6 +86,23 @@ int main() {
     AnimationClip poseClip("PoseClip");
     PoseLibrary::KeyframePose(mirrored, partIds, 0.5f, poseClip);
     Expect(poseClip.GetTracks().size() == 1, "KeyframePose creates track keyframe");
+
+    // CharacterEntity integration
+    frameflow::scene::Scene charScene;
+    const auto charRoot = charScene.CreateObject("HeroRoot");
+    const auto rightArmObj = charScene.CreateObject("RightArm");
+    CharacterEntity hero("Hero", charRoot, {{"RightArm", rightArmObj}});
+    Expect(hero.FindPart("RightArm") == rightArmObj, "CharacterEntity locates registered part");
+    Expect(hero.ApplyPresetPose(charScene, "Wave"), "CharacterEntity applies Wave preset pose");
+    hero.SetExpression(ExpressionPreset::Happy, 0.1f);
+    hero.SetWaypoints({Vec3(0.0f, 0.0f, 0.0f), Vec3(4.0f, 0.0f, 0.0f)}, 2.0f, false);
+    hero.Update(charScene, 0.5f);
+    hero.Update(charScene, 0.5f);
+    const auto* rootObj = charScene.FindObject(charRoot);
+    Expect(rootObj != nullptr && rootObj->transform.GetPosition().x > 0.5f,
+           "CharacterEntity::Update advances locomotion along waypoints");
+    Expect(hero.GetFacialController().GetCurrentWeights().mouthSmile > 0.5f,
+           "CharacterEntity::Update blends facial expression weights");
 
     if (gFailures > 0) {
         std::cerr << "[SkeletonTests] " << gFailures << " assertion(s) failed.\n";

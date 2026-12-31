@@ -158,19 +158,19 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
 - **Advanced Lighting & Atmospheric Effects (`FrameFlowRenderer`):** Screen-space radial God-Rays (light shafts) and height-layered atmospheric fog configurable in `Properties -> World` / `Render`.
-- **Pose Library & Mirroring (`FrameFlowAnimation`):** `PoseLibrary` saves, mirrors (`Left`<->`Right`), applies, and keyframes named character poses (`Idle`, `Wave`, `CombatReady`, `Crouch`) (`32/32` CTest suites passing).
+- **Pose Library & Character Entity (`FrameFlowAnimation`):** `PoseLibrary` saves, mirrors (`Left`<->`Right`), applies, and keyframes named character poses (`Idle`, `Wave`, `CombatReady`, `Crouch`), while `CharacterEntity` unites rig, animation, facial expressions, and waypoint locomotion (`32/32` CTest suites passing in Debug and Release).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, `VoxelChunkManager` LRU chunk streaming, and procedural terrain (`32/32` CTest suites passing).
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- High-level `CharacterEntity` wrapper (`Project 83`).
+- Tear-off Dear ImGui docking (`Project 28` — currently using Blender-style fixed split-pane layout on Dear ImGui `master`).
 
 ---
 
 ## J. Next Task
 
-**Track 10 — Project 83: Character System (`CharacterEntity`)**
+**Track 4 — Project 28: Main Editor Layout (Optional Docking Branch)**
 
-Next, we will add `CharacterEntity` uniting rig, animation, facial expressions, and locomotion into one high-level character abstraction!
+FRAMEFLOW is now **99.3% complete (135 / 136 projects)** with all 32 CTest suites passing in both Debug and Release! The only remaining item is optionally upgrading `external/imgui` to the `docking` branch for floating tear-off windows.
