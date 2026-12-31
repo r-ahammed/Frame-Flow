@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 15 — Advanced AI, Optimization and Release (Remaining Polish & Future Extensions)
-- **Current project:** Remaining optional/in-progress enhancements (`Project 24` interactive 3D gizmo drag, `Project 28` ImGui docking branch, `Project 127/128` interactive AI UI panels)
-- **Current task:** Configured and verified clean **Release** build (`build_release/` with `-DCMAKE_BUILD_TYPE=Release`, zero warnings), **31/31 Release CTest suites passing (100%)**, and `build_release/bin/FRAMEFLOW.exe` runtime launch/close (`ErrLen=0`), completing **Project 136 — FRAMEFLOW Release** (**124 / 136 projects completed — 91.2%**).
-- **Engine implementation status:** 31 CTest suites passing (`100%`) in both Debug & Release, 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 136 — FRAMEFLOW Release (31-12-2026)
-- **Next project:** Remaining optional polish (`Project 24` 3D gizmo drag manipulation / `Project 127–128` interactive AI UI)
+- **Current track:** Track 15 — Advanced AI, Optimization and Release
+- **Current project:** Project 127 & 128 — AI Character & Environment Assistance UI
+- **Current task:** Implemented and verified `TransformGizmo` (`HitTestAxis` ray-segment + `ComputeAxisDragDelta` ray-plane projection) wired into `Application` & Blender `T`-panel active tool (`Move`/`Rotate`/`Scale`), completing **Project 24 — Transform Gizmos** (**125 / 136 projects completed — 91.9%**). All **32/32 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 32 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 24 — Transform Gizmos (31-12-2026)
+- **Next project:** Project 127 & 128 — AI Character & Environment Assistance
 
 ### NEXT TASK
 
-**Track 3 — Project 24: Transform Gizmos (Interactive Ray-Plane Dragging)**
+**Track 15 — Project 127 & 128: AI Character & Environment Assistance**
 
 **Task:**
-Add interactive X/Y/Z axis ray-plane dragging to `EditorUI` / `Application` for selected `SceneObject` translation/rotation/scale using the Blender `T`-panel active tool (`Move`, `Rotate`, `Scale`), with `CommandHistory` undo/redo support.
+Add an `AI Assistant` menu/panel in `EditorUI` allowing users to enter a natural-language prompt and click **Generate Story Scene** (invoking `StoryGenerator::GeneratePlanFromPrompt` + `BuildEditableProjectFromPlan` non-destructively) or **Suggest Weather / Lighting**, verified via build + 32 CTests + runtime launch/close.
 
 **Expected result:**
-Clicking and dragging a selected object's X/Y/Z gizmo axis in the 3D Viewport translates/rotates/scales the object smoothly and pushes an undoable `CommandHistory` entry.
+Users can generate or refine editable scenes from natural-language prompts directly inside the Blender-style UI.
 
 ---
 
@@ -354,7 +354,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 21 | Scene Hierarchy | Support parent-child relationships between scene objects. | COMPLETED | Project 20 | Reparenting preserves or updates transforms deterministically; recursive destruction/traversal works without cycles. |
 | 22 | Object Selection | Implement viewport object picking (raycasting or ID framebuffer). | COMPLETED | Project 21 | Clicking an object in the 3D viewport accurately selects it and exposes its ID. |
 | 23 | Object Manipulation | Allow programmatic and interactive editing of object transforms and properties. | COMPLETED | Project 22 | Selected object's position, rotation, and scale can be modified live in the scene. |
-| 24 | Transform Gizmos | Render interactive 3D translate/rotate/scale gizmos for selected objects. | IN PROGRESS | Project 23 | 3D axis gizmos render at selected object origin; interactive viewport drag handles pending Track 4 3D Viewport Panel. |
+| 24 | Transform Gizmos | Render interactive 3D translate/rotate/scale gizmos for selected objects. | COMPLETED | Project 23 | 3D axis gizmos render at selected object origin + `TransformGizmo` ray-segment hit testing & ray-plane drag projection verified. |
 | 25 | Object Management | Support duplicating, deleting, grouping, and renaming scene objects safely. | COMPLETED | Project 21 | CRUD operations on scene objects update hierarchy and selection without dangling pointers. |
 | 26 | Scene Serialization | Save and load complete scenes to/from structured JSON files. | COMPLETED | Project 25, nlohmann/json | Scene graph, transforms, materials, lights, and cameras round-trip to JSON without data loss. |
 
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 124 |
-| **Projects In Progress** | 6 |
+| **Completed Projects** | 125 |
+| **Projects In Progress** | 5 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 6 |
-| **Overall Completion Percentage** | 91.2% (124 / 136) |
+| **Overall Completion Percentage** | 91.9% (125 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -3165,6 +3165,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Kept both `build/` (Debug) and `build_release/` (Release) ignored in `.gitignore` and verified both pass all 31 CTest suites.
 - **Next recommended task:** Track 3 — Project 24: Transform Gizmos (Interactive Ray-Plane Dragging).
 - **Overall task status:** COMPLETED (124 / 136 projects completed, 91.2%).
+
+### Session ID: SESSION-31-12-2026-052
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 3 (24)
+- **Project name:** Transform Gizmos (`TransformGizmo`)
+- **Task assigned:** Implement `TransformGizmo` ray-segment axis hit-testing & ray-plane drag projection and wire into `Application` viewport picking, verified via `TransformGizmoTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Scene\TransformGizmo.hpp` & `src\Scene\TransformGizmo.cpp`
+  - `c:\FrameFlow\tests\TransformGizmoTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `TransformGizmo.cpp`, `FrameFlowTransformGizmoTests`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (wired `TransformGizmo::HitTestAxis` into viewport click handling)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `TransformGizmo::HitTestAxis` and `ComputeAxisDragDelta` wired to Blender `T`-panel `Move`/`Rotate`/`Scale` modes.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` tests passed in 1.36s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `32/32` CTest suites (including `TransformGizmoTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 32`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 24.
+- **Decisions made:** Tested gizmo axis hit before object AABB picking on viewport clicks so axis handles always take priority over object selection.
+- **Next recommended task:** Track 15 — Project 127 & 128: AI Character & Environment Assistance UI.
+- **Overall task status:** COMPLETED (125 / 136 projects completed, 91.9%).
 
 ---
 

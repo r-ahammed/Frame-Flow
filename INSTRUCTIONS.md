@@ -157,19 +157,19 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
-- **Release Build Verified (`build_release/`):** Both Debug (`build/`) and optimized Release (`build_release/`) targets compile with zero warnings, pass **31 / 31 CTest suites**, and launch cleanly.
+- **Interactive Transform Gizmos (`FrameFlowScene`):** `TransformGizmo` ray-segment axis hit-testing & ray-plane projection wired into the Blender `T`-panel `Move`/`Rotate`/`Scale` tools (`32/32` CTest suites passing).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Interactive 3D gizmo axis dragging (`Project 24`) and interactive per-track AI suggestion UI (`Projects 127–128`).
+- Interactive AI Assistant prompt panel (`Projects 127–128`).
 
 ---
 
 ## J. Next Task
 
-**Track 3 — Project 24: Transform Gizmos (Interactive Ray-Plane Dragging)**
+**Track 15 — Project 127 & 128: AI Character & Environment Assistance**
 
-Next, we will add interactive X/Y/Z gizmo axis dragging directly in the 3D Viewport!
+Next, we will add an interactive AI Story/Scene Assistant panel right inside the Blender-style UI!

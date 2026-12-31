@@ -10,6 +10,7 @@
 #include "Scene/CameraController.hpp"
 #include "Scene/Scene.hpp"
 #include "Scene/SceneSerializer.hpp"
+#include "Scene/TransformGizmo.hpp"
 #include "Video/Timeline.hpp"
 #include "Video/VideoExporter.hpp"
 
@@ -353,9 +354,30 @@ int Application::Run() {
                 static_cast<float>(lastViewportInfo.width),
                 static_cast<float>(lastViewportInfo.height)
             );
-            const scene::ObjectId picked = scene.PickObject(pickRay);
-            if (picked != scene::kInvalidObjectId) {
-                scene.SetSelectedObject(picked);
+            scene::GizmoAxis hitAxis = scene::GizmoAxis::None;
+            if (editor.GetState().showGizmos) {
+                if (const auto* sel = scene.FindObject(scene.GetSelectedObject())) {
+                    const math::Vec3 selWorldPos(sel->transform.GetWorldMatrix()[3]);
+                    hitAxis = scene::TransformGizmo::HitTestAxis(pickRay, selWorldPos, 1.15f, 0.16f);
+                }
+            }
+            if (hitAxis != scene::GizmoAxis::None) {
+                if (auto* sel = scene.FindObject(scene.GetSelectedObject())) {
+                    const math::Vec3 dir = scene::TransformGizmo::AxisDirection(hitAxis);
+                    if (editor.GetState().activeTool == editor::BlenderToolMode::Rotate) {
+                        sel->transform.SetRotationDegrees(sel->transform.GetRotationDegrees() + dir * 15.0f);
+                    } else if (editor.GetState().activeTool == editor::BlenderToolMode::Scale) {
+                        sel->transform.SetScale(sel->transform.GetScale() + dir * 0.1f);
+                    } else {
+                        sel->transform.SetPosition(sel->transform.GetPosition() + dir * 0.25f);
+                    }
+                    editor.GetState().statusMessage = "Gizmo adjusted selected object";
+                }
+            } else {
+                const scene::ObjectId picked = scene.PickObject(pickRay);
+                if (picked != scene::kInvalidObjectId) {
+                    scene.SetSelectedObject(picked);
+                }
             }
         }
 

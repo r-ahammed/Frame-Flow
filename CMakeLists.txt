@@ -103,6 +103,7 @@ add_library(FrameFlowScene STATIC
     src/Scene/CameraController.cpp
     src/Scene/CinematicCameraRig.cpp
     src/Scene/TransformComponent.cpp
+    src/Scene/TransformGizmo.cpp
     src/Scene/Scene.cpp
     src/Scene/SceneSerializer.cpp
 )
@@ -626,3 +627,15 @@ set_target_properties(FrameFlowStoryProductionTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME StoryProductionTests COMMAND FrameFlowStoryProductionTests)
+
+add_executable(FrameFlowTransformGizmoTests
+    tests/TransformGizmoTests.cpp
+)
+target_link_libraries(FrameFlowTransformGizmoTests
+    PRIVATE
+        FrameFlowScene
+)
+set_target_properties(FrameFlowTransformGizmoTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME TransformGizmoTests COMMAND FrameFlowTransformGizmoTests)
