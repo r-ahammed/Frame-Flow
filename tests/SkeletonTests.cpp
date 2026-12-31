@@ -1,4 +1,5 @@
 #include "Animation/Animation.hpp"
+#include "Animation/PoseLibrary.hpp"
 #include "Animation/Skeleton.hpp"
 
 #include <iostream>
@@ -63,6 +64,27 @@ int main() {
            "Retargeted track maps LeftArm to target ObjectId 99");
     Expect(NearlyEqual(retargeted.GetTracks()[0].positionChannel.Evaluate(0.0f, Vec3(0.0f)), Vec3(0.0f, 1.5f, 0.0f), 1e-4f),
            "Retargeted position keyframes scale by positionScale");
+
+    // PoseLibrary save, mirror, apply, and keyframe
+    PoseLibrary poseLib;
+    const CharacterPose wave = PoseLibrary::PresetPose("Wave");
+    poseLib.SavePose(wave);
+    Expect(poseLib.FindPose("Wave") != nullptr, "PoseLibrary saves and finds Wave pose");
+
+    const CharacterPose mirrored = PoseLibrary::MirrorLeftRight(wave, "WaveLeft");
+    Expect(mirrored.eulerDegreesByPart.count("LeftArm") == 1,
+           "MirrorLeftRight swaps RightArm to LeftArm");
+    Expect(NearlyEqual(mirrored.eulerDegreesByPart.at("LeftArm"), Vec3(-135.0f, 0.0f, -18.0f), 1e-4f),
+           "MirrorLeftRight negates Y/Z euler angles");
+
+    frameflow::scene::Scene poseScene;
+    const auto leftArmObj = poseScene.CreateObject("LeftArm");
+    const std::unordered_map<std::string, frameflow::scene::ObjectId> partIds = {{"LeftArm", leftArmObj}};
+    Expect(PoseLibrary::ApplyPoseToScene(mirrored, partIds, poseScene),
+           "ApplyPoseToScene applies mirrored pose to SceneObject");
+    AnimationClip poseClip("PoseClip");
+    PoseLibrary::KeyframePose(mirrored, partIds, 0.5f, poseClip);
+    Expect(poseClip.GetTracks().size() == 1, "KeyframePose creates track keyframe");
 
     if (gFailures > 0) {
         std::cerr << "[SkeletonTests] " << gFailures << " assertion(s) failed.\n";

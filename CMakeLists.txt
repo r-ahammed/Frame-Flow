@@ -122,6 +122,7 @@ add_library(FrameFlowAnimation STATIC
     src/Animation/FacialExpression.cpp
     src/Animation/CharacterInteraction.cpp
     src/Animation/CharacterLocomotion.cpp
+    src/Animation/PoseLibrary.cpp
 )
 target_link_libraries(FrameFlowAnimation
     PUBLIC
