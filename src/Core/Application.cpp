@@ -81,8 +81,11 @@ void RenderSceneNode(
                                      ? &renderer.GetCheckerTexture()
                                      : &renderer.GetWhiteTexture();
             mat.baseColor = obj->render.baseColor;
+            mat.shadowTint = obj->render.shadowTint;
             mat.specularStrength = obj->render.specularStrength;
             mat.shininess = obj->render.shininess;
+            mat.rimStrength = obj->render.rimStrength;
+            mat.celSpecThreshold = obj->render.celSpecThreshold;
             mat.useVertexColor = obj->render.useVertexColor;
 
             const auto& sDir = scene.GetDirectionalLight();

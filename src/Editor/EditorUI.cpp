@@ -611,8 +611,11 @@ void EditorUI::DrawPropertiesPanel(scene::Scene& scene) {
                 obj->render.meshType = static_cast<scene::PrimitiveMeshType>(meshIdx);
             }
             ImGui::ColorEdit3("Base Color", &obj->render.baseColor.x);
+            ImGui::ColorEdit3("Anime Shadow Tint", &obj->render.shadowTint.x);
             ImGui::SliderFloat("Specular", &obj->render.specularStrength, 0.0f, 2.0f);
             ImGui::SliderFloat("Roughness/Shininess", &obj->render.shininess, 2.0f, 128.0f);
+            ImGui::SliderFloat("Anime Rim Light", &obj->render.rimStrength, 0.0f, 1.5f);
+            ImGui::SliderFloat("Cel Spec Step", &obj->render.celSpecThreshold, 0.05f, 0.95f);
             ImGui::Checkbox("Vertex Colors", &obj->render.useVertexColor);
             ImGui::Checkbox("Checker Texture", &obj->render.useCheckerTexture);
             ImGui::TextDisabled("Type: %s", MeshTypeLabel(obj->render.meshType));

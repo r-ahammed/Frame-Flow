@@ -124,8 +124,11 @@ constexpr const char* kLitFragmentShader = R"glsl(
 #version 450 core
 struct MaterialUniforms {
     vec3 baseColor;
+    vec3 shadowTint;
     float specularStrength;
     float shininess;
+    float rimStrength;
+    float celSpecThreshold;
     int useVertexColor;
 };
 
@@ -218,14 +221,19 @@ void main() {
 
     vec3 Hd = normalize(Ld + V);
     float rawSpecD = pow(max(dot(N, Hd), 0.0), max(uMaterial.shininess, 1.0));
-    float specD = (uStyleMode == 1) ? step(0.45, rawSpecD) * 0.65 : rawSpecD;
+    float specD = (uStyleMode == 1) ? step(uMaterial.celSpecThreshold, rawSpecD) * 0.65 : rawSpecD;
     float shadow = ComputeShadowPCF(vLightSpacePos, N, Ld);
 
     vec3 ambient = uDirLight.ambientStrength * uDirLight.color * albedo;
-    if (uStyleMode == 1 || uStyleMode == 2) {
+    if (uStyleMode == 1) {
+        ambient *= 1.35 * uMaterial.shadowTint;
+    } else if (uStyleMode == 2) {
         ambient *= 1.35;
     }
     vec3 dirDiffuse = diffD * uDirLight.color * uDirLight.intensity * albedo;
+    if (uStyleMode == 1 && diffD < 0.56) {
+        dirDiffuse *= uMaterial.shadowTint;
+    }
     vec3 dirSpec = specD * uMaterial.specularStrength * uDirLight.color * uDirLight.intensity;
     vec3 dirContribution = ambient + (1.0 - shadow * 0.75) * (dirDiffuse + dirSpec);
 
@@ -249,7 +257,7 @@ void main() {
     // Anime Fresnel rim highlight
     if (uStyleMode == 1) {
         float rim = smoothstep(0.65, 0.95, 1.0 - max(dot(N, V), 0.0));
-        color += rim * 0.35 * uDirLight.color;
+        color += rim * uMaterial.rimStrength * uDirLight.color;
     }
 
     if (uFogEnabled != 0) {
