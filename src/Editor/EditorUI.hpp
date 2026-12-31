@@ -16,6 +16,27 @@ struct GLFWwindow;
 
 namespace frameflow::editor {
 
+enum class BlenderWorkspace {
+    Layout = 0,
+    Animation,
+    Shading,
+    Rendering
+};
+
+enum class BlenderToolMode {
+    Select = 0,
+    Move,
+    Rotate,
+    Scale
+};
+
+enum class PropertiesTab {
+    Object = 0,
+    Material,
+    World,
+    Render
+};
+
 struct ViewportFrameInfo {
     int width = 1280;
     int height = 720;
@@ -29,9 +50,9 @@ struct ViewportFrameInfo {
 struct EditorState {
     bool isPlaying = true;
     bool showGizmos = true;
-    bool showHierarchyPanel = true;
-    bool showInspectorPanel = true;
-    bool showAssetBrowserPanel = true;
+    bool showHierarchyPanel = true;   // Blender Outliner
+    bool showInspectorPanel = true;   // Blender Properties
+    bool showAssetBrowserPanel = false;
     bool showTimelinePanel = true;
     bool showViewportPanel = true;
     bool showExportDialog = false;
@@ -43,6 +64,10 @@ struct EditorState {
     bool requestExit = false;
     bool resetLayoutRequested = false;
 
+    BlenderWorkspace workspace = BlenderWorkspace::Layout;
+    BlenderToolMode activeTool = BlenderToolMode::Select;
+    PropertiesTab propertiesTab = PropertiesTab::Object;
+
     renderer::RenderEnvironmentSettings envSettings{};
     int weatherPresetIndex = 0;  // 0=Clear, 1=Rain, 2=Storm, 3=Snow, 4=Ash
     float weatherIntensity = 0.85f;
@@ -53,7 +78,8 @@ struct EditorState {
 };
 
 /**
- * @brief Dear ImGui studio editor interface (Viewport, Hierarchy, Inspector, Asset Browser, Timeline, Status Bar).
+ * @brief Blender-inspired Dear ImGui studio interface (3D Viewport + T-Shelf,
+ *        Outliner, Tabbed Properties, Timeline, Asset Browser, and Status Bar).
  */
 class EditorUI {
 public:
@@ -91,15 +117,16 @@ private:
         video::Timeline* timeline,
         core::CommandHistory* history
     );
-    void DrawHierarchyPanel(scene::Scene& scene);
-    void DrawHierarchyNode(scene::Scene& scene, scene::ObjectId id);
-    void DrawInspectorPanel(scene::Scene& scene);
+    void DrawOutlinerPanel(scene::Scene& scene);
+    void DrawOutlinerNode(scene::Scene& scene, scene::ObjectId id);
+    void DrawPropertiesPanel(scene::Scene& scene);
     void DrawAssetBrowserPanel(scene::Scene& scene);
     void DrawExportDialog();
     void DrawRecoveryDialog();
     void DrawTimelinePanel(video::Timeline& timeline, animation::AnimationController* animController, core::CommandHistory* history);
     void DrawStatusBar(const scene::Scene& scene, const video::Timeline* timeline, float deltaTime);
     ViewportFrameInfo DrawViewportPanel(
+        scene::Scene& scene,
         animation::AnimationController* animController,
         unsigned int viewportTextureId,
         float deltaTime

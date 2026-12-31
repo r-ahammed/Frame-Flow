@@ -161,7 +161,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
-- **Keyframe Animation Engine & Studio Dear ImGui Editor:** Studio dark theme, bottom status bar, Viewport style switcher, live Environment & Post-FX controls (Bloom, Fog, Exposure, Vignette), Hierarchy/Asset search filters, `File -> New From Template` presets, Timeline sub-ticks & tooltips, and strict RAII zero-leak cleanup.
+- **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
 - Node-based procedural graph (`ProceduralNodeGraph`).

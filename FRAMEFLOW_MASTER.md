@@ -37,7 +37,7 @@
 
 - **Current track:** Track 11 / Track 13 / Track 15
 - **Current project:** Project 99 — Complete Minecraft Animation, Project 116 — Cinematic Story Production & Project 131 — Node-Based Editor
-- **Current task:** Implemented and verified `AudioEnvelope` (keyframed gain automation curves + `BuildDialogueDucking` automatic music ducking under dialogue windows wired into `AudioMixer`), completing **Project 120 — Audio Automation** and reaching **118 / 136 projects completed (86.8%)**. All **29/29 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Current task:** Redesigned `EditorUI` to a **Blender-style workspace & theme** (neutral `#2E2E2E` charcoal + Blender Blue `#4772B3` + Active Orange `#E87D0D`, top Workspace tabs `Layout`/`Animation`/`Shading`/`Rendering`, `Add` menu, 3D Viewport with `T`-panel Tool Shelf + `Rendered`/`Cel`/`Cartoon`/`Voxel` shading pills, right-split `Outliner` + tabbed `Properties` [`Object`/`Material`/`World`/`Render`], and Blender-style `Timeline` with blue frame playhead). All **29/29 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
 - **Engine implementation status:** 29 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
 - **Last completed project:** Project 120 — Audio Automation (31-12-2026)
 - **Next project:** Project 131 — Node-Based Procedural Graph
@@ -2197,6 +2197,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 15 — Project 131: Node-Based Editor (`ProceduralNodeGraph`).
 - **Overall task status:** COMPLETED (118 / 136 projects completed, 86.8%).
 
+### Session ID: SESSION-31-12-2026-047
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 4 (28–35) Blender-Style UI Redesign
+- **Project name:** Blender-Style Editor Interface (`EditorUI`)
+- **Task assigned:** Redesign `EditorUI` to match Blender's workspace layout, colors, and ergonomics ("make the ui like blender").
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `ApplyBlenderTheme()`: neutral `#2E2E2E`/`#262626` charcoal, `#4772B3` Blender Blue accents, `#E87D0D` active orange highlights.
+  - Top bar `Add` menu + `Layout` / `Animation` / `Shading` / `Rendering` workspace tabs.
+  - Left/center 75% `3D Viewport` with vertical `T`-panel Tool Shelf (`Select`, `Move`, `Rotate`, `Scale`, `+`) + `Rendered`/`Cel`/`Cartoon`/`Voxel` shading pills, above `Timeline` with frame-numbered ruler and blue playhead bar.
+  - Right 25% split vertically: `Outliner` (top 38%) + tabbed `Properties` (`Object`, `Material`, `World`, `Render`, bottom 62%).
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`29/29` tests passed in 1.23s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `29/29` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 29`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Adopted Blender's 75/25 split (Viewport+Timeline left/center, Outliner+Tabbed Properties right) to maximize 3D viewport area on 1280x720 and 1920x1080 laptop screens.
+- **Next recommended task:** Track 15 — Project 131: Node-Based Editor (`ProceduralNodeGraph`).
+- **Overall task status:** COMPLETED (118 / 136 projects completed, 86.8%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2853,6 +2888,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Bugs fixed:** None.
 - **Remaining issues:** None for Project 120.
 - **Decisions made:** Built `AudioEnvelope` as a lightweight sorted-point curve evaluated directly inside `AudioMixer::MixToStereoWav` so offline mixdowns and dialogue ducking stay sample-accurate.
+- **Next recommended task:** Track 15 — Project 131: Node-Based Editor (`ProceduralNodeGraph`).
+- **Overall task status:** COMPLETED (118 / 136 projects completed, 86.8%).
+
+### Session ID: SESSION-31-12-2026-047
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 4 (28–35) Blender-Style UI Redesign
+- **Project name:** Blender-Style Editor Interface (`EditorUI`)
+- **Task assigned:** Redesign `EditorUI` to match Blender's workspace layout, colors, and ergonomics ("make the ui like blender").
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `ApplyBlenderTheme()`: neutral `#2E2E2E`/`#262626` charcoal, `#4772B3` Blender Blue accents, `#E87D0D` active orange highlights.
+  - Top bar `Add` menu + `Layout` / `Animation` / `Shading` / `Rendering` workspace tabs.
+  - Left/center 75% `3D Viewport` with vertical `T`-panel Tool Shelf (`Select`, `Move`, `Rotate`, `Scale`, `+`) + `Rendered`/`Cel`/`Cartoon`/`Voxel` shading pills, above `Timeline` with frame-numbered ruler and blue playhead bar.
+  - Right 25% split vertically: `Outliner` (top 38%) + tabbed `Properties` (`Object`, `Material`, `World`, `Render`, bottom 62%).
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`29/29` tests passed in 1.23s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `29/29` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 29`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Adopted Blender's 75/25 split (Viewport+Timeline left/center, Outliner+Tabbed Properties right) to maximize 3D viewport area on 1280x720 and 1920x1080 laptop screens.
 - **Next recommended task:** Track 15 — Project 131: Node-Based Editor (`ProceduralNodeGraph`).
 - **Overall task status:** COMPLETED (118 / 136 projects completed, 86.8%).
 
