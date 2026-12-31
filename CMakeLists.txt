@@ -152,6 +152,7 @@ target_link_libraries(FrameFlowProcedural
 # Assets module (Assimp 3D model importing)
 add_library(FrameFlowAssets STATIC
     src/Assets/ModelImporter.cpp
+    src/Assets/AssetCache.cpp
 )
 target_link_libraries(FrameFlowAssets
     PUBLIC
@@ -491,3 +492,15 @@ set_target_properties(FrameFlowWeatherSystemTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME WeatherSystemTests COMMAND FrameFlowWeatherSystemTests)
+
+add_executable(FrameFlowAssetCacheTests
+    tests/AssetCacheTests.cpp
+)
+target_link_libraries(FrameFlowAssetCacheTests
+    PRIVATE
+        FrameFlowAssets
+)
+set_target_properties(FrameFlowAssetCacheTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME AssetCacheTests COMMAND FrameFlowAssetCacheTests)
