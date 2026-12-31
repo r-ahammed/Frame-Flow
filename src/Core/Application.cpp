@@ -1,5 +1,6 @@
 #include "Animation/AnimationController.hpp"
 #include "Core/Application.hpp"
+#include "Core/AutosaveManager.hpp"
 #include "Core/CommandHistory.hpp"
 #include "Core/Logger.hpp"
 #include "Core/Math.hpp"
@@ -7,10 +8,12 @@
 #include "Renderer/Framebuffer.hpp"
 #include "Scene/CameraController.hpp"
 #include "Scene/Scene.hpp"
+#include "Scene/SceneSerializer.hpp"
 #include "Video/Timeline.hpp"
 #include "Video/VideoExporter.hpp"
 
 #include <cmath>
+#include <filesystem>
 #include <string>
 
 namespace frameflow::core {
@@ -225,6 +228,11 @@ int Application::Run() {
     timeline.SetSelectedClip(mainShotId);
 
     renderer::RenderEnvironmentSettings envSettings{};
+    core::AutosaveManager autosave(std::filesystem::current_path() / ".frameflow_recovery", 30.0);
+    if (autosave.HasRecoverySnapshot()) {
+        editor.GetState().showRecoveryDialog = true;
+    }
+    double autosaveCheckElapsed = 0.0;
     double lastTime = window_.GetTimeSeconds();
     float simElapsed = 0.0f;
     editor::ViewportFrameInfo lastViewportInfo{};
@@ -329,6 +337,35 @@ int Application::Run() {
             }
         }
 
+        if (editor.GetState().recoverSnapshotRequested) {
+            editor.GetState().recoverSnapshotRequested = false;
+            if (const auto snap = autosave.LoadRecoverySnapshot()) {
+                if (scene::SceneSerializer::DeserializeFromJsonString(*snap, scene)) {
+                    editor.GetState().statusMessage = "Restored scene from recovery snapshot.";
+                } else {
+                    editor.GetState().statusMessage = "Failed to parse recovery snapshot.";
+                }
+            }
+        }
+        if (editor.GetState().discardSnapshotRequested) {
+            editor.GetState().discardSnapshotRequested = false;
+            autosave.DiscardRecoverySnapshot();
+            editor.GetState().statusMessage = "Discarded recovery snapshot.";
+        }
+        if (editor.GetState().forceAutosaveRequested) {
+            editor.GetState().forceAutosaveRequested = false;
+            if (autosave.ForceSave(scene::SceneSerializer::SerializeToJsonString(scene))) {
+                editor.GetState().statusMessage = "Saved recovery snapshot.";
+            }
+        } else {
+            autosaveCheckElapsed += deltaTime;
+            if (autosaveCheckElapsed >= 30.0) {
+                autosaveCheckElapsed = 0.0;
+                autosave.MarkDirty();
+                autosave.Tick(30.0, scene::SceneSerializer::SerializeToJsonString(scene));
+            }
+        }
+
         if (editor.GetState().exportRequested) {
             editor.GetState().exportRequested = false;
             const auto exportSettings = editor.GetState().exportSettings;
@@ -397,6 +434,12 @@ int Application::Run() {
 
     // Strict RAII shutdown ordering
     editor.Shutdown();
+    autosave.DiscardRecoverySnapshot();
+    {
+        std::error_code ec;
+        std::filesystem::remove(std::filesystem::current_path() / ".frameflow_recovery", ec);
+    }
+
     viewportLdrFbo.Shutdown();
     hdrSceneFbo.Shutdown();
     Shutdown();

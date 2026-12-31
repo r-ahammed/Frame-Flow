@@ -153,7 +153,7 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Procedural World & Survival Story Generator (`FrameFlowProcedural`):** `WorldGenerator` builds vegetation, roads, buildings, city grids, and `SurvivalCamp` / `ForestBiome` / `AbandonedCity` / `DesertOutpost` presets.
 - **Minecraft Block Character & Animation Library (`FrameFlowProcedural`):** `BlockCharacterBuilder` spawns 6-part articulated character rigs + `WalkCycle`, `IdleWave`, `MineSwing`, and `SprintCycle` clips.
 - **GPU Skeletal Skinning, Render Queue & LRU Frame Cache:** `kSkinnedVertexShader` (`uBoneMatrices[64]`), FIFO `RenderQueue`, and memory-bounded `FrameCache` with dependency-hash invalidation.
-- **Crash Recovery & Particle Engine (`FrameFlowCore`, `FrameFlowRenderer`):** Atomic `AutosaveManager` recovery snapshots + preallocated RAII `ParticleSystem` (`Sparks`, `Smoke`, `Rain`, `Snow`, `Ash` presets).
+- **Crash Recovery & Particle Engine (`FrameFlowCore`, `FrameFlowRenderer`):** Atomic `AutosaveManager` wired into `Application` & `EditorUI` (30s autosave + startup Crash Recovery modal + clean exit cleanup) + preallocated RAII `ParticleSystem` (`Sparks`, `Smoke`, `Rain`, `Snow`, `Ash` presets).
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
@@ -164,12 +164,12 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Keyframe Animation Engine & Studio Dear ImGui Editor:** Studio dark theme, bottom status bar, Viewport style switcher, live Environment & Post-FX controls (Bloom, Fog, Exposure, Vignette), Hierarchy/Asset search filters, `File -> New From Template` presets, Timeline sub-ticks & tooltips, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Startup recovery dialog (`AutosaveManager` UI wiring) and visual timeline audio automation curves.
+- Dynamic `WeatherSystem` (rain/snow/storm lightning), `AssetCache` LRU budget manager, and visual timeline audio automation curves.
 
 ---
 
 ## J. Next Task
 
-**Track 15 — Project 135: Crash Recovery (Editor Wiring)**
+**Track 13 — Project 111: Weather System**
 
-Next, we will wire `AutosaveManager` into the main editor loop so FRAMEFLOW saves periodic recovery snapshots and prompts to restore unsaved scenes after a crash!
+Next, we will add `WeatherSystem` for dynamic rain, snow, storm lightning flashes, and fog/lighting modulation!

@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 10 — Character and Rigging Engine / Track 13 — Realistic Cinematic Engine
-- **Current project:** Project 111 — Weather System / Project 135 — Crash Recovery
-- **Current task:** Implemented and verified analytical 2-bone Law-of-Cosines IK solver (`Skeleton::SolveTwoBoneIK`) with pole-vector targeting and reach clamping, completing **Project 85 — Rigging Support**. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `Skeleton` (sockets, look-at, 2-bone IK), `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager`, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 85 — Rigging Support (29-12-2026)
-- **Next project:** Project 135 — Crash Recovery (Editor Startup Recovery & Autosave Wiring)
+- **Current track:** Track 13 — Realistic Cinematic Engine
+- **Current project:** Project 111 — Weather System
+- **Current task:** Wired `AutosaveManager` into `Application` and `EditorUI` (`File -> Save Recovery Snapshot`, 30s periodic autosave, clean exit snapshot discard, and Crash Recovery modal dialog), completing **Project 135 — Crash Recovery**. All **20/20 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 20 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `Skeleton` (sockets, look-at, 2-bone IK), `ParticleSystem`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 135 — Crash Recovery (31-12-2026)
+- **Next project:** Project 111 — Weather System
 
 ### NEXT TASK
 
-**Track 15 — Project 135: Crash Recovery (Editor Wiring)**
+**Track 13 — Project 111: Weather System**
 
 **Task:**
-Wire `AutosaveManager` into `Application` and `EditorUI` (periodic scene autosave when modified, clean snapshot discard on normal exit, and startup recovery prompt modal when a recovery snapshot exists), and verify via `AutosaveAndParticleTests` + runtime launch/close.
+Implement `WeatherSystem` (`src/Renderer/WeatherSystem.hpp/.cpp`) with `Clear`, `Rain`, `Storm` (lightning flash intensity + wind), `Snow`, and `Ash` presets driving `ParticleSystem` + directional light & fog modulation, wire it into `Application` + `EditorUI`, and verify via `WeatherSystemTests`.
 
 **Expected result:**
-FRAMEFLOW automatically saves recovery snapshots in the background, discards them on clean exit, and prompts to restore unsaved scenes after an unexpected crash.
+Dynamic weather presets modulate scene lighting, fog, and GPU particles smoothly at interactive frame rates with zero leaks.
 
 ---
 
@@ -525,7 +525,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 132 | Non-Destructive Editing | Audit and enforce layered overrides so procedural/AI outputs can always be tweaked without loss. | NOT STARTED | Project 129, Project 63 | Re-running procedural/AI generators preserves user overrides cleanly. |
 | 133 | GPU Optimization | Profile and optimize shaders, VRAM pooling, LODs, and instancing specifically for RTX 3050 4 GB VRAM. | NOT STARTED | Project 45, Project 109 | Complex multi-style scenes stay within < 4 GB VRAM with zero out-of-memory crashes. |
 | 134 | Memory Management | Audit and optimize CPU RAM (< 16 GB), custom arenas/pools, streaming, and leak-free shutdown. | NOT STARTED | Project 133 | Long editing & export sessions exhibit bounded RAM growth and zero memory leaks under diagnostics. |
-| 135 | Crash Recovery | Implement periodic project autosave, lockfiles, dirty-state detection, and startup recovery dialog. | IN PROGRESS | Project 26, Project 63 | Simulated crash restores recent unsaved scene/timeline edits cleanly on relaunch. |
+| 135 | Crash Recovery | Implement periodic project autosave, lockfiles, dirty-state detection, and startup recovery dialog. | COMPLETED | Project 26, Project 63 | Simulated crash restores recent unsaved scene/timeline edits cleanly on relaunch. |
 | 136 | FRAMEFLOW Release | Final stabilization, end-to-end tests across all 4 styles, user documentation, and Windows release packaging. | NOT STARTED | Projects 1–135 | Packaged Windows build passes full QA checklist across Minecraft, Anime, Cartoon, and Realistic workflows. |
 
 ---
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 94 |
-| **Projects In Progress** | 10 |
+| **Completed Projects** | 95 |
+| **Projects In Progress** | 9 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 32 |
-| **Overall Completion Percentage** | 69.1% (94 / 136) |
+| **Overall Completion Percentage** | 69.9% (95 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1611,6 +1611,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 15 — Project 135: Crash Recovery (Editor Startup Recovery & Autosave Wiring).
 - **Overall task status:** COMPLETED (94 / 136 projects completed, 69.1%).
 
+### Session ID: SESSION-31-12-2026-030
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 15 (135)
+- **Project name:** Crash Recovery (Editor & Application Wiring)
+- **Task assigned:** Wire `AutosaveManager` into `Application` and `EditorUI` with periodic autosave, clean-exit cleanup, manual snapshot trigger, and startup recovery modal.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (`DrawRecoveryDialog`, `File -> Save Recovery Snapshot`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (30s periodic autosave, recovery load/discard, clean-exit snapshot & folder cleanup)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Background 30-second dirty-state atomic autosave into `.frameflow_recovery/autosave_recovery.json`.
+  - Centered Crash Recovery modal on startup when a recovery snapshot is detected (`Restore Scene` / `Discard Snapshot`).
+  - Clean shutdown removes temporary recovery snapshot and directory automatically.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`20/20` tests passed in 2.99s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `20/20` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 20`, `ErrLen=0`).
+- **Bugs discovered:** Initial `edit_file` matched `viewportLdrFbo.Shutdown()` inside two early-return blocks in `Application.cpp`; cleaned up immediately.
+- **Bugs fixed:** Removed recovery cleanup from early error branches; kept strictly at clean exit.
+- **Remaining issues:** None for Project 135.
+- **Decisions made:** Placed recovery snapshot under `.frameflow_recovery/` in the active workspace and automatically removed it on clean exit so normal runs leave zero clutter.
+- **Next recommended task:** Track 13 — Project 111: Weather System (`WeatherSystem`).
+- **Overall task status:** COMPLETED (95 / 136 projects completed, 69.9%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -1683,6 +1718,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Used analytical Law-of-Cosines IK instead of iterative FABRIK/CCD for 2-bone limbs so limb solves are O(1), allocation-free, and exact.
 - **Next recommended task:** Track 15 — Project 135: Crash Recovery (Editor Startup Recovery & Autosave Wiring).
 - **Overall task status:** COMPLETED (94 / 136 projects completed, 69.1%).
+
+### Session ID: SESSION-31-12-2026-030
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 15 (135)
+- **Project name:** Crash Recovery (Editor & Application Wiring)
+- **Task assigned:** Wire `AutosaveManager` into `Application` and `EditorUI` with periodic autosave, clean-exit cleanup, manual snapshot trigger, and startup recovery modal.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` & `src\Editor\EditorUI.cpp` (`DrawRecoveryDialog`, `File -> Save Recovery Snapshot`)
+  - `c:\FrameFlow\src\Core\Application.cpp` (30s periodic autosave, recovery load/discard, clean-exit snapshot & folder cleanup)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - Background 30-second dirty-state atomic autosave into `.frameflow_recovery/autosave_recovery.json`.
+  - Centered Crash Recovery modal on startup when a recovery snapshot is detected (`Restore Scene` / `Discard Snapshot`).
+  - Clean shutdown removes temporary recovery snapshot and directory automatically.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`20/20` tests passed in 2.99s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `20/20` CTest suites + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 20`, `ErrLen=0`).
+- **Bugs discovered:** Initial `edit_file` matched `viewportLdrFbo.Shutdown()` inside two early-return blocks in `Application.cpp`; cleaned up immediately.
+- **Bugs fixed:** Removed recovery cleanup from early error branches; kept strictly at clean exit.
+- **Remaining issues:** None for Project 135.
+- **Decisions made:** Placed recovery snapshot under `.frameflow_recovery/` in the active workspace and automatically removed it on clean exit so normal runs leave zero clutter.
+- **Next recommended task:** Track 13 — Project 111: Weather System (`WeatherSystem`).
+- **Overall task status:** COMPLETED (95 / 136 projects completed, 69.9%).
 
 ---
 

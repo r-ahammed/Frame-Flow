@@ -237,6 +237,10 @@ ViewportFrameInfo EditorUI::Draw(
         DrawExportDialog();
     }
 
+    if (state_.showRecoveryDialog) {
+        DrawRecoveryDialog();
+    }
+
     DrawStatusBar(scene, timeline, deltaTime);
     state_.resetLayoutRequested = false;
     return viewportInfo;
@@ -318,6 +322,9 @@ void EditorUI::DrawMenuBar(
             } else {
                 state_.statusMessage = "Failed to load " + state_.sceneFilePath;
             }
+        }
+        if (ImGui::MenuItem("Save Recovery Snapshot")) {
+            state_.forceAutosaveRequested = true;
         }
         ImGui::Separator();
         if (ImGui::MenuItem("Exit")) {
@@ -700,6 +707,35 @@ void EditorUI::DrawExportDialog() {
     ImGui::SameLine();
     if (ImGui::Button("Cancel")) {
         state_.showExportDialog = false;
+    }
+
+    ImGui::End();
+}
+
+void EditorUI::DrawRecoveryDialog() {
+    const ImGuiViewport* vp = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(
+        ImVec2(vp->WorkPos.x + vp->WorkSize.x * 0.5f, vp->WorkPos.y + vp->WorkSize.y * 0.5f),
+        ImGuiCond_Appearing,
+        ImVec2(0.5f, 0.5f)
+    );
+    if (!ImGui::Begin("Crash Recovery", &state_.showRecoveryDialog, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
+        ImGui::End();
+        return;
+    }
+
+    ImGui::TextColored(ImVec4(1.0f, 0.80f, 0.30f, 1.0f), "Recovery Snapshot Found");
+    ImGui::TextWrapped("An unsaved FRAMEFLOW autosave snapshot was detected from a previous session.");
+    ImGui::Spacing();
+
+    if (ImGui::Button("Restore Scene")) {
+        state_.recoverSnapshotRequested = true;
+        state_.showRecoveryDialog = false;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Discard Snapshot")) {
+        state_.discardSnapshotRequested = true;
+        state_.showRecoveryDialog = false;
     }
 
     ImGui::End();

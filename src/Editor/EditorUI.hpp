@@ -36,6 +36,10 @@ struct EditorState {
     bool showViewportPanel = true;
     bool showExportDialog = false;
     bool exportRequested = false;
+    bool showRecoveryDialog = false;
+    bool recoverSnapshotRequested = false;
+    bool discardSnapshotRequested = false;
+    bool forceAutosaveRequested = false;
     bool requestExit = false;
     bool resetLayoutRequested = false;
 
@@ -90,6 +94,7 @@ private:
     void DrawInspectorPanel(scene::Scene& scene);
     void DrawAssetBrowserPanel(scene::Scene& scene);
     void DrawExportDialog();
+    void DrawRecoveryDialog();
     void DrawTimelinePanel(video::Timeline& timeline, animation::AnimationController* animController, core::CommandHistory* history);
     void DrawStatusBar(const scene::Scene& scene, const video::Timeline* timeline, float deltaTime);
     ViewportFrameInfo DrawViewportPanel(
