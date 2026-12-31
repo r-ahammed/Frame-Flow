@@ -613,3 +613,16 @@ set_target_properties(FrameFlowNodeGraphTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME NodeGraphTests COMMAND FrameFlowNodeGraphTests)
+
+add_executable(FrameFlowStoryProductionTests
+    tests/StoryProductionTests.cpp
+)
+target_link_libraries(FrameFlowStoryProductionTests
+    PRIVATE
+        FrameFlowAI
+        FrameFlowAudio
+)
+set_target_properties(FrameFlowStoryProductionTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME StoryProductionTests COMMAND FrameFlowStoryProductionTests)

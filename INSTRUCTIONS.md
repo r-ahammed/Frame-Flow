@@ -157,19 +157,19 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
-- **Node-Based Procedural Graph (`FrameFlowProcedural`):** `ProceduralNodeGraph` cycle-checked DAG (`ConstantFloat`, `SeedNoise2D`, `Add`, `Multiply`, `Clamp01`, `TerrainHeightOutput`) (`30/30` CTest suites passing).
+- **End-to-End Story Production (`StoryProductionTests`):** Verified full Minecraft Survival & Realistic Zombie Apocalypse story generation, non-destructive JSON round-trip, `DependencyGraph` selective regeneration, audio ducking mixdown, camera rigs, weather, and debris physics (`31/31` CTest suites passing).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, `3D Viewport` with `T`-panel Tool Shelf + shading pills, right-split `Outliner` + tabbed `Properties` (`Object`, `Material`, `World`, `Render`), `Timeline` with blue playhead, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- End-to-end non-destructive story production integration test (`StoryProductionTests`).
+- Anime Material tuning (`Project 102`) and Release build packaging (`Project 136`).
 
 ---
 
 ## J. Next Task
 
-**Track 11, 13 & 15 — Project 99, 116 & 132: Non-Destructive Story Production Pipeline**
+**Track 12 — Project 102: Anime Material System**
 
-Next, we will verify the complete story-to-editable-scene-to-export pipeline end-to-end in CTest!
+Next, we will add tunable Anime Cel shadow tint and rim highlight controls to `Properties -> Material`!

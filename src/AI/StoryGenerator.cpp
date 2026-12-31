@@ -141,15 +141,25 @@ void StoryGenerator::BuildEditableProjectFromPlan(
     }
 
     procedural::EnvironmentPreset envPreset = procedural::EnvironmentPreset::SurvivalCamp;
+    std::string lowerPrompt = plan.prompt;
+    std::transform(lowerPrompt.begin(), lowerPrompt.end(), lowerPrompt.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
     switch (plan.primaryStyle) {
         case renderer::VisualStyle::MinecraftVoxel:
             envPreset = procedural::EnvironmentPreset::SurvivalCamp;
             break;
         case renderer::VisualStyle::RealisticLit:
-            envPreset = procedural::EnvironmentPreset::AbandonedCity;
+            envPreset = (lowerPrompt.find("zombie") != std::string::npos ||
+                         lowerPrompt.find("apocalypse") != std::string::npos)
+                ? procedural::EnvironmentPreset::ZombieApocalypseStreet
+                : procedural::EnvironmentPreset::AbandonedCity;
             break;
         case renderer::VisualStyle::AnimeCel:
-            envPreset = procedural::EnvironmentPreset::DesertOutpost;
+            envPreset = (lowerPrompt.find("shrine") != std::string::npos ||
+                         lowerPrompt.find("sakura") != std::string::npos ||
+                         lowerPrompt.find("blossom") != std::string::npos)
+                ? procedural::EnvironmentPreset::CherryBlossomShrine
+                : procedural::EnvironmentPreset::DesertOutpost;
             break;
         case renderer::VisualStyle::Cartoon3D:
             envPreset = procedural::EnvironmentPreset::ForestBiome;
