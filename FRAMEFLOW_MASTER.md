@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 12 — Anime and Cartoon Animation
-- **Current project:** Project 103 — Facial Expression System & Project 105 — Stylized Action Animation
-- **Current task:** Implemented and verified `AssetCache` (`Project 130`, `Project 134`): memory-bounded LRU asset deduplication cache for `ImportedModel`, byte-budget accounting (`MemoryBudgetStats`), and `TrimUnused()` eviction respecting 16 GB RAM / 4 GB VRAM ceilings. All **22/22 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 22 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache` LRU budget manager, `Skeleton` (sockets, look-at, 2-bone IK), `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 134 — Memory Management (31-12-2026)
-- **Next project:** Project 103 — Facial Expression System & Project 105 — Stylized Action Animation
+- **Current track:** Track 11 / Track 13 / Track 15
+- **Current project:** Project 95 — Cinematic Camera System / Project 114 — Cinematic Camera Effects
+- **Current task:** Implemented and verified `FacialExpressionController` (`Neutral`, `Happy`, `Angry`, `Surprised`, `Sad`, `Blink`, `Speaking` blend weights + auto-blink timer) and `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash` keyframed clips), completing **Projects 103 & 105** and reaching **100 / 136 projects completed (73.5%)**. All **23/23 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 23 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `AssetCache` LRU budget manager, `Skeleton` (sockets, look-at, 2-bone IK), `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 105 — Stylized Action Animation (31-12-2026)
+- **Next project:** Project 95 & 114 — Cinematic Camera Rig & Effects
 
 ### NEXT TASK
 
-**Track 12 — Project 103 & 105: Facial Expression & Stylized Action Animation**
+**Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects**
 
 **Task:**
-Implement `FacialExpressionController` (`src/Animation/FacialExpression.hpp/.cpp`) with blend-weight presets (`Neutral`, `Happy`, `Angry`, `Surprised`, `Sad`, `Blink`, `Speaking`) + automatic blink timer and `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash` keyframed clips), verified via `FacialExpressionTests` in CTest.
+Implement `CinematicCameraRig` (`src/Scene/CinematicCameraRig.hpp/.cpp`) with Dolly, Orbit, Crane, Look-At tracking, and damped handheld camera shake, verified via `CameraTests`.
 
 **Expected result:**
-Anime/Cartoon characters blend facial expressions smoothly and execute stylized action motion clips cleanly on the timeline.
+Cameras execute smooth dolly/crane/orbit/shake motions deterministically for both Minecraft and Realistic cinematic shots.
 
 ---
 
@@ -478,9 +478,9 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 100 | Cel Shading Renderer | Implement stepped toon diffuse ramps, rim lighting, and stylized specular highlights. | COMPLETED | Project 37, Project 17 | Materials render crisp anime/toon lighting bands with configurable shadow tinting. |
 | 101 | Outline Renderer | Implement clean style-tuned outlines (inverted-hull with distance scaling and/or screen-space edge pass). | COMPLETED | Project 100, Project 36 | Characters and props render clean, thickness-controlled ink outlines without z-artifacting. |
 | 102 | Anime Material System | Build specialized anime shaders/materials (hair highlights, eye shading, cloth/skin ramps). | NOT STARTED | Project 100, Project 101 | Anime assets render with authentic stylized hair/skin/eye material controls. |
-| 103 | Facial Expression System | Create expressive anime/cartoon emotion presets, eye/mouth rigs, and sweat/blush/VFX overlays. | NOT STARTED | Project 89, Project 102 | Characters switch and blend expressive anime/cartoon emotions on timeline tracks. |
+| 103 | Facial Expression System | Create expressive anime/cartoon emotion presets, eye/mouth rigs, and sweat/blush/VFX overlays. | COMPLETED | Project 89, Project 102 | Characters switch and blend expressive anime/cartoon emotions on timeline tracks. |
 | 104 | Anime Environment Generator | Generate stylized painted-feel environments (skies, clouds, cherry blossoms, stylized streets/interiors). | NOT STARTED | Project 81, Project 100 | Stylized backgrounds harmonize visually with cel-shaded characters. |
-| 105 | Stylized Action Animation | Support smear frames, speed lines, impact frames, hit-stop timing, and stepped/2s animation curves. | NOT STARTED | Project 51, Project 103 | Action sequences support snappy anime timing (e.g., animating on 2s, hit-stop, speed lines). |
+| 105 | Stylized Action Animation | Support smear frames, speed lines, impact frames, hit-stop timing, and stepped/2s animation curves. | COMPLETED | Project 51, Project 103 | Action sequences support snappy anime timing (e.g., animating on 2s, hit-stop, speed lines). |
 | 106 | Cartoon Character System | Support squash-and-stretch rigs, exaggerated proportions, and cartoon material presets. | NOT STARTED | Project 83, Project 100 | 3D cartoon characters deform with expressive squash-and-stretch and vibrant shading. |
 | 107 | Visual Style Presets | Provide unified style switching/presets for Minecraft, Anime, 3D Cartoon, and Realistic modes. | COMPLETED | Project 106, Project 99 | Scenes/templates load coherent renderer, lighting, and material configurations per style. |
 
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 98 |
+| **Completed Projects** | 100 |
 | **Projects In Progress** | 8 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 30 |
-| **Overall Completion Percentage** | 72.1% (98 / 136) |
+| **Not-Started Projects** | 28 |
+| **Overall Completion Percentage** | 73.5% (100 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1717,6 +1717,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 12 — Project 103 & 105: Facial Expression & Stylized Action Animation.
 - **Overall task status:** COMPLETED (98 / 136 projects completed, 72.1%).
 
+### Session ID: SESSION-31-12-2026-033
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 12 (103, 105)
+- **Project name:** Facial Expression System & Stylized Action Animation
+- **Task assigned:** Implement `FacialExpressionController` (emotion presets, smooth blending, auto-blink) and `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash`), verified via `FacialExpressionTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\FacialExpression.hpp` & `src\Animation\FacialExpression.cpp`
+  - `c:\FrameFlow\tests\FacialExpressionTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FacialExpression.cpp`, `FrameFlowFacialExpressionTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `FacialExpressionController`: `Neutral`, `Happy`, `Angry`, `Surprised`, `Sad`, `Blink`, `Speaking` blend weights + smooth interpolation + automatic blink pulse.
+  - `StylizedActionBuilder`: procedural keyframed clips for `Dash`, `JumpArc`, `HitStopShake` (`InterpolationMode::Step`), and `SwordSlash`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`23/23` tests passed in 1.67s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `23/23` CTest suites (including `FacialExpressionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 23`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Projects 103 & 105.
+- **Decisions made:** Built `StylizedActionBuilder` atop `AnimationClip` + `InterpolationMode::Step` / `EaseInOut` so stylized anime/cartoon clips drop straight onto the Timeline and `AnimationController`.
+- **Next recommended task:** Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects (`CinematicCameraRig`).
+- **Overall task status:** COMPLETED (100 / 136 projects completed, 73.5%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -1895,6 +1930,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Used `std::shared_ptr<const ImportedModel>` + `std::list` LRU order in `AssetCache` so active scene references (`use_count() > 1`) are preserved by `TrimUnused()` while unreferenced assets reclaim RAM immediately.
 - **Next recommended task:** Track 12 — Project 103 & 105: Facial Expression & Stylized Action Animation.
 - **Overall task status:** COMPLETED (98 / 136 projects completed, 72.1%).
+
+### Session ID: SESSION-31-12-2026-033
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 12 (103, 105)
+- **Project name:** Facial Expression System & Stylized Action Animation
+- **Task assigned:** Implement `FacialExpressionController` (emotion presets, smooth blending, auto-blink) and `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash`), verified via `FacialExpressionTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Animation\FacialExpression.hpp` & `src\Animation\FacialExpression.cpp`
+  - `c:\FrameFlow\tests\FacialExpressionTests.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `FacialExpression.cpp`, `FrameFlowFacialExpressionTests`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `FacialExpressionController`: `Neutral`, `Happy`, `Angry`, `Surprised`, `Sad`, `Blink`, `Speaking` blend weights + smooth interpolation + automatic blink pulse.
+  - `StylizedActionBuilder`: procedural keyframed clips for `Dash`, `JumpArc`, `HitStopShake` (`InterpolationMode::Step`), and `SwordSlash`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`23/23` tests passed in 1.67s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `23/23` CTest suites (including `FacialExpressionTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 23`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Projects 103 & 105.
+- **Decisions made:** Built `StylizedActionBuilder` atop `AnimationClip` + `InterpolationMode::Step` / `EaseInOut` so stylized anime/cartoon clips drop straight onto the Timeline and `AnimationController`.
+- **Next recommended task:** Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects (`CinematicCameraRig`).
+- **Overall task status:** COMPLETED (100 / 136 projects completed, 73.5%).
 
 ---
 

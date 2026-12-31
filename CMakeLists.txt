@@ -115,6 +115,7 @@ add_library(FrameFlowAnimation STATIC
     src/Animation/Animation.cpp
     src/Animation/AnimationController.cpp
     src/Animation/Skeleton.cpp
+    src/Animation/FacialExpression.cpp
 )
 target_link_libraries(FrameFlowAnimation
     PUBLIC
@@ -504,3 +505,15 @@ set_target_properties(FrameFlowAssetCacheTests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 add_test(NAME AssetCacheTests COMMAND FrameFlowAssetCacheTests)
+
+add_executable(FrameFlowFacialExpressionTests
+    tests/FacialExpressionTests.cpp
+)
+target_link_libraries(FrameFlowFacialExpressionTests
+    PRIVATE
+        FrameFlowAnimation
+)
+set_target_properties(FrameFlowFacialExpressionTests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+add_test(NAME FacialExpressionTests COMMAND FrameFlowFacialExpressionTests)

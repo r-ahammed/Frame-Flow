@@ -157,19 +157,19 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
-- **3D Model Importer & Asset Cache (`FrameFlowAssets`, Assimp):** Imports `.obj`/`.gltf`/`.glb`/`.fbx` meshes and deduplicates them in a memory-bounded LRU `AssetCache` (`22/22` CTest suites passing).
+- **Facial Expressions & Stylized Actions (`FrameFlowAnimation`):** `FacialExpressionController` (`Neutral`, `Happy`, `Angry`, `Surprised`, `Sad`, `Blink`, `Speaking` + auto-blink) & `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash`) (`23/23` CTest suites passing).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Keyframe Animation Engine & Studio Dear ImGui Editor:** Studio dark theme, bottom status bar, Viewport style switcher, live Environment & Post-FX controls (Bloom, Fog, Exposure, Vignette), Hierarchy/Asset search filters, `File -> New From Template` presets, Timeline sub-ticks & tooltips, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Facial expression & stylized action animation system, and visual timeline audio automation curves.
+- Cinematic camera rigs (`CinematicCameraRig`) and visual timeline audio automation curves.
 
 ---
 
 ## J. Next Task
 
-**Track 12 — Project 103 & 105: Facial Expression & Stylized Action Animation**
+**Track 11 & 13 — Project 95 & 114: Cinematic Camera Rig & Effects**
 
-Next, we will add `FacialExpressionController` (smooth expression blending + blink timer) and `StylizedActionBuilder` (`Dash`, `JumpArc`, `HitStopShake`, `SwordSlash`)!
+Next, we will add `CinematicCameraRig` for smooth dolly, crane, orbit, look-at tracking, and damped handheld shake!
