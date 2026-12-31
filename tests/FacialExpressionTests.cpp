@@ -39,6 +39,18 @@ int main() {
         assert(hero->transform.GetPosition().y > 1.5f);
     }
 
+    // 3. FacialAnimationTrack timeline lip-sync & emotion evaluation
+    {
+        FacialAnimationTrack faceTrack;
+        faceTrack.AddKeyframe(0.0f, ExpressionPreset::Happy);
+        faceTrack.AddDialogueWindow(1.0f, 2.5f, ExpressionPreset::Speaking);
+
+        assert(faceTrack.EvaluateAt(0.5f).mouthSmile > 0.8f);
+        const auto speechWeights = faceTrack.EvaluateAt(1.25f, 6.0f);
+        assert(speechWeights.mouthOpen >= 0.15f);
+        assert(faceTrack.EvaluateAt(3.0f).mouthOpen < 0.05f);
+    }
+
     std::cout << "[PASS] FacialExpressionTests passed." << std::endl;
     return 0;
 }

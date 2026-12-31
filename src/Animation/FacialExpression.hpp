@@ -54,6 +54,26 @@ private:
     float blinkPulse_ = 0.0f;
 };
 
+struct FacialKeyframe {
+    float timeSeconds = 0.0f;
+    ExpressionPreset preset = ExpressionPreset::Neutral;
+};
+
+/**
+ * @brief Timed facial expression & dialogue lip-sync track for timeline scrubbing.
+ */
+class FacialAnimationTrack {
+public:
+    void AddKeyframe(float timeSeconds, ExpressionPreset preset);
+    void AddDialogueWindow(float startSeconds, float endSeconds, ExpressionPreset emotionDuringSpeech = ExpressionPreset::Speaking);
+    FacialBlendWeights EvaluateAt(float timeSeconds, float syllableHz = 6.0f) const;
+    const std::vector<FacialKeyframe>& GetKeyframes() const noexcept { return keyframes_; }
+    void Clear() { keyframes_.clear(); }
+
+private:
+    std::vector<FacialKeyframe> keyframes_;
+};
+
 enum class StylizedActionType {
     Dash = 0,
     JumpArc,

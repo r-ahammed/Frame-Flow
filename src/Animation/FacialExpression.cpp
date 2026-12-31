@@ -136,4 +136,51 @@ AnimationClip StylizedActionBuilder::BuildActionClip(
     return clip;
 }
 
+void FacialAnimationTrack::AddKeyframe(float timeSeconds, ExpressionPreset preset) {
+    for (auto& kf : keyframes_) {
+        if (std::fabs(kf.timeSeconds - timeSeconds) <= 1e-4f) {
+            kf.preset = preset;
+            return;
+        }
+    }
+    keyframes_.push_back({timeSeconds, preset});
+    std::sort(keyframes_.begin(), keyframes_.end(), [](const FacialKeyframe& a, const FacialKeyframe& b) {
+        return a.timeSeconds < b.timeSeconds;
+    });
+}
+
+void FacialAnimationTrack::AddDialogueWindow(
+    float startSeconds,
+    float endSeconds,
+    ExpressionPreset emotionDuringSpeech
+) {
+    if (endSeconds <= startSeconds) {
+        return;
+    }
+    AddKeyframe(startSeconds, emotionDuringSpeech);
+    AddKeyframe(endSeconds, ExpressionPreset::Neutral);
+}
+
+FacialBlendWeights FacialAnimationTrack::EvaluateAt(float timeSeconds, float syllableHz) const {
+    if (keyframes_.empty()) {
+        return FacialExpressionController::WeightsForPreset(ExpressionPreset::Neutral);
+    }
+
+    ExpressionPreset active = keyframes_.front().preset;
+    for (const auto& kf : keyframes_) {
+        if (timeSeconds >= kf.timeSeconds) {
+            active = kf.preset;
+        } else {
+            break;
+        }
+    }
+
+    FacialBlendWeights w = FacialExpressionController::WeightsForPreset(active);
+    if (active == ExpressionPreset::Speaking) {
+        const float pulse = std::fabs(std::sin(timeSeconds * math::kPi * std::max(1.0f, syllableHz)));
+        w.mouthOpen = std::clamp(0.15f + 0.75f * pulse, 0.0f, 1.0f);
+    }
+    return w;
+}
+
 }  // namespace frameflow::animation
