@@ -37,4 +37,29 @@ float AnimationClip::GetDuration() const {
     return maxDur;
 }
 
+AnimationClip AnimationClip::RetargetByPartName(
+    const std::unordered_map<std::string, scene::ObjectId>& targetObjectsByPartName,
+    float positionScale,
+    const std::string& newClipName
+) const {
+    AnimationClip out(newClipName.empty() ? (name_ + "_Retargeted") : newClipName);
+    for (const auto& src : tracks_) {
+        const auto it = targetObjectsByPartName.find(src.targetName);
+        if (it == targetObjectsByPartName.end() || it->second == scene::kInvalidObjectId) {
+            continue;
+        }
+        auto& dst = out.AddTrack(it->second, src.targetName);
+        for (const auto& kf : src.positionChannel.GetKeyframes()) {
+            dst.positionChannel.SetKeyframe(kf.time, kf.value * positionScale, kf.interpolation);
+        }
+        for (const auto& kf : src.rotationChannel.GetKeyframes()) {
+            dst.rotationChannel.SetKeyframe(kf.time, kf.value, kf.interpolation);
+        }
+        for (const auto& kf : src.scaleChannel.GetKeyframes()) {
+            dst.scaleChannel.SetKeyframe(kf.time, kf.value, kf.interpolation);
+        }
+    }
+    return out;
+}
+
 }  // namespace frameflow::animation

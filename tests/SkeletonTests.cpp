@@ -1,3 +1,4 @@
+#include "Animation/Animation.hpp"
 #include "Animation/Skeleton.hpp"
 
 #include <iostream>
@@ -46,6 +47,22 @@ int main() {
     const Vec4 armWorldPos = globals[1] * Vec4(0.0f, 0.0f, 0.0f, 1.0f);
     Expect(NearlyEqual(armWorldPos, Vec4(0.0f, 2.0f, 0.0f, 1.0f), 1e-4f),
            "Rotating Root +90 deg Z lifts Arm from (1,1,0) to (0,2,0)");
+
+    // Animation Retargeting by part name
+    AnimationClip srcClip("Walk");
+    auto& leftArm = srcClip.AddTrack(10, "LeftArm");
+    leftArm.positionChannel.SetKeyframe(0.0f, Vec3(0.0f, 1.0f, 0.0f));
+    leftArm.rotationChannel.SetKeyframe(0.5f, QuatFromAxisAngle(Vec3(1.0f, 0.0f, 0.0f), Radians(45.0f)));
+
+    const std::unordered_map<std::string, frameflow::scene::ObjectId> targetMap = {
+        {"LeftArm", 99}
+    };
+    const AnimationClip retargeted = srcClip.RetargetByPartName(targetMap, 1.5f, "CartoonWalk");
+    Expect(retargeted.GetName() == "CartoonWalk", "Retargeted clip preserves custom name");
+    Expect(retargeted.GetTracks().size() == 1 && retargeted.GetTracks()[0].targetObjectId == 99,
+           "Retargeted track maps LeftArm to target ObjectId 99");
+    Expect(NearlyEqual(retargeted.GetTracks()[0].positionChannel.Evaluate(0.0f, Vec3(0.0f)), Vec3(0.0f, 1.5f, 0.0f), 1e-4f),
+           "Retargeted position keyframes scale by positionScale");
 
     if (gFailures > 0) {
         std::cerr << "[SkeletonTests] " << gFailures << " assertion(s) failed.\n";

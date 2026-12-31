@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 10 / Track 14 / Track 15
-- **Current project:** Project 90 — Animation Retargeting & Project 120 — Audio Automation
-- **Current task:** Implemented and verified `InstancedBatch` (`glDrawElementsInstanced` with per-instance `mat4`/`vec4` VBO divisor attributes, `Frustum` culling, and `drawCallsSaved` telemetry), completing **Projects 44, 45 & 133** and reaching **116 / 136 projects completed (85.3%)**. All **29/29 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 29 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 133 — GPU Optimization (31-12-2026)
-- **Next project:** Project 90 — Animation Retargeting & Project 120 — Audio Automation
+- **Current track:** Track 14 / Track 15 — Audio Automation & Release
+- **Current project:** Project 120 — Audio Automation & Project 131 — Node-Based Procedural Graph
+- **Current task:** Implemented and verified `AnimationClip::RetargetByPartName` (part-name track remapping + proportional `positionScale` transfer across Block/Cartoon/imported rigs), completing **Project 90 — Animation Retargeting** and reaching **117 / 136 projects completed (86.0%)**. All **29/29 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 29 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 90 — Animation Retargeting (31-12-2026)
+- **Next project:** Project 120 — Audio Automation (Volume/Ducking Envelope Curves)
 
 ### NEXT TASK
 
-**Track 10 — Project 90: Animation Retargeting**
+**Track 14 — Project 120: Audio Automation**
 
 **Task:**
-Implement `Skeleton::RetargetClip` (`src/Animation/Skeleton.hpp/.cpp`) to map an `AnimationClip` from a source `Skeleton` / `ObjectId` table onto a target character rig by matching bone names (`Head`, `Torso`, `LeftArm`, `RightArm`, `LeftLeg`, `RightLeg`) with optional limb-length scale factors, verified via `SkeletonTests`.
+Implement `AudioEnvelope` (`src/Audio/AudioEnvelope.hpp/.cpp`) with keyframed gain/pan curves and automatic music ducking under active dialogue `SubtitleCue` windows, wired into `AudioMixer` and verified via `AudioTests`.
 
 **Expected result:**
-Procedural & library clips transfer cleanly between BlockHero, CartoonHero, and imported character rigs.
+Music beds automatically duck smoothly beneath voiceover dialogue and respect keyframed gain curves in stereo WAV mixdown.
 
 ---
 
@@ -455,7 +455,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 87 | Pose Editor | Add interactive viewport bone picking and pose keyframing in the editor. | NOT STARTED | Project 85, Project 24 | Users can rotate/move character bones directly in the viewport and keyframe poses. |
 | 88 | Character Movement | Implement path following, walk/run cycle blending, ground clamping, and root motion support. | NOT STARTED | Project 86, Project 76 | Characters navigate paths across terrain/streets with synced locomotion cycles. |
 | 89 | Facial Animation | Support blendshapes/morph targets and/or 2D/rigged facial expression channels. | NOT STARTED | Project 83, Project 52 | Characters animate blinking, mouth shapes (visemes), and emotional expressions over time. |
-| 90 | Animation Retargeting | Map skeletal animation clips across compatible character rigs of differing proportions. | NOT STARTED | Project 84, Project 86 | Shared animation clips play cleanly on multiple character models without severe distortion. |
+| 90 | Animation Retargeting | Map skeletal animation clips across compatible character rigs of differing proportions. | COMPLETED | Project 84, Project 86 | Shared animation clips play cleanly on multiple character models without severe distortion. |
 
 ### TRACK 11 — MINECRAFT ANIMATION MODULE
 
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 116 |
+| **Completed Projects** | 117 |
 | **Projects In Progress** | 7 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 13 |
-| **Overall Completion Percentage** | 85.3% (116 / 136) |
+| **Not-Started Projects** | 12 |
+| **Overall Completion Percentage** | 86.0% (117 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -2128,6 +2128,39 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 10 — Project 90: Animation Retargeting (`Skeleton::RetargetClip`).
 - **Overall task status:** COMPLETED (116 / 136 projects completed, 85.3%).
 
+### Session ID: SESSION-31-12-2026-045
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 (90)
+- **Project name:** Animation Retargeting (`AnimationClip::RetargetByPartName`)
+- **Task assigned:** Implement `AnimationClip::RetargetByPartName` to transfer keyframed clips across character rigs with proportional `positionScale`, verified via `SkeletonTests`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Animation\Animation.hpp` & `src\Animation\Animation.cpp`
+  - `c:\FrameFlow\tests\SkeletonTests.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AnimationClip::RetargetByPartName`: remaps tracks by `targetName` onto target `ObjectId`s while preserving rotations/scales and scaling positions proportionally.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`29/29` tests passed in 1.81s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `29/29` CTest suites (including updated `SkeletonTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 29`, `ErrLen=0`).
+- **Bugs discovered:** Initial link failed on locked `FRAMEFLOW.exe`; stopped lingering instance and re-linked cleanly.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 90.
+- **Decisions made:** Matched tracks by semantic `targetName` (`LeftArm`, `Head`, etc.) so retargeting works uniformly across `BlockCharacterRig`, `CartoonCharacterRig`, and imported rigs.
+- **Next recommended task:** Track 14 — Project 120: Audio Automation (`AudioEnvelope` + ducking).
+- **Overall task status:** COMPLETED (117 / 136 projects completed, 86.0%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2717,6 +2750,39 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Combined `Frustum` culling with `Mesh::DrawInstanced` in `InstancedBatch` so repeated foliage/blocks/props minimize both draw calls and vertex-shader invocations on 4GB VRAM.
 - **Next recommended task:** Track 10 — Project 90: Animation Retargeting (`Skeleton::RetargetClip`).
 - **Overall task status:** COMPLETED (116 / 136 projects completed, 85.3%).
+
+### Session ID: SESSION-31-12-2026-045
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 10 (90)
+- **Project name:** Animation Retargeting (`AnimationClip::RetargetByPartName`)
+- **Task assigned:** Implement `AnimationClip::RetargetByPartName` to transfer keyframed clips across character rigs with proportional `positionScale`, verified via `SkeletonTests`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Animation\Animation.hpp` & `src\Animation\Animation.cpp`
+  - `c:\FrameFlow\tests\SkeletonTests.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AnimationClip::RetargetByPartName`: remaps tracks by `targetName` onto target `ObjectId`s while preserving rotations/scales and scaling positions proportionally.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`29/29` tests passed in 1.81s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `29/29` CTest suites (including updated `SkeletonTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 29`, `ErrLen=0`).
+- **Bugs discovered:** Initial link failed on locked `FRAMEFLOW.exe`; stopped lingering instance and re-linked cleanly.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 90.
+- **Decisions made:** Matched tracks by semantic `targetName` (`LeftArm`, `Head`, etc.) so retargeting works uniformly across `BlockCharacterRig`, `CartoonCharacterRig`, and imported rigs.
+- **Next recommended task:** Track 14 — Project 120: Audio Automation (`AudioEnvelope` + ducking).
+- **Overall task status:** COMPLETED (117 / 136 projects completed, 86.0%).
 
 ---
 

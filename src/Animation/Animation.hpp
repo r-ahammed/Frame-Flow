@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace frameflow::animation {
@@ -175,6 +176,15 @@ public:
 
     float GetDuration() const;
     void Clear() { tracks_.clear(); }
+
+    /**
+     * @brief Retargets tracks from this clip onto another rig by matching track targetName.
+     */
+    AnimationClip RetargetByPartName(
+        const std::unordered_map<std::string, scene::ObjectId>& targetObjectsByPartName,
+        float positionScale = 1.0f,
+        const std::string& newClipName = ""
+    ) const;
 
 private:
     std::string name_;
