@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Audio/AudioEnvelope.hpp"
+
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -15,6 +17,7 @@ struct AudioMixClip {
     float pan = 0.0f;               // -1.0 (left) to +1.0 (right)
     double fadeInSeconds = 0.0;
     double fadeOutSeconds = 0.0;
+    AudioEnvelope gainEnvelope;
 };
 
 /**

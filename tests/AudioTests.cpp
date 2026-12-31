@@ -1,5 +1,6 @@
 #include "Audio/AudioCueLibrary.hpp"
 #include "Audio/AudioEngine.hpp"
+#include "Audio/AudioEnvelope.hpp"
 #include "Audio/AudioMixer.hpp"
 
 #include <cmath>
@@ -130,6 +131,12 @@ int main() {
     Expect(cues.ExportSubtitlesSrt().find("00:00:00,500 --> 00:00:02,500") != std::string::npos,
            "AudioCueLibrary::ExportSubtitlesSrt formats SRT timestamps");
     std::filesystem::remove(sfxWav, ec);
+
+    // Test AudioEnvelope & automatic dialogue ducking
+    const auto duckEnv = AudioEnvelope::BuildDialogueDucking({{1.0, 3.0}}, 1.0f, 0.25f, 0.2);
+    Expect(std::fabs(duckEnv.Evaluate(0.5) - 1.0f) < 1e-4f, "AudioEnvelope full gain before dialogue");
+    Expect(std::fabs(duckEnv.Evaluate(2.0) - 0.25f) < 1e-4f, "AudioEnvelope ducks music during dialogue");
+    Expect(std::fabs(duckEnv.Evaluate(3.5) - 1.0f) < 1e-4f, "AudioEnvelope restores gain after dialogue");
 
     if (gFailures > 0) {
         std::cerr << "[AudioTests] " << gFailures << " assertion(s) failed.\n";

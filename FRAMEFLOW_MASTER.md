@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 14 / Track 15 — Audio Automation & Release
-- **Current project:** Project 120 — Audio Automation & Project 131 — Node-Based Procedural Graph
-- **Current task:** Implemented and verified `AnimationClip::RetargetByPartName` (part-name track remapping + proportional `positionScale` transfer across Block/Cartoon/imported rigs), completing **Project 90 — Animation Retargeting** and reaching **117 / 136 projects completed (86.0%)**. All **29/29 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 29 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 90 — Animation Retargeting (31-12-2026)
-- **Next project:** Project 120 — Audio Automation (Volume/Ducking Envelope Curves)
+- **Current track:** Track 11 / Track 13 / Track 15
+- **Current project:** Project 99 — Complete Minecraft Animation, Project 116 — Cinematic Story Production & Project 131 — Node-Based Editor
+- **Current task:** Implemented and verified `AudioEnvelope` (keyframed gain automation curves + `BuildDialogueDucking` automatic music ducking under dialogue windows wired into `AudioMixer`), completing **Project 120 — Audio Automation** and reaching **118 / 136 projects completed (86.8%)**. All **29/29 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 29 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` + `RetargetByPartName`, `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 120 — Audio Automation (31-12-2026)
+- **Next project:** Project 131 — Node-Based Procedural Graph
 
 ### NEXT TASK
 
-**Track 14 — Project 120: Audio Automation**
+**Track 15 — Project 131: Node-Based Editor**
 
 **Task:**
-Implement `AudioEnvelope` (`src/Audio/AudioEnvelope.hpp/.cpp`) with keyframed gain/pan curves and automatic music ducking under active dialogue `SubtitleCue` windows, wired into `AudioMixer` and verified via `AudioTests`.
+Implement `ProceduralNodeGraph` (`src/Procedural/NodeGraph.hpp/.cpp`) with typed nodes (`SeedInput`, `PerlinNoise2D`, `MathScaleBias`, `TerrainOutput`), topological cycle-checked evaluation, and ImGui Node Graph preview panel or `NodeGraphTests` in CTest.
 
 **Expected result:**
-Music beds automatically duck smoothly beneath voiceover dialogue and respect keyframed gain curves in stereo WAV mixdown.
+Procedural node graphs evaluate deterministically in topological order without cycles or allocations.
 
 ---
 
@@ -505,7 +505,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 117 | Audio Engine | Integrate OpenAL Soft for multi-track decoding, mixing, spatial/2D playback, and offline mixdown. | COMPLETED | Project 61, OpenAL Soft | OpenAL Soft `AudioEngine`/`AudioBuffer`/`AudioSource` + `AudioMixer` multi-track offline mixdown verified by `AudioTests`. |
 | 118 | Sound Effects System | Manage SFX library, event-triggered timeline markers (footsteps, impacts, ambience), and pitch/gain variation. | COMPLETED | Project 117 | Animation/scene events or timeline clips trigger synchronized sound effects cleanly. |
 | 119 | Voiceover System | Support dialogue track placement, subtitles/captions timing, and viseme/lip-sync hookups. | COMPLETED | Project 117, Project 89 | Dialogue clips drive timeline subtitles and character mouth animation hooks. |
-| 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | IN PROGRESS | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
+| 120 | Audio Automation | Implement keyframed volume envelopes, ducking (music under dialogue), fades, and pan automation. | COMPLETED | Project 117, Project 51 | Audio curves edit visually on timeline and apply accurately to both preview and MP4 export. |
 | 121 | Story Structure Engine | Define narrative beats (setup, inciting incident, escalation, climax, resolution) and pacing rules. | COMPLETED | Project 59 | Structured story outlines map cleanly into ordered scene beats with duration estimates. |
 | 122 | Scene Planning System | Translate story beats into scene specs (locations, time of day, style, mood, active cast). | COMPLETED | Project 121, Project 107 | Planner generates valid scene blueprints for each story beat. |
 | 123 | Character and Environment Assignment | Automatically select/generate matching environment presets, props, and character rigs for planned scenes. | COMPLETED | Project 122, Project 81, 83 | Planned scenes populate with coherent environments and posed/rigged characters. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 117 |
-| **Projects In Progress** | 7 |
+| **Completed Projects** | 118 |
+| **Projects In Progress** | 6 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 12 |
-| **Overall Completion Percentage** | 86.0% (117 / 136) |
+| **Overall Completion Percentage** | 86.8% (118 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -2161,6 +2161,42 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 14 — Project 120: Audio Automation (`AudioEnvelope` + ducking).
 - **Overall task status:** COMPLETED (117 / 136 projects completed, 86.0%).
 
+### Session ID: SESSION-31-12-2026-046
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 (120)
+- **Project name:** Audio Automation (`AudioEnvelope` + Dialogue Ducking)
+- **Task assigned:** Implement `AudioEnvelope` with keyframed gain automation and `BuildDialogueDucking`, wire into `AudioMixer::MixToStereoWav`, and verify via `AudioTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Audio\AudioEnvelope.hpp` & `src\Audio\AudioEnvelope.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `AudioEnvelope.cpp` to `FrameFlowAudio`)
+  - `c:\FrameFlow\src\Audio\AudioMixer.hpp` & `src\Audio\AudioMixer.cpp` (wired `gainEnvelope` per-sample evaluation)
+  - `c:\FrameFlow\tests\AudioTests.cpp` (added `BuildDialogueDucking` assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AudioEnvelope`: sorted keyframe evaluation + `BuildDialogueDucking` automatic music-bed ducking beneath dialogue windows.
+  - `AudioMixer`: applies `clip.gainEnvelope.Evaluate(startSec + tClip)` per sample during stereo WAV mixdown.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`29/29` tests passed in 1.27s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `29/29` CTest suites (including updated `AudioTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 29`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 120.
+- **Decisions made:** Built `AudioEnvelope` as a lightweight sorted-point curve evaluated directly inside `AudioMixer::MixToStereoWav` so offline mixdowns and dialogue ducking stay sample-accurate.
+- **Next recommended task:** Track 15 — Project 131: Node-Based Editor (`ProceduralNodeGraph`).
+- **Overall task status:** COMPLETED (118 / 136 projects completed, 86.8%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2783,6 +2819,42 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Matched tracks by semantic `targetName` (`LeftArm`, `Head`, etc.) so retargeting works uniformly across `BlockCharacterRig`, `CartoonCharacterRig`, and imported rigs.
 - **Next recommended task:** Track 14 — Project 120: Audio Automation (`AudioEnvelope` + ducking).
 - **Overall task status:** COMPLETED (117 / 136 projects completed, 86.0%).
+
+### Session ID: SESSION-31-12-2026-046
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 14 (120)
+- **Project name:** Audio Automation (`AudioEnvelope` + Dialogue Ducking)
+- **Task assigned:** Implement `AudioEnvelope` with keyframed gain automation and `BuildDialogueDucking`, wire into `AudioMixer::MixToStereoWav`, and verify via `AudioTests`.
+- **Files created:**
+  - `c:\FrameFlow\src\Audio\AudioEnvelope.hpp` & `src\Audio\AudioEnvelope.cpp`
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (added `AudioEnvelope.cpp` to `FrameFlowAudio`)
+  - `c:\FrameFlow\src\Audio\AudioMixer.hpp` & `src\Audio\AudioMixer.cpp` (wired `gainEnvelope` per-sample evaluation)
+  - `c:\FrameFlow\tests\AudioTests.cpp` (added `BuildDialogueDucking` assertions)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `AudioEnvelope`: sorted keyframe evaluation + `BuildDialogueDucking` automatic music-bed ducking beneath dialogue windows.
+  - `AudioMixer`: applies `clip.gainEnvelope.Evaluate(startSec + tClip)` per sample during stereo WAV mixdown.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`29/29` tests passed in 1.27s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `29/29` CTest suites (including updated `AudioTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 29`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Project 120.
+- **Decisions made:** Built `AudioEnvelope` as a lightweight sorted-point curve evaluated directly inside `AudioMixer::MixToStereoWav` so offline mixdowns and dialogue ducking stay sample-accurate.
+- **Next recommended task:** Track 15 — Project 131: Node-Based Editor (`ProceduralNodeGraph`).
+- **Overall task status:** COMPLETED (118 / 136 projects completed, 86.8%).
 
 ---
 

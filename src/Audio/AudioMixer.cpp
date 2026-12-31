@@ -189,6 +189,9 @@ bool AudioMixer::MixToStereoWav(
             if (clip.fadeOutSeconds > 0.0 && (clipLenSec - tClip) < clip.fadeOutSeconds) {
                 env *= static_cast<float>(std::max(0.0, clipLenSec - tClip) / clip.fadeOutSeconds);
             }
+            if (!clip.gainEnvelope.IsEmpty()) {
+                env *= std::max(0.0f, clip.gainEnvelope.Evaluate(startSec + tClip, 1.0f));
+            }
 
             const double srcPos = (inSec + tClip) * static_cast<double>(srcRate);
             const size_t s0 = std::min(static_cast<size_t>(srcPos), srcFrames - 1);
