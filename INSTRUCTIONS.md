@@ -157,19 +157,19 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Half-Res HDR Bloom & Frustum Culling (`FrameFlowRenderer`):** Separable half-resolution ping-pong Bloom pass + 6-plane `Frustum` culling.
 - **Skeleton, Sockets, Look-At & 2-Bone IK (`FrameFlowAnimation`):** Bone hierarchy, skinning matrix palette evaluation, `AttachmentSocket` transforms, `ComputeLookAtBoneRotation`, analytical `SolveTwoBoneIK`, and RAII `SkinnedMesh` (`SkeletonTests`, `RiggingAndFrustumTests`).
 - **OpenAL Soft Audio Engine (`FrameFlowAudio`):** RAII `AudioEngine`, `AudioBuffer` (16-bit PCM WAV loader), `AudioSource`.
-- **AI Story & Auto-World Assignment (`FrameFlowAI`):** Generates 5-beat `StoryPlan` JSON and automatically populates matching `WorldGenerator` environments, `BlockCharacterRig`s, and limb animation tracks (`27/27` CTest suites passing).
+- **Procedural World & Style Templates (`FrameFlowProcedural`):** `WorldGenerator` builds vegetation, roads, buildings, city grids, and 6 editable presets (`SurvivalCamp`, `ForestBiome`, `AbandonedCity`, `DesertOutpost`, `CherryBlossomShrine`, `ZombieApocalypseStreet`) (`27/27` CTest suites passing).
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, and procedural terrain.
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
 - **Keyframe Animation Engine & Studio Dear ImGui Editor:** Studio dark theme, bottom status bar, Viewport style switcher, live Environment & Post-FX controls (Bloom, Fog, Exposure, Vignette), Hierarchy/Asset search filters, `File -> New From Template` presets, Timeline sub-ticks & tooltips, and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Cherry Blossom Shrine & Zombie Apocalypse Street presets, and visual timeline audio automation curves.
+- 3D Cartoon squash-and-stretch character builder (`CartoonCharacterBuilder`) and visual timeline audio automation curves.
 
 ---
 
 ## J. Next Task
 
-**Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators**
+**Track 12 — Project 106: Cartoon Character System**
 
-Next, we will add `CherryBlossomShrine` and `ZombieApocalypseStreet` presets to `WorldGenerator`!
+Next, we will add `CartoonCharacterBuilder` with exaggerated proportions and squash-and-stretch comedy/adventure clips!

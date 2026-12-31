@@ -24,6 +24,23 @@ int main() {
         assert(cityScene.FindObjectByName("RoadSegment") != nullptr);
     }
 
+    {
+        frameflow::scene::Scene shrineScene;
+        const auto shrine = frameflow::procedural::WorldGenerator::GenerateEnvironmentPreset(
+            shrineScene, nullptr, frameflow::procedural::EnvironmentPreset::CherryBlossomShrine, 123u);
+        assert(shrineScene.FindObjectByName("ToriiTopBeam") != nullptr);
+        assert(!shrine.createdObjects.empty());
+    }
+
+    {
+        frameflow::scene::Scene apocScene;
+        const auto apoc = frameflow::procedural::WorldGenerator::GenerateEnvironmentPreset(
+            apocScene, nullptr, frameflow::procedural::EnvironmentPreset::ZombieApocalypseStreet, 456u);
+        assert(apocScene.FindObjectByName("RoadBarricadeA") != nullptr);
+        assert(apocScene.FindObjectByName("AbandonedVehicle") != nullptr);
+        assert(!apoc.createdObjects.empty());
+    }
+
     std::cout << "[PASS] WorldGeneratorTests passed." << std::endl;
     return 0;
 }

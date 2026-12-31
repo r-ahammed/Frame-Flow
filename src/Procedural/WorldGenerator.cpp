@@ -228,6 +228,55 @@ GeneratedWorldResult WorldGenerator::GenerateEnvironmentPreset(
                 result.heroRig, BlockAnimationPreset::MineSwing, 1.8f);
             break;
         }
+
+        case EnvironmentPreset::CherryBlossomShrine: {
+            // Torii gate pillars + crossbeam + pink blossom trees + warm sunset light
+            result.createdObjects.push_back(SpawnBox(
+                scene, "ToriiPillarL", {-1.6f, 1.8f, -3.0f}, {0.32f, 3.6f, 0.32f}, {0.78f, 0.16f, 0.14f}));
+            result.createdObjects.push_back(SpawnBox(
+                scene, "ToriiPillarR", {1.6f, 1.8f, -3.0f}, {0.32f, 3.6f, 0.32f}, {0.78f, 0.16f, 0.14f}));
+            result.createdObjects.push_back(SpawnBox(
+                scene, "ToriiTopBeam", {0.0f, 3.75f, -3.0f}, {4.4f, 0.35f, 0.45f}, {0.82f, 0.18f, 0.16f}));
+            result.createdObjects.push_back(SpawnBox(
+                scene, "ToriiSubBeam", {0.0f, 3.05f, -3.0f}, {3.6f, 0.22f, 0.30f}, {0.72f, 0.15f, 0.14f}));
+
+            SeededRng rng(seed);
+            for (int i = 0; i < 12; ++i) {
+                const float x = rng.NextRange(-12.0f, 12.0f);
+                const float z = rng.NextRange(-12.0f, 12.0f);
+                if (std::abs(x) < 2.6f && std::abs(z) < 4.0f) continue;
+                result.createdObjects.push_back(SpawnBox(
+                    scene, "SakuraTrunk_" + std::to_string(i), {x, 1.1f, z}, {0.36f, 2.2f, 0.36f}, {0.34f, 0.22f, 0.18f}));
+                result.createdObjects.push_back(SpawnBox(
+                    scene, "SakuraBlossom_" + std::to_string(i), {x, 2.6f, z}, {2.1f, 1.4f, 2.1f}, {0.96f, 0.62f, 0.78f}));
+            }
+
+            scene.GetDirectionalLight().color = {1.0f, 0.78f, 0.68f};
+            scene.GetDirectionalLight().intensity = 1.2f;
+            result.heroRig = BlockCharacterBuilder::SpawnIntoScene(scene, {"ShrineTraveler", {0.0f, 0.0f, 0.5f}});
+            result.heroClip = BlockCharacterBuilder::BuildAnimationClip(
+                result.heroRig, BlockAnimationPreset::IdleWave, 2.0f);
+            break;
+        }
+
+        case EnvironmentPreset::ZombieApocalypseStreet: {
+            auto city = GenerateCityGrid(scene, seed, 4, 4, 7.5f);
+            result.createdObjects.insert(result.createdObjects.end(), city.begin(), city.end());
+            // Street barricades & abandoned vehicle hulls
+            result.createdObjects.push_back(SpawnBox(
+                scene, "RoadBarricadeA", {-1.2f, 0.45f, -2.5f}, {2.4f, 0.9f, 0.45f}, {0.42f, 0.36f, 0.24f}, 14.0f));
+            result.createdObjects.push_back(SpawnBox(
+                scene, "AbandonedVehicle", {2.2f, 0.65f, -4.5f}, {1.9f, 1.3f, 3.8f}, {0.24f, 0.28f, 0.25f}, -22.0f));
+            scene.GetDirectionalLight().color = {0.70f, 0.76f, 0.82f};
+            scene.GetDirectionalLight().intensity = 0.58f;
+            scene.GetPointLight().position = {-1.2f, 1.6f, -2.5f};
+            scene.GetPointLight().color = {0.95f, 0.35f, 0.18f};
+            scene.GetPointLight().intensity = 2.4f;
+            result.heroRig = BlockCharacterBuilder::SpawnIntoScene(scene, {"SurvivorScout", {0.0f, 0.0f, 1.5f}});
+            result.heroClip = BlockCharacterBuilder::BuildAnimationClip(
+                result.heroRig, BlockAnimationPreset::SprintCycle, 1.4f);
+            break;
+        }
     }
 
     if (optionalTimeline != nullptr) {

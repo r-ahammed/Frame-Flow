@@ -15,7 +15,9 @@ enum class EnvironmentPreset {
     SurvivalCamp = 0,
     ForestBiome,
     AbandonedCity,
-    DesertOutpost
+    DesertOutpost,
+    CherryBlossomShrine,
+    ZombieApocalypseStreet
 };
 
 struct GeneratedWorldResult {

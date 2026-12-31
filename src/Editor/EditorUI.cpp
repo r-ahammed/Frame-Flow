@@ -306,6 +306,12 @@ void EditorUI::DrawMenuBar(
             if (ImGui::MenuItem("Desert Outpost")) {
                 loadPreset(procedural::EnvironmentPreset::DesertOutpost, "Desert Outpost", renderer::VisualStyle::AnimeCel);
             }
+            if (ImGui::MenuItem("Cherry Blossom Shrine (Anime)")) {
+                loadPreset(procedural::EnvironmentPreset::CherryBlossomShrine, "Cherry Blossom Shrine", renderer::VisualStyle::AnimeCel);
+            }
+            if (ImGui::MenuItem("Zombie Apocalypse Street")) {
+                loadPreset(procedural::EnvironmentPreset::ZombieApocalypseStreet, "Zombie Apocalypse Street", renderer::VisualStyle::RealisticLit);
+            }
             ImGui::EndMenu();
         }
         ImGui::Separator();

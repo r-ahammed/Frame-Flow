@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 12 / Track 13 / Track 15
-- **Current project:** Project 104 — Anime Environment Generator & Project 115 — Realistic Environment Generator
-- **Current task:** Extended `StoryGenerator::BuildEditableProjectFromPlan` to automatically assign matching `WorldGenerator` environment presets (`SurvivalCamp`, `AbandonedCity`, `DesertOutpost`, `ForestBiome`) + articulated `BlockCharacterRig` + procedural limb `AnimationClip` tracks, completing **Project 123 — Character and Environment Assignment** (`Projects 127–128` `IN PROGRESS`, **108 / 136 completed — 79.4%**). All **27/27 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
-- **Engine implementation status:** 27 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator`, `AudioMixer` + `AudioCueLibrary`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 123 — Character and Environment Assignment (31-12-2026)
-- **Next project:** Project 104 & 115 — Anime & Realistic Environment Generators
+- **Current track:** Track 11 / Track 12 / Track 13
+- **Current project:** Project 96/97 — Minecraft Environment Editor & Story Scene Builder / Project 106 — Cartoon Character System
+- **Current task:** Added `CherryBlossomShrine` (Torii gate, pink sakura trees, warm sunset lighting) and `ZombieApocalypseStreet` (city grid, street barricades, abandoned vehicle, overcast mood + flare point light) presets to `WorldGenerator` and `EditorUI` (`File -> New From Template`), completing **Projects 104 & 115** and reaching **110 / 136 projects completed (80.9%)**. All **27/27 CTest suites** pass (`100%`) and `FRAMEFLOW.exe` runs and exits cleanly with zero leaks.
+- **Engine implementation status:** 27 CTest suites passing (`100%`), 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Fog/Cel+Outline/ACES + Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `AssetCache`, `DependencyGraph`, `CinematicCameraRig`, `Skeleton` (sockets, look-at, 2-bone IK), `CharacterInteractionSystem`, `FacialExpressionController` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary`, `StoryGenerator`, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Studio Dear ImGui editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 115 — Realistic Environment Generator (31-12-2026)
+- **Next project:** Project 106 — Cartoon Character System & Project 97 — Story Scene Builder
 
 ### NEXT TASK
 
-**Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators**
+**Track 12 — Project 106: Cartoon Character System**
 
 **Task:**
-Add `CherryBlossomShrine` (pink blossom canopy trees, torii/shrine pillars, warm sunset lighting) and `ZombieApocalypseStreet` (ruined buildings, road debris, street barriers, overcast moody fog) presets to `WorldGenerator`, verified via `WorldGeneratorTests`.
+Implement `CartoonCharacterBuilder` (`src/Procedural/CartoonCharacter.hpp/.cpp`) with exaggerated stylized proportions (large expressive head, rounded limbs, squash-and-stretch `AnimationClip` presets `BouncyWalk`, `ComedicJump`, `VictoryDance`), verified via `BlockCharacterTests` or `CartoonCharacterTests` in CTest.
 
 **Expected result:**
-Both stylized Anime and Realistic Apocalypse environments generate deterministically as editable scenes.
+3D Cartoon characters spawn as editable rigs with squash-and-stretch comedy/adventure clips.
 
 ---
 
@@ -479,7 +479,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 101 | Outline Renderer | Implement clean style-tuned outlines (inverted-hull with distance scaling and/or screen-space edge pass). | COMPLETED | Project 100, Project 36 | Characters and props render clean, thickness-controlled ink outlines without z-artifacting. |
 | 102 | Anime Material System | Build specialized anime shaders/materials (hair highlights, eye shading, cloth/skin ramps). | NOT STARTED | Project 100, Project 101 | Anime assets render with authentic stylized hair/skin/eye material controls. |
 | 103 | Facial Expression System | Create expressive anime/cartoon emotion presets, eye/mouth rigs, and sweat/blush/VFX overlays. | COMPLETED | Project 89, Project 102 | Characters switch and blend expressive anime/cartoon emotions on timeline tracks. |
-| 104 | Anime Environment Generator | Generate stylized painted-feel environments (skies, clouds, cherry blossoms, stylized streets/interiors). | NOT STARTED | Project 81, Project 100 | Stylized backgrounds harmonize visually with cel-shaded characters. |
+| 104 | Anime Environment Generator | Generate stylized painted-feel environments (skies, clouds, cherry blossoms, stylized streets/interiors). | COMPLETED | Project 81, Project 100 | Stylized backgrounds harmonize visually with cel-shaded characters. |
 | 105 | Stylized Action Animation | Support smear frames, speed lines, impact frames, hit-stop timing, and stepped/2s animation curves. | COMPLETED | Project 51, Project 103 | Action sequences support snappy anime timing (e.g., animating on 2s, hit-stop, speed lines). |
 | 106 | Cartoon Character System | Support squash-and-stretch rigs, exaggerated proportions, and cartoon material presets. | NOT STARTED | Project 83, Project 100 | 3D cartoon characters deform with expressive squash-and-stretch and vibrant shading. |
 | 107 | Visual Style Presets | Provide unified style switching/presets for Minecraft, Anime, 3D Cartoon, and Realistic modes. | COMPLETED | Project 106, Project 99 | Scenes/templates load coherent renderer, lighting, and material configurations per style. |
@@ -495,7 +495,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | 112 | Particle Engine | Build GPU/instanced particle system for smoke, fire, sparks, muzzle flash, dust, and debris. | COMPLETED | Project 44, Project 110 | Thousands of alpha/additive particles simulate and render smoothly at interactive/offline rates. |
 | 113 | Destruction Effects | Implement pre-fractured/procedural debris bursts, collapsed structure props, and impact decals. | COMPLETED | Project 112, Project 78 | Controlled destruction sequences play deterministically on timeline scrub and offline export. |
 | 114 | Cinematic Camera Effects | Add depth of field (bokeh), chromatic aberration, film grain, motion blur approximation, and LUT grading. | COMPLETED | Project 40, Project 95 | Cinematic post-process stack elevates realism with controllable per-shot parameters. |
-| 115 | Realistic Environment Generator | Generate abandoned cities, military outposts, ruined highways, and zombie-apocalypse set pieces. | NOT STARTED | Project 80, Project 108, 110 | Detailed apocalyptic/military environments generate deterministically and remain editable. |
+| 115 | Realistic Environment Generator | Generate abandoned cities, military outposts, ruined highways, and zombie-apocalypse set pieces. | COMPLETED | Project 80, Project 108, 110 | Detailed apocalyptic/military environments generate deterministically and remain editable. |
 | 116 | Cinematic Story Production | End-to-end milestone: produce and export a realistic cinematic survival story sequence. | NOT STARTED | Project 115, 114, 72 | Realistic multi-shot cinematic video exported to MP4 with preserved editable scene/timeline data. |
 
 ### TRACK 14 — AUDIO AND AI STORY GENERATION
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 108 |
+| **Completed Projects** | 110 |
 | **Projects In Progress** | 9 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
-| **Not-Started Projects** | 19 |
-| **Overall Completion Percentage** | 79.4% (108 / 136) |
+| **Not-Started Projects** | 17 |
+| **Overall Completion Percentage** | 80.9% (110 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -1990,6 +1990,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators.
 - **Overall task status:** COMPLETED (108 / 136 projects completed, 79.4%).
 
+### Session ID: SESSION-31-12-2026-041
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 12 (104), Track 13 (115)
+- **Project name:** Anime & Realistic Environment Generators (`CherryBlossomShrine` & `ZombieApocalypseStreet`)
+- **Task assigned:** Add `CherryBlossomShrine` and `ZombieApocalypseStreet` presets to `WorldGenerator` and `EditorUI` (`File -> New From Template`), verified via `WorldGeneratorTests`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Procedural\WorldGenerator.hpp` & `src\Procedural\WorldGenerator.cpp`
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (added template menu items for both new presets)
+  - `c:\FrameFlow\tests\WorldGeneratorTests.cpp` (assertions for `ToriiTopBeam`, `RoadBarricadeA`, `AbandonedVehicle`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `EnvironmentPreset::CherryBlossomShrine`: Torii gate pillars/beams, sakura blossom trees, warm sunset directional light, and `ShrineTraveler` rig.
+  - `EnvironmentPreset::ZombieApocalypseStreet`: city grid, angled street barricade, abandoned vehicle hull, overcast lighting + red flare point light, and `SurvivorScout` sprint rig.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`27/27` tests passed in 1.41s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `27/27` CTest suites (including expanded `WorldGeneratorTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 27`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Projects 104 & 115.
+- **Decisions made:** Unified all 6 world templates inside `WorldGenerator::GenerateEnvironmentPreset` so `EditorUI` and `StoryGenerator` share one editable scene-creation path.
+- **Next recommended task:** Track 12 — Project 106: Cartoon Character System (`CartoonCharacterBuilder`).
+- **Overall task status:** COMPLETED (110 / 136 projects completed, 80.9%).
+
 ### Session ID: SESSION-29-12-2026-028
 
 - **Date:** 29-12-2026
@@ -2441,6 +2476,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Mapped each `VisualStyle` in `StoryGenerator` to a deterministic `EnvironmentPreset` so every generated story produces an immediately rich, editable 3D world.
 - **Next recommended task:** Track 12 & 13 — Project 104 & 115: Anime & Realistic Environment Generators.
 - **Overall task status:** COMPLETED (108 / 136 projects completed, 79.4%).
+
+### Session ID: SESSION-31-12-2026-041
+
+- **Date:** 31-12-2026
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 12 (104), Track 13 (115)
+- **Project name:** Anime & Realistic Environment Generators (`CherryBlossomShrine` & `ZombieApocalypseStreet`)
+- **Task assigned:** Add `CherryBlossomShrine` and `ZombieApocalypseStreet` presets to `WorldGenerator` and `EditorUI` (`File -> New From Template`), verified via `WorldGeneratorTests`.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\src\Procedural\WorldGenerator.hpp` & `src\Procedural\WorldGenerator.cpp`
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (added template menu items for both new presets)
+  - `c:\FrameFlow\tests\WorldGeneratorTests.cpp` (assertions for `ToriiTopBeam`, `RoadBarricadeA`, `AbandonedVehicle`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:**
+  - `EnvironmentPreset::CherryBlossomShrine`: Torii gate pillars/beams, sakura blossom trees, warm sunset directional light, and `ShrineTraveler` rig.
+  - `EnvironmentPreset::ZombieApocalypseStreet`: city grid, angled street barricade, abandoned vehicle hull, overcast lighting + red flare point light, and `SurvivorScout` sprint rig.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` (zero warnings, zero errors)
+  - `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`27/27` tests passed in 1.41s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `27/27` CTest suites (including expanded `WorldGeneratorTests`) + live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 27`, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None for Projects 104 & 115.
+- **Decisions made:** Unified all 6 world templates inside `WorldGenerator::GenerateEnvironmentPreset` so `EditorUI` and `StoryGenerator` share one editable scene-creation path.
+- **Next recommended task:** Track 12 — Project 106: Cartoon Character System (`CartoonCharacterBuilder`).
+- **Overall task status:** COMPLETED (110 / 136 projects completed, 80.9%).
 
 ---
 
