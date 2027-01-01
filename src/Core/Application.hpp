@@ -11,6 +11,9 @@ struct ApplicationConfig {
     std::string title = "FRAMEFLOW";
     int windowWidth = 1280;
     int windowHeight = 720;
+    bool exportShowcaseAndExit = false;
+    std::string showcaseOutputMp4 = "C:\\Users\\Rayan\\Videos\\test\\1.mp4";
+    std::string showcaseProjectDir = "C:\\Users\\Rayan\\Videos\\test\\FRAMEFLOW_TEST_001";
 };
 
 /**

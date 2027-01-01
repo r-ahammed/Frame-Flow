@@ -3574,6 +3574,44 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** Ready for user-directed features, content packs, or performance profiling.
 - **Overall task status:** COMPLETED (136 / 136 projects completed, 100.0%).
 
+### Session ID: SESSION-01-01-2027-064
+
+- **Date:** 01-01-2027
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Showcase Test Video (`FRAMEFLOW_TEST_001`)
+- **Project name:** The Beginning — FRAMEFLOW Cinematic Showcase
+- **Task assigned:** Use the existing FRAMEFLOW engine to create, animate, save, render (450 frames @ 1920x1080, 30 FPS), and export `C:\Users\Rayan\Videos\test\1.mp4` + editable project `C:\Users\Rayan\Videos\test\FRAMEFLOW_TEST_001`.
+- **Files created:**
+  - `C:\Users\Rayan\Videos\test\1.mp4` (5,665,092 bytes — 1920x1080, 30 FPS, 15.0s, 450 frames, H.264 + AAC)
+  - `C:\Users\Rayan\Videos\test\FRAMEFLOW_TEST_001\scene.ffscene.json` (3,838 bytes)
+  - `C:\Users\Rayan\Videos\test\FRAMEFLOW_TEST_001\project.ffproj.json` (1,904 bytes)
+  - `C:\Users\Rayan\Videos\test\FRAMEFLOW_TEST_001\ambient_pad.wav` (2,880,044 bytes)
+- **Files modified:**
+  - `c:\FrameFlow\CMakeLists.txt` (linked `FrameFlowAudio` to `FRAMEFLOW`)
+  - `c:\FrameFlow\src\Core\Application.hpp` (added `exportShowcaseAndExit`, `showcaseOutputMp4`, `showcaseProjectDir` to `ApplicationConfig`)
+  - `c:\FrameFlow\src\main.cpp` (added `--export-showcase` CLI flag support)
+  - `c:\FrameFlow\src\Core\Application.cpp` (implemented `FRAMEFLOW_TEST_001` 15s scene, `AnimationClip` + `AnimationChannel<Vec3>` camera keyframes, 6 `Timeline` tracks, ambient pad synthesis, JSON project save, and 450-frame 1080p FFmpeg export)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:** End-to-end 15-second 1080p30 showcase render & editable project export (`--export-showcase`).
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` + `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` passed in 1.48s)
+  - `c:\FrameFlow\build\bin\FRAMEFLOW.exe --export-showcase "C:\Users\Rayan\Videos\test\1.mp4" "C:\Users\Rayan\Videos\test\FRAMEFLOW_TEST_001"` (`ExitCode=0`, 12s)
+  - `ffprobe -v error -show_format -show_streams "C:\Users\Rayan\Videos\test\1.mp4"` (verified `h264`, `1920x1080`, `30/1` fps, `450` frames, `15.000000s`, `aac` stereo 48 kHz)
+- **Build result:** Success (zero warnings, zero errors).
+- **Tests performed:** `32/32` CTest suites + live `FRAMEFLOW.exe --export-showcase` 450-frame render + `ffprobe` + visual frame inspection.
+- **Test results:** Passed (`100% tests passed out of 32`, `1.mp4` verified at `1920x1080`, `30 FPS`, `15.0s`, `450` frames).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None.
+- **Decisions made:** Exposed `--export-showcase` on `FRAMEFLOW.exe` so offline showcase export runs through the exact `Application` + `Framebuffer` + `VideoExporter` pipeline while keeping interactive editor startup unchanged.
+- **Next recommended task:** Ready for user-directed features, content packs, or performance profiling.
+- **Overall task status:** COMPLETED (Test video `1.mp4` & editable project `FRAMEFLOW_TEST_001` verified).
+
 ---
 
 ## 10. TECHNICAL DECISION LOG

@@ -93,6 +93,12 @@ From `c:\FrameFlow`, run the Debug executable:
 .\build\bin\FRAMEFLOW.exe
 ```
 
+To re-render and export the 15-second 1080p30 showcase test video (`FRAMEFLOW_TEST_001`):
+
+```powershell
+.\build\bin\FRAMEFLOW.exe --export-showcase "C:\Users\Rayan\Videos\test\1.mp4" "C:\Users\Rayan\Videos\test\FRAMEFLOW_TEST_001"
+```
+
 *(If you built Release, run `.\build-release\bin\FRAMEFLOW.exe`.)*
 
 ---

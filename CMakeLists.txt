@@ -246,6 +246,7 @@ target_link_libraries(FRAMEFLOW
         FrameFlowScene
         FrameFlowAnimation
         FrameFlowVideo
+        FrameFlowAudio
         FrameFlowEditor
 )
 

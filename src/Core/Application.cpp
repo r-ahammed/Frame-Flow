@@ -1,4 +1,5 @@
 #include "Animation/AnimationController.hpp"
+#include "Audio/AudioMixer.hpp"
 #include "Core/Application.hpp"
 #include "Core/AutosaveManager.hpp"
 #include "Core/CommandHistory.hpp"
@@ -14,9 +15,13 @@
 #include "Video/Timeline.hpp"
 #include "Video/VideoExporter.hpp"
 
+#include <nlohmann/json.hpp>
+
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <string>
+#include <vector>
 
 namespace frameflow::core {
 
@@ -247,6 +252,284 @@ int Application::Run() {
     double lastTime = window_.GetTimeSeconds();
     float simElapsed = 0.0f;
     editor::ViewportFrameInfo lastViewportInfo{};
+
+    if (config_.exportShowcaseAndExit) {
+        scene::Scene showcaseScene;
+        showcaseScene.GetActiveCamera().SetPerspective(45.0f, 16.0f / 9.0f, 0.1f, 100.0f);
+        showcaseScene.GetDirectionalLight().direction = math::Vec3(-0.45f, -1.0f, -0.35f);
+        showcaseScene.GetDirectionalLight().color = math::Vec3(1.0f, 0.94f, 0.86f);
+        showcaseScene.GetDirectionalLight().intensity = 1.20f;
+        showcaseScene.GetDirectionalLight().ambientStrength = 0.22f;
+        showcaseScene.GetPointLight().color = math::Vec3(0.32f, 0.65f, 1.0f);
+        showcaseScene.GetPointLight().intensity = 2.10f;
+
+        const scene::ObjectId sFloorId = showcaseScene.CreateObject("FloorPlane");
+        if (auto* fl = showcaseScene.FindObject(sFloorId)) {
+            fl->transform.SetPosition(math::Vec3(0.0f, -1.1f, 0.0f));
+            fl->transform.SetScale(math::Vec3(8.0f, 1.0f, 8.0f));
+            fl->render.meshType = scene::PrimitiveMeshType::Plane;
+            fl->render.baseColor = math::Vec3(0.76f, 0.80f, 0.86f);
+            fl->render.specularStrength = 0.35f;
+            fl->render.shininess = 24.0f;
+            fl->render.useVertexColor = false;
+            fl->render.useCheckerTexture = true;
+        }
+
+        const scene::ObjectId sHeroId = showcaseScene.CreateObject("HeroCube");
+        if (auto* h = showcaseScene.FindObject(sHeroId)) {
+            h->render.meshType = scene::PrimitiveMeshType::Cube;
+            h->render.specularStrength = 0.72f;
+            h->render.shininess = 56.0f;
+            h->render.metallic = 0.15f;
+            h->render.roughness = 0.32f;
+            h->render.useVertexColor = true;
+        }
+
+        const scene::ObjectId sMiniId = showcaseScene.CreateObject("OrbitingChildCube");
+        if (auto* m = showcaseScene.FindObject(sMiniId)) {
+            m->transform.SetScale(math::Vec3(0.55f));
+            m->render.meshType = scene::PrimitiveMeshType::Cube;
+            m->render.specularStrength = 0.75f;
+            m->render.shininess = 64.0f;
+            m->render.metallic = 0.20f;
+            m->render.roughness = 0.28f;
+            m->render.useVertexColor = true;
+        }
+
+        const scene::ObjectId sSphereId = showcaseScene.CreateObject("GlossySphere");
+        if (auto* sp = showcaseScene.FindObject(sSphereId)) {
+            sp->transform.SetPosition(math::Vec3(2.1f, 0.2f, -0.4f));
+            sp->render.meshType = scene::PrimitiveMeshType::Sphere;
+            sp->render.baseColor = math::Vec3(0.98f, 0.56f, 0.18f);
+            sp->render.specularStrength = 0.95f;
+            sp->render.shininess = 96.0f;
+            sp->render.metallic = 0.32f;
+            sp->render.roughness = 0.18f;
+            sp->render.useVertexColor = false;
+        }
+
+        // Keyframed 15-second animation clip (Scene 1: 0-4s, Scene 2: 4-10s, Scene 3: 10-15s)
+        animation::AnimationClip showcaseClip("FRAMEFLOW_TEST_001_Master");
+        {
+            using animation::InterpolationMode;
+            auto& heroTr = showcaseClip.AddTrack(sHeroId, "HeroCube");
+            heroTr.positionChannel.SetKeyframe(0.0f, math::Vec3(0.0f, -0.35f, 0.0f), InterpolationMode::EaseInOut);
+            heroTr.positionChannel.SetKeyframe(4.0f, math::Vec3(0.0f, 0.05f, 0.0f), InterpolationMode::EaseInOut);
+            heroTr.positionChannel.SetKeyframe(10.0f, math::Vec3(-0.1f, 0.15f, 0.0f), InterpolationMode::EaseInOut);
+            heroTr.positionChannel.SetKeyframe(15.0f, math::Vec3(0.0f, 0.0f, 0.0f), InterpolationMode::EaseInOut);
+            heroTr.rotationChannel.SetKeyframe(0.0f, math::QuatFromEulerRadians(math::Vec3(0.0f)), InterpolationMode::EaseInOut);
+            heroTr.rotationChannel.SetKeyframe(4.0f, math::QuatFromEulerRadians(math::Vec3(math::Radians(15.0f), math::Radians(65.0f), math::Radians(6.0f))), InterpolationMode::EaseInOut);
+            heroTr.rotationChannel.SetKeyframe(7.0f, math::QuatFromEulerRadians(math::Vec3(math::Radians(28.0f), math::Radians(160.0f), math::Radians(14.0f))), InterpolationMode::EaseInOut);
+            heroTr.rotationChannel.SetKeyframe(10.0f, math::QuatFromEulerRadians(math::Vec3(math::Radians(32.0f), math::Radians(250.0f), math::Radians(10.0f))), InterpolationMode::EaseInOut);
+            heroTr.rotationChannel.SetKeyframe(15.0f, math::QuatFromEulerRadians(math::Vec3(math::Radians(18.0f), math::Radians(340.0f), 0.0f)), InterpolationMode::EaseInOut);
+
+            auto& miniTr = showcaseClip.AddTrack(sMiniId, "OrbitingChildCube");
+            miniTr.positionChannel.SetKeyframe(0.0f, math::Vec3(-2.4f, 0.4f, 0.4f), InterpolationMode::EaseInOut);
+            miniTr.positionChannel.SetKeyframe(4.0f, math::Vec3(-2.1f, 0.55f, 0.6f), InterpolationMode::EaseInOut);
+            miniTr.positionChannel.SetKeyframe(6.0f, math::Vec3(0.0f, 0.95f, -2.2f), InterpolationMode::EaseInOut);
+            miniTr.positionChannel.SetKeyframe(8.0f, math::Vec3(2.2f, 0.85f, 1.1f), InterpolationMode::EaseInOut);
+            miniTr.positionChannel.SetKeyframe(10.0f, math::Vec3(-1.4f, 0.65f, 1.7f), InterpolationMode::EaseInOut);
+            miniTr.positionChannel.SetKeyframe(15.0f, math::Vec3(-1.95f, 0.45f, 0.35f), InterpolationMode::EaseInOut);
+            miniTr.rotationChannel.SetKeyframe(0.0f, math::QuatFromEulerRadians(math::Vec3(0.0f)), InterpolationMode::Linear);
+            miniTr.rotationChannel.SetKeyframe(7.5f, math::QuatFromEulerRadians(math::Vec3(math::Radians(120.0f), math::Radians(180.0f), 0.0f)), InterpolationMode::Linear);
+            miniTr.rotationChannel.SetKeyframe(15.0f, math::QuatFromEulerRadians(math::Vec3(math::Radians(240.0f), math::Radians(360.0f), 0.0f)), InterpolationMode::Linear);
+
+            auto& sphereTr = showcaseClip.AddTrack(sSphereId, "GlossySphere");
+            sphereTr.positionChannel.SetKeyframe(0.0f, math::Vec3(3.8f, -0.55f, -2.4f), InterpolationMode::EaseInOut);
+            sphereTr.positionChannel.SetKeyframe(4.0f, math::Vec3(2.1f, 0.35f, -0.5f), InterpolationMode::EaseInOut);
+            sphereTr.positionChannel.SetKeyframe(7.0f, math::Vec3(1.9f, 0.85f, -0.2f), InterpolationMode::EaseInOut);
+            sphereTr.positionChannel.SetKeyframe(10.0f, math::Vec3(2.2f, 0.25f, -0.6f), InterpolationMode::EaseInOut);
+            sphereTr.positionChannel.SetKeyframe(15.0f, math::Vec3(1.85f, 0.20f, -0.35f), InterpolationMode::EaseInOut);
+            sphereTr.scaleChannel.SetKeyframe(0.0f, math::Vec3(0.65f), InterpolationMode::EaseInOut);
+            sphereTr.scaleChannel.SetKeyframe(4.0f, math::Vec3(1.0f), InterpolationMode::EaseInOut);
+            sphereTr.scaleChannel.SetKeyframe(10.0f, math::Vec3(1.08f), InterpolationMode::EaseInOut);
+            sphereTr.scaleChannel.SetKeyframe(15.0f, math::Vec3(1.0f), InterpolationMode::EaseInOut);
+        }
+
+        animation::AnimationChannel<math::Vec3> camPosChannel;
+        animation::AnimationChannel<math::Vec3> camTargetChannel;
+        {
+            using animation::InterpolationMode;
+            camPosChannel.SetKeyframe(0.0f, math::Vec3(-4.6f, 2.7f, 7.2f), InterpolationMode::EaseInOut);
+            camPosChannel.SetKeyframe(4.0f, math::Vec3(-2.4f, 2.2f, 6.2f), InterpolationMode::EaseInOut);
+            camPosChannel.SetKeyframe(7.0f, math::Vec3(2.8f, 2.5f, 5.6f), InterpolationMode::EaseInOut);
+            camPosChannel.SetKeyframe(10.0f, math::Vec3(3.8f, 1.9f, 4.6f), InterpolationMode::EaseInOut);
+            camPosChannel.SetKeyframe(15.0f, math::Vec3(0.75f, 1.35f, 4.35f), InterpolationMode::EaseInOut);
+
+            camTargetChannel.SetKeyframe(0.0f, math::Vec3(0.2f, -0.1f, -0.2f), InterpolationMode::EaseInOut);
+            camTargetChannel.SetKeyframe(4.0f, math::Vec3(0.35f, 0.1f, -0.1f), InterpolationMode::EaseInOut);
+            camTargetChannel.SetKeyframe(10.0f, math::Vec3(0.45f, 0.15f, -0.15f), InterpolationMode::EaseInOut);
+            camTargetChannel.SetKeyframe(15.0f, math::Vec3(0.25f, 0.10f, -0.15f), InterpolationMode::EaseInOut);
+        }
+
+        video::Timeline showcaseTimeline;
+        showcaseTimeline.SetFps(30.0f);
+        const auto trScene = showcaseTimeline.AddTrack("Scene Environment", video::TrackType::Scene);
+        const auto trHero = showcaseTimeline.AddTrack("Main Cube", video::TrackType::Animation);
+        const auto trMini = showcaseTimeline.AddTrack("Secondary Cube", video::TrackType::Animation);
+        const auto trSphere = showcaseTimeline.AddTrack("Glossy Sphere", video::TrackType::Animation);
+        const auto trCam = showcaseTimeline.AddTrack("Camera", video::TrackType::Scene);
+        const auto trAudio = showcaseTimeline.AddTrack("Ambient Music", video::TrackType::Audio);
+        showcaseTimeline.AddClip(trScene, "StudioStage_15s", 0.0f, 15.0f);
+        showcaseTimeline.AddClip(trHero, "HeroCube_Keyframes", 0.0f, 15.0f);
+        showcaseTimeline.AddClip(trMini, "OrbitCube_Keyframes", 0.0f, 15.0f);
+        showcaseTimeline.AddClip(trSphere, "GlossySphere_Keyframes", 0.0f, 15.0f);
+        showcaseTimeline.AddClip(trCam, "CinematicCamera_15s", 0.0f, 15.0f);
+        const auto audioClipId = showcaseTimeline.AddClip(trAudio, "AmbientCinematicPad", 0.0f, 15.0f);
+
+        const std::filesystem::path mp4Path(config_.showcaseOutputMp4);
+        const std::filesystem::path projectDir(config_.showcaseProjectDir);
+        std::error_code dirEc;
+        std::filesystem::create_directories(mp4Path.parent_path(), dirEc);
+        std::filesystem::create_directories(projectDir, dirEc);
+
+        const std::filesystem::path wavPath = projectDir / "ambient_pad.wav";
+        {
+            constexpr int sampleRate = 48000;
+            constexpr int durationSec = 15;
+            constexpr size_t totalFramesAudio = static_cast<size_t>(sampleRate) * durationSec;
+            std::vector<int16_t> stereoSamples(totalFramesAudio * 2, 0);
+            constexpr double twoPi = 6.283185307179586;
+            for (size_t i = 0; i < totalFramesAudio; ++i) {
+                const double t = static_cast<double>(i) / static_cast<double>(sampleRate);
+                const double fadeIn = std::min(1.0, t / 2.0);
+                const double fadeOut = std::min(1.0, (static_cast<double>(durationSec) - t) / 2.5);
+                const double env = fadeIn * fadeOut * 0.12;
+                const double padL = std::sin(twoPi * 130.81 * t) * 0.45 +
+                                    std::sin(twoPi * 196.00 * t) * 0.30 +
+                                    std::sin(twoPi * 293.66 * t) * 0.25;
+                const double padR = std::sin(twoPi * 130.81 * t) * 0.45 +
+                                    std::sin(twoPi * 196.50 * t) * 0.30 +
+                                    std::sin(twoPi * 329.63 * t) * 0.25;
+                stereoSamples[i * 2] = static_cast<int16_t>(std::clamp(padL * env, -1.0, 1.0) * 32767.0);
+                stereoSamples[i * 2 + 1] = static_cast<int16_t>(std::clamp(padR * env, -1.0, 1.0) * 32767.0);
+            }
+            audio::AudioMixer::WriteStereoWavPcm16(wavPath.string(), sampleRate, stereoSamples);
+        }
+        if (auto* ac = showcaseTimeline.FindClip(audioClipId)) {
+            ac->assetRef = wavPath.string();
+        }
+
+        // Save editable project files
+        scene::SceneSerializer::SaveToFile(showcaseScene, (projectDir / "scene.ffscene.json").string());
+        {
+            nlohmann::json proj;
+            proj["projectName"] = "FRAMEFLOW_TEST_001";
+            proj["videoTitle"] = "The Beginning - FRAMEFLOW Cinematic Showcase";
+            proj["durationSeconds"] = 15.0;
+            proj["resolution"] = {1920, 1080};
+            proj["fps"] = 30;
+            proj["sceneFile"] = "scene.ffscene.json";
+            proj["audioFile"] = "ambient_pad.wav";
+            proj["timelineTracks"] = nlohmann::json::array();
+            for (const auto& track : showcaseTimeline.GetTracks()) {
+                nlohmann::json tj;
+                tj["id"] = track.id;
+                tj["name"] = track.name;
+                tj["clips"] = nlohmann::json::array();
+                for (const auto& clip : track.clips) {
+                    tj["clips"].push_back({
+                        {"id", clip.id},
+                        {"name", clip.name},
+                        {"startTime", clip.startTime},
+                        {"duration", clip.duration},
+                        {"assetRef", clip.assetRef}
+                    });
+                }
+                proj["timelineTracks"].push_back(tj);
+            }
+            std::ofstream ofs(projectDir / "project.ffproj.json");
+            if (ofs.is_open()) {
+                ofs << proj.dump(2);
+            }
+        }
+
+        renderer::RenderEnvironmentSettings showcaseEnv{};
+        showcaseEnv.style = renderer::VisualStyle::RealisticLit;
+        showcaseEnv.fogColor = math::Vec3(0.06f, 0.08f, 0.13f);
+        showcaseEnv.fogDensity = 0.015f;
+        showcaseEnv.fogHeightFalloff = 0.28f;
+        showcaseEnv.bloomEnabled = true;
+        showcaseEnv.bloomIntensity = 0.30f;
+        showcaseEnv.godRaysEnabled = true;
+        showcaseEnv.godRayIntensity = 0.14f;
+
+        video::ExportSettings expSettings;
+        expSettings.resolutionPreset = video::ResolutionPreset::FHD_1080p;
+        expSettings.fpsPreset = video::FpsPreset::FPS_30;
+        expSettings.durationSeconds = 15.0f;
+        expSettings.crf = 18;
+        expSettings.outputPath = mp4Path.string();
+        expSettings.optionalAudioPath = wavPath.string();
+
+        const auto dim = video::VideoExporter::ResolveDimensions(expSettings);
+        animation::AnimationController showcaseAnim;
+        showcaseAnim.SetClip(&showcaseClip);
+        showcaseAnim.SetLooping(false);
+
+        renderer::Framebuffer exportHdrFbo;
+        renderer::Framebuffer exportLdrFbo;
+        bool exportOk = false;
+        if (exportHdrFbo.Create(dim.width, dim.height, true) &&
+            exportLdrFbo.Create(dim.width, dim.height, false)) {
+            exportOk = video::VideoExporter::ExportToMp4(
+                expSettings,
+                [&](int /*frameIdx*/, float timeSec, std::vector<uint8_t>& outRgba) {
+                    showcaseAnim.SetTime(timeSec);
+                    showcaseAnim.Evaluate(showcaseScene);
+
+                    const math::Vec3 camPos = camPosChannel.Evaluate(timeSec, math::Vec3(-4.6f, 2.7f, 7.2f));
+                    const math::Vec3 camTarget = camTargetChannel.Evaluate(timeSec, math::Vec3(0.0f));
+                    showcaseScene.GetActiveCamera().SetPosition(camPos);
+                    showcaseScene.GetActiveCamera().LookAt(camTarget);
+
+                    showcaseScene.GetPointLight().position = math::Vec3(
+                        std::cos(timeSec * 0.65f) * 3.2f,
+                        2.1f,
+                        std::sin(timeSec * 0.65f) * 3.2f
+                    );
+                    showcaseScene.UpdateWorldTransforms();
+
+                    const auto& sDir = showcaseScene.GetDirectionalLight();
+                    const renderer::DirectionalLight dirLight{
+                        sDir.direction, sDir.color, sDir.intensity, sDir.ambientStrength};
+                    const math::Mat4 expLightSpace = renderer_.ComputeLightSpaceMatrix(dirLight);
+
+                    renderer_.BeginShadowPass();
+                    for (scene::ObjectId rootId : showcaseScene.GetRootObjectIds()) {
+                        RenderShadowNode(showcaseScene, rootId, renderer_, expLightSpace);
+                    }
+                    renderer_.EndShadowPass();
+
+                    exportHdrFbo.Bind();
+                    renderer_.BeginFrame(showcaseEnv.fogColor.x, showcaseEnv.fogColor.y, showcaseEnv.fogColor.z, 1.0f);
+                    const math::Mat4& expView = showcaseScene.GetActiveCamera().GetViewMatrix();
+                    const math::Mat4& expProj = showcaseScene.GetActiveCamera().GetProjectionMatrix();
+                    for (scene::ObjectId rootId : showcaseScene.GetRootObjectIds()) {
+                        RenderSceneNode(showcaseScene, rootId, renderer_, expView, expProj, expLightSpace, showcaseEnv);
+                    }
+                    exportHdrFbo.Unbind();
+
+                    renderer_.ApplyPostProcess(exportHdrFbo.GetColorAttachmentId(), exportLdrFbo, showcaseEnv);
+                    return exportLdrFbo.ReadRgbaPixels(outRgba);
+                }
+            );
+        }
+
+        exportLdrFbo.Shutdown();
+        exportHdrFbo.Shutdown();
+        weatherSystem.DestroyGpuResources();
+        editor.Shutdown();
+        autosave.DiscardRecoverySnapshot();
+        {
+            std::error_code ec;
+            std::filesystem::remove(std::filesystem::current_path() / ".frameflow_recovery", ec);
+        }
+        viewportLdrFbo.Shutdown();
+        hdrSceneFbo.Shutdown();
+        Shutdown();
+        return exportOk ? 0 : 1;
+    }
 
     while (!window_.ShouldClose() && !editor.GetState().requestExit) {
         const double currentTime = window_.GetTimeSeconds();
