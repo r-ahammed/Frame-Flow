@@ -6,6 +6,7 @@
 #include "Scene/SceneSerializer.hpp"
 
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
@@ -27,61 +28,6 @@ const char* MeshTypeLabel(scene::PrimitiveMeshType type) {
         case scene::PrimitiveMeshType::Quad: return "Mesh (Quad)";
     }
     return "Empty";
-}
-
-constexpr ImGuiWindowFlags kDockedPaneFlags =
-    ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
-
-void DrawConnectedSplitter(
-    const char* id,
-    bool vertical,
-    const ImVec2& pos,
-    const ImVec2& size,
-    float& ratio,
-    float totalSpan,
-    float minFirstPx,
-    float minSecondPx
-) {
-    if (totalSpan <= minFirstPx + minSecondPx + 1.0f) {
-        return;
-    }
-
-    ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
-    ImGui::SetNextWindowSize(size, ImGuiCond_Always);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowMinSize, ImVec2(1.0f, 1.0f));
-    constexpr ImGuiWindowFlags splitterFlags =
-        ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground |
-        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
-
-    if (ImGui::Begin(id, nullptr, splitterFlags)) {
-        ImGui::SetCursorPos(ImVec2(0.0f, 0.0f));
-        ImGui::InvisibleButton("##Drag", size);
-        const bool hovered = ImGui::IsItemHovered();
-        const bool active = ImGui::IsItemActive();
-
-        if (hovered || active) {
-            ImGui::SetMouseCursor(vertical ? ImGuiMouseCursor_ResizeEW : ImGuiMouseCursor_ResizeNS);
-            ImDrawList* fg = ImGui::GetForegroundDrawList();
-            if (vertical) {
-                const float cx = pos.x + size.x * 0.5f;
-                fg->AddLine(ImVec2(cx, pos.y), ImVec2(cx, pos.y + size.y), IM_COL32(71, 114, 179, 235), 2.0f);
-            } else {
-                const float cy = pos.y + size.y * 0.5f;
-                fg->AddLine(ImVec2(pos.x, cy), ImVec2(pos.x + size.x, cy), IM_COL32(71, 114, 179, 235), 2.0f);
-            }
-        }
-
-        if (active && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0f)) {
-            const float delta = vertical ? ImGui::GetIO().MouseDelta.x : ImGui::GetIO().MouseDelta.y;
-            float firstPx = std::clamp(ratio * totalSpan + delta, minFirstPx, totalSpan - minSecondPx);
-            ratio = firstPx / totalSpan;
-        }
-    }
-    ImGui::End();
-    ImGui::PopStyleVar(3);
 }
 
 const char* OutlinerIcon(scene::PrimitiveMeshType type) {
@@ -188,6 +134,7 @@ bool EditorUI::Initialize(GLFWwindow* window) {
 
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
     ApplyBlenderTheme();
 
@@ -255,99 +202,62 @@ ViewportFrameInfo EditorUI::Draw(
     constexpr float statusBarHeight = 24.0f;
     const ImVec2 workSize(mainViewport->WorkSize.x, std::max(120.0f, mainViewport->WorkSize.y - statusBarHeight));
 
-    if (state_.resetLayoutRequested) {
-        state_.mainSplitRatio = 0.75f;
-        state_.outlinerSplitRatio = 0.38f;
-        state_.timelineSplitRatio = (state_.workspace == BlenderWorkspace::Animation) ? 0.64f : 0.76f;
+    ImGui::SetNextWindowPos(workPos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(workSize, ImGuiCond_Always);
+    ImGui::SetNextWindowViewport(mainViewport->ID);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    constexpr ImGuiWindowFlags dockHostFlags =
+        ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus |
+        ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
+
+    ImGui::Begin("##FrameFlowDockHost", nullptr, dockHostFlags);
+    ImGui::PopStyleVar(3);
+
+    const ImGuiID dockspaceId = ImGui::GetID("FrameFlowMainDockSpace");
+    const bool needsDefaultLayout = (ImGui::DockBuilderGetNode(dockspaceId) == nullptr) || state_.resetLayoutRequested;
+    if (needsDefaultLayout) {
+        ImGui::DockBuilderRemoveNode(dockspaceId);
+        ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace);
+        ImGui::DockBuilderSetNodeSize(dockspaceId, workSize);
+
+        ImGuiID leftId = dockspaceId;
+        ImGuiID rightId = ImGui::DockBuilderSplitNode(leftId, ImGuiDir_Right, 0.25f, nullptr, &leftId);
+        ImGuiID outlinerId = 0;
+        ImGuiID propertiesId = 0;
+        ImGui::DockBuilderSplitNode(rightId, ImGuiDir_Up, 0.38f, &outlinerId, &propertiesId);
+
+        const float timelineFrac = (state_.workspace == BlenderWorkspace::Animation) ? 0.36f : 0.24f;
+        ImGuiID timelineId = 0;
+        ImGuiID viewportId = 0;
+        ImGui::DockBuilderSplitNode(leftId, ImGuiDir_Down, timelineFrac, &timelineId, &viewportId);
+
+        ImGui::DockBuilderDockWindow("3D Viewport", viewportId);
+        ImGui::DockBuilderDockWindow("Timeline", timelineId);
+        ImGui::DockBuilderDockWindow("Outliner", outlinerId);
+        ImGui::DockBuilderDockWindow("Properties", propertiesId);
+        ImGui::DockBuilderFinish(dockspaceId);
     }
 
-    const bool hasTimeline = state_.showTimelinePanel && (timeline != nullptr);
-    const bool hasLeft = state_.showViewportPanel || hasTimeline;
-    const bool hasRight = state_.showHierarchyPanel || state_.showInspectorPanel;
-
-    constexpr float kMinLeftW = 260.0f;
-    constexpr float kMinRightW = 220.0f;
-    constexpr float kMinPaneH = 110.0f;
-    constexpr float kSplitterThickness = 6.0f;
-
-    float mainW = workSize.x;
-    float rightW = 0.0f;
-    if (hasLeft && hasRight) {
-        mainW = std::clamp(workSize.x * state_.mainSplitRatio, kMinLeftW, std::max(kMinLeftW, workSize.x - kMinRightW));
-        rightW = std::max(kMinRightW, workSize.x - mainW);
-        state_.mainSplitRatio = mainW / workSize.x;
-    } else if (hasRight) {
-        mainW = 0.0f;
-        rightW = workSize.x;
-    }
-
-    float viewportH = workSize.y;
-    float timelineH = 0.0f;
-    if (state_.showViewportPanel && hasTimeline) {
-        viewportH = std::clamp(workSize.y * state_.timelineSplitRatio, kMinPaneH, std::max(kMinPaneH, workSize.y - kMinPaneH));
-        timelineH = std::max(kMinPaneH, workSize.y - viewportH);
-        state_.timelineSplitRatio = viewportH / workSize.y;
-    } else if (hasTimeline) {
-        viewportH = 0.0f;
-        timelineH = workSize.y;
-    }
-
-    float outlinerH = workSize.y;
-    float propertiesH = 0.0f;
-    if (state_.showHierarchyPanel && state_.showInspectorPanel) {
-        outlinerH = std::clamp(workSize.y * state_.outlinerSplitRatio, kMinPaneH, std::max(kMinPaneH, workSize.y - kMinPaneH));
-        propertiesH = std::max(kMinPaneH, workSize.y - outlinerH);
-        state_.outlinerSplitRatio = outlinerH / workSize.y;
-    } else if (state_.showInspectorPanel) {
-        outlinerH = 0.0f;
-        propertiesH = workSize.y;
-    }
+    ImGui::DockSpace(dockspaceId, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None);
+    ImGui::End();
 
     if (state_.showViewportPanel) {
-        ImGui::SetNextWindowPos(ImVec2(workPos.x, workPos.y), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(mainW, viewportH), ImGuiCond_Always);
         viewportInfo = DrawViewportPanel(scene, animController, viewportTextureId, deltaTime);
     }
 
-    if (hasTimeline) {
-        ImGui::SetNextWindowPos(ImVec2(workPos.x, workPos.y + viewportH), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(mainW, timelineH), ImGuiCond_Always);
+    if (state_.showTimelinePanel && timeline != nullptr) {
         DrawTimelinePanel(*timeline, animController, history);
     }
 
     if (state_.showHierarchyPanel) {
-        ImGui::SetNextWindowPos(ImVec2(workPos.x + mainW, workPos.y), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(rightW, outlinerH), ImGuiCond_Always);
         DrawOutlinerPanel(scene);
     }
 
     if (state_.showInspectorPanel) {
-        ImGui::SetNextWindowPos(ImVec2(workPos.x + mainW, workPos.y + outlinerH), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(rightW, propertiesH), ImGuiCond_Always);
         DrawPropertiesPanel(scene);
-    }
-
-    // Connected Blender-style seam splitters: dragging any edge shrinks one pane and grows its neighbor.
-    if (hasLeft && hasRight) {
-        DrawConnectedSplitter(
-            "##MainVertSplitter", true,
-            ImVec2(workPos.x + mainW - kSplitterThickness * 0.5f, workPos.y),
-            ImVec2(kSplitterThickness, workSize.y),
-            state_.mainSplitRatio, workSize.x, kMinLeftW, kMinRightW);
-    }
-    if (state_.showViewportPanel && hasTimeline) {
-        DrawConnectedSplitter(
-            "##TimelineHorizSplitter", false,
-            ImVec2(workPos.x, workPos.y + viewportH - kSplitterThickness * 0.5f),
-            ImVec2(mainW, kSplitterThickness),
-            state_.timelineSplitRatio, workSize.y, kMinPaneH, kMinPaneH);
-    }
-    if (state_.showHierarchyPanel && state_.showInspectorPanel) {
-        DrawConnectedSplitter(
-            "##OutlinerHorizSplitter", false,
-            ImVec2(workPos.x + mainW, workPos.y + outlinerH - kSplitterThickness * 0.5f),
-            ImVec2(rightW, kSplitterThickness),
-            state_.outlinerSplitRatio, workSize.y, kMinPaneH, kMinPaneH);
     }
 
     if (state_.showAssetBrowserPanel) {
@@ -584,7 +494,7 @@ void EditorUI::DrawMenuBar(
 }
 
 void EditorUI::DrawOutlinerPanel(scene::Scene& scene) {
-    if (!ImGui::Begin("Outliner", &state_.showHierarchyPanel, kDockedPaneFlags)) {
+    if (!ImGui::Begin("Outliner", &state_.showHierarchyPanel)) {
         ImGui::End();
         return;
     }
@@ -682,7 +592,7 @@ void EditorUI::DrawOutlinerNode(scene::Scene& scene, scene::ObjectId id) {
 }
 
 void EditorUI::DrawPropertiesPanel(scene::Scene& scene) {
-    if (!ImGui::Begin("Properties", &state_.showInspectorPanel, kDockedPaneFlags)) {
+    if (!ImGui::Begin("Properties", &state_.showInspectorPanel)) {
         ImGui::End();
         return;
     }
@@ -1005,7 +915,7 @@ void EditorUI::DrawTimelinePanel(
     animation::AnimationController* animController,
     core::CommandHistory* history
 ) {
-    if (!ImGui::Begin("Timeline", &state_.showTimelinePanel, kDockedPaneFlags)) {
+    if (!ImGui::Begin("Timeline", &state_.showTimelinePanel)) {
         ImGui::End();
         return;
     }
@@ -1219,7 +1129,7 @@ ViewportFrameInfo EditorUI::DrawViewportPanel(
     ViewportFrameInfo info{};
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    const bool open = ImGui::Begin("3D Viewport", &state_.showViewportPanel, kDockedPaneFlags);
+    const bool open = ImGui::Begin("3D Viewport", &state_.showViewportPanel);
     ImGui::PopStyleVar();
 
     if (!open) {

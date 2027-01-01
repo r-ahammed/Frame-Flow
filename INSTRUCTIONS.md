@@ -162,15 +162,15 @@ During Project 1 setup, CMake configuration, Debug/Release compilation, and runt
 - **Procedural & Voxel Engine (`FrameFlowProcedural`):** Deterministic `SeededRng`, 2D/3D Perlin & FBM noise, face-culled `VoxelChunk` meshing, `VoxelChunkManager` LRU chunk streaming, and procedural terrain (`32/32` CTest suites passing).
 - **Offline Renderer & FFmpeg MP4 Export (`VideoExporter`):** Exports 720p/1080p/1440p/4K/9:16 at 24/30/60 FPS directly to `.mp4` via `Render -> Export MP4...`.
 - **Multi-Track Timeline & Undo/Redo (`FrameFlowVideo`, `CommandHistory`):** Scene/Animation/Audio tracks, Mute/Solo/Lock, ruler playhead scrubbing, `-1F`/`+1F` stepping, clip splitting/trimming.
-- **Blender-Style Dear ImGui Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, connected seam splitters (drag any shared border between `3D Viewport`, `Timeline`, `Outliner`, and `Properties` to resize adjacent panels together), `T`-panel Tool Shelf + shading pills, tabbed `Properties` (`Object`, `Material`, `World`, `Render`), and strict RAII zero-leak cleanup.
+- **Blender-Style Dear ImGui Docking Editor:** Neutral charcoal `#2E2E2E` theme with Blender Blue & Orange highlights, `Layout`/`Animation`/`Shading`/`Rendering` workspace tabs, native Dear ImGui Docking (`docking` branch) with connected splitters and tear-off/tabbed panels (`3D Viewport`, `Timeline`, `Outliner`, `Properties`), `T`-panel Tool Shelf + shading pills, tabbed `Properties` (`Object`, `Material`, `World`, `Render`), and strict RAII zero-leak cleanup.
 
 ### Not Implemented Yet
-- Tear-off Dear ImGui docking (`Project 28` — currently using Blender-style fixed split-pane layout on Dear ImGui `master`).
+- None! All **136 / 136 roadmap projects (100.0%)** are implemented and verified.
 
 ---
 
 ## J. Next Task
 
-**Track 4 — Project 28: Main Editor Layout (Optional Docking Branch)**
+**All 136 / 136 Projects Completed (100.0%)**
 
-FRAMEFLOW is now **99.3% complete (135 / 136 projects)** with all 32 CTest suites passing in both Debug and Release! The only remaining item is optionally upgrading `external/imgui` to the `docking` branch for floating tear-off windows.
+FRAMEFLOW is now **100.0% complete (136 / 136 projects)** with all **32 / 32 CTest suites passing** in both Debug (`build/`) and Release (`build_release/`)! You can launch `.\build\bin\FRAMEFLOW.exe` or `.\build_release\bin\FRAMEFLOW.exe` anytime.

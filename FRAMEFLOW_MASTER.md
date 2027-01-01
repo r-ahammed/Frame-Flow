@@ -35,22 +35,22 @@
 
 ## CURRENT DEVELOPMENT STATE
 
-- **Current track:** Track 4 — FRAMEFLOW Editor Interface (Final Remaining In-Progress Item: Project 28)
-- **Current project:** Project 28 — Main Editor Layout (`IN PROGRESS` — Dear ImGui `master` non-docking branch; Blender-style fixed split-pane workspace implemented)
-- **Current task:** Implemented and verified `CharacterEntity` (`src/Animation/CharacterEntity.hpp/.cpp`) uniting `SceneObject` root, named part map, `Skeleton`, `AnimationController`, `FacialExpressionController`, `PoseLibrary`, and `CharacterLocomotion`, completing **Project 83 — Character System** (**135 / 136 projects completed — 99.3%**). Verified both Debug (`build/`, 1.41s) and Release (`build_release/`, 1.97s) with **32/32 CTest suites passing (`100%`)** and clean `FRAMEFLOW.exe` runtime launch/close.
-- **Engine implementation status:** 32 CTest suites passing (`100%`) in both Debug and Release, 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Height-Fog/God-Rays/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `VoxelChunkManager`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `CharacterEntity`, `Skeleton` + `RetargetByPartName`, `PoseLibrary`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Blender-style Dear ImGui editor, and FFmpeg MP4 export verified.
-- **Last completed project:** Project 83 — Character System (31-12-2026)
-- **Next project:** Project 28 — Main Editor Layout (Optional upgrade of `external/imgui` to `docking` branch)
+- **Current track:** All 15 Tracks Completed (Track 1 – Track 15)
+- **Current project:** Project 136 — FRAMEFLOW Release (136 / 136 Complete)
+- **Current task:** Upgraded `external/imgui` to `ocornut/imgui` `docking` branch, enabled `ImGuiConfigFlags_DockingEnable`, and configured `DockSpace` + `DockBuilder` Blender-style default split layout (`3D Viewport`, `Timeline`, `Outliner`, `Properties`) with native connected splitters and tear-off/re-docking support, completing **Project 28 — Main Editor Layout** (**136 / 136 projects completed — 100.0%**). Verified both Debug (`build/`, 4.99s) and Release (`build_release/`, 3.07s) with **32/32 CTest suites passing (`100%`)** and clean `FRAMEFLOW.exe` runtime launch/close.
+- **Engine implementation status:** 32 CTest suites passing (`100%`) in both Debug and Release, 11 modular CMake libraries (`Core`, `Platform`, `Renderer`, `Scene`, `Animation`, `Video`, `Procedural`, `Assets`, `Audio`, `AI`, `Editor`), 4-pass HDR/Shadow/Bloom/Height-Fog/God-Rays/Cel+Outline/ACES + PBR Metallic/Roughness + Anime Material/Chromatic Aberration/Film Grain/Grading + GPU SkinnedMesh + `InstancedBatch` renderer, `WeatherSystem` + `ParticleSystem`, `FractureDebrisSystem`, `VoxelChunkManager`, `ProceduralNodeGraph`, `AssetCache`, `DependencyGraph`, `TransformGizmo`, `CinematicCameraRig`, `CharacterEntity`, `Skeleton` + `RetargetByPartName`, `PoseLibrary`, `CharacterInteractionSystem`, `CharacterLocomotion`, `FacialExpressionController` + `FacialAnimationTrack` + `StylizedActionBuilder`, `BlockCharacterBuilder`, `CartoonCharacterBuilder`, `WorldGenerator` (6 presets), `AudioMixer` + `AudioCueLibrary` + `AudioEnvelope`, `StoryGenerator` + AI Assistant UI, `RenderQueue`, `FrameCache`, `AutosaveManager` + Crash Recovery UI, Dear ImGui Docking Blender-style editor, and FFmpeg MP4 export verified.
+- **Last completed project:** Project 28 — Main Editor Layout (01-01-2027)
+- **Next project:** None — All 136 Roadmap Projects Completed (Maintenance & Feature Polishing)
 
 ### NEXT TASK
 
-**Track 4 — Project 28: Main Editor Layout (Docking Branch Upgrade)**
+**Post-Roadmap — All 136 / 136 Projects Completed**
 
 **Task:**
-Optionally upgrade `external/imgui` from `master` to the `docking` branch (`ImGuiConfigFlags_DockingEnable`) if tear-off/dockable floating windows are desired on top of the existing Blender-style split-pane workspace.
+All 15 tracks (136 / 136 projects) are implemented, verified, and passing `32/32` CTest suites in both Debug and Release. Future sessions can focus on user-directed polishing, custom content packs, or performance profiling.
 
 **Expected result:**
-All 136/136 projects marked `COMPLETED` (currently 135/136 — 99.3% complete with all engine, rendering, animation, procedural, audio, AI, and export systems verified).
+Maintain `32/32` passing CTest suites, zero memory/GL leaks, and clean Debug & Release builds.
 
 ---
 
@@ -363,7 +363,7 @@ The roadmap consists of **15 Tracks** and **136 Projects**. Project numbers, nam
 | # | Project Name | Description | Status | Dependencies | Completion Criteria |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 27 | Editor Foundation | Integrate Dear ImGui with GLFW and OpenGL 3/4 backends. | COMPLETED | Project 8, Dear ImGui | ImGui renders cleanly over/around OpenGL frame; input routing respects UI capture flags. |
-| 28 | Main Editor Layout | Enable ImGui Docking and build the main dockspace, menu bar, and status bar. | IN PROGRESS | Project 27 | 4-panel IDE layout & menu bar implemented; `external/imgui` is `master` branch (non-docking), so true `DockSpace` awaits `docking` branch swap. |
+| 28 | Main Editor Layout | Enable ImGui Docking and build the main dockspace, menu bar, and status bar. | COMPLETED | Project 27 | `external/imgui` updated to `docking` branch with `ImGuiConfigFlags_DockingEnable`, `DockSpace`, and `DockBuilder` Blender-style split layout. |
 | 29 | 3D Viewport Panel | Render the 3D scene into an offscreen FBO and display it inside an ImGui panel. | COMPLETED | Project 28, Project 18 | Viewport resizes dynamically with panel size; camera controls and gizmos operate inside viewport bounds. |
 | 30 | Scene Hierarchy Panel | Display and manage the hierarchical tree of scene objects. | COMPLETED | Project 29, Project 21 | Tree view shows parent-child nodes, supports selection, drag-drop reparenting, rename, and delete. |
 | 31 | Properties Inspector | Inspect and edit properties of the currently selected object/light/camera/material. | COMPLETED | Project 30 | Live UI widgets edit transform, material, light, and camera values with immediate viewport feedback. |
@@ -546,13 +546,13 @@ Every project in the roadmap must carry **exactly one** of the following statuse
 | Metric | Value |
 | :--- | :--- |
 | **Total Projects** | 136 |
-| **Completed Projects** | 135 |
-| **Projects In Progress** | 1 |
+| **Completed Projects** | 136 |
+| **Projects In Progress** | 0 |
 | **Blocked Projects** | 0 |
 | **Needs Review Projects** | 0 |
 | **Deferred Projects** | 0 |
 | **Not-Started Projects** | 0 |
-| **Overall Completion Percentage** | 99.3% (135 / 136) |
+| **Overall Completion Percentage** | 100.0% (136 / 136) |
 
 > *Note: Creating or updating `FRAMEFLOW_MASTER.md` does not count as completion of any engine project.*
 
@@ -3507,6 +3507,41 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Decisions made:** Used normalized split ratios (`mainSplitRatio`, `timelineSplitRatio`, `outlinerSplitRatio`) + 6 px seam splitter windows so OS window resizes scale panels proportionally without gaps or overlaps.
 - **Next recommended task:** Track 4 — Project 28: Main Editor Layout (optional `external/imgui` docking branch upgrade).
 - **Overall task status:** COMPLETED (connected splitters verified; 135 / 136 projects completed, 99.3%).
+
+### Session ID: SESSION-01-01-2027-062
+
+- **Date:** 01-01-2027
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Track 4 (28)
+- **Project name:** Main Editor Layout (Dear ImGui Docking Branch)
+- **Task assigned:** Complete the final remaining roadmap project (`Project 28`) by upgrading `external/imgui` to the `docking` branch and wiring `ImGuiConfigFlags_DockingEnable` + `DockSpace` + `DockBuilder` Blender-style layout.
+- **Files created / replaced:**
+  - `c:\FrameFlow\external\imgui\*` (updated from `ocornut/imgui` `master` to `ocornut/imgui` `docking` branch)
+- **Files modified:**
+  - `c:\FrameFlow\src\Editor\EditorUI.hpp` (removed temporary manual split ratios)
+  - `c:\FrameFlow\src\Editor\EditorUI.cpp` (enabled `ImGuiConfigFlags_DockingEnable`, added `<imgui_internal.h>` `DockBuilder` Blender-style default split layout inside `DockSpace`)
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+  - `c:\FrameFlow\INSTRUCTIONS.md`
+- **Files deleted:** None
+- **Libraries installed:** `ocornut/imgui` `docking` branch vendored in `external/imgui`.
+- **Features implemented:**
+  - Full Dear ImGui Docking (`ImGuiConfigFlags_DockingEnable`) with native connected splitters on every shared border AND full drag/tear-off/tabbed re-docking.
+  - `DockBuilder` automatic Blender-style layout (`3D Viewport` + `Timeline` left 75%, `Outliner` top-right 38%, `Properties` bottom-right 62%) on first launch, workspace switch, and `Reset Layout`.
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` + `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` passed in 4.99s)
+  - Runtime launch & clean close of `c:\FrameFlow\build\bin\FRAMEFLOW.exe` (`Closed=True Exited=True ErrLen=0`)
+  - `cmake --build "c:\FrameFlow\build_release"` + `ctest --test-dir "c:\FrameFlow\build_release" --output-on-failure` (`32/32` passed in 3.07s)
+- **Build result:** Success in both Debug and Release (zero warnings, zero errors).
+- **Tests performed:** `32/32` Debug CTest suites, `32/32` Release CTest suites, and live `FRAMEFLOW.exe` launch/close check.
+- **Test results:** Passed (`100% tests passed out of 32` in both Debug and Release, `ErrLen=0`).
+- **Bugs discovered:** None.
+- **Bugs fixed:** None.
+- **Remaining issues:** None — all 136 / 136 roadmap projects are `COMPLETED`.
+- **Decisions made:** Adopted `ocornut/imgui` `docking` branch so users get both Blender-style connected splitters and full panel tear-off/re-docking.
+- **Next recommended task:** All 136 roadmap projects completed! Future work can focus on user-directed polishing, content packs, or profiling.
+- **Overall task status:** COMPLETED (136 / 136 projects completed, 100.0%).
 
 ---
 
