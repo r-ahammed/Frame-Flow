@@ -3543,6 +3543,37 @@ Every AI agent working on FRAMEFLOW must **append** a new session entry below af
 - **Next recommended task:** All 136 roadmap projects completed! Future work can focus on user-directed polishing, content packs, or profiling.
 - **Overall task status:** COMPLETED (136 / 136 projects completed, 100.0%).
 
+### Session ID: SESSION-01-01-2027-063
+
+- **Date:** 01-01-2027
+- **AI provider:** Google
+- **AI model/agent:** Antigravity Agent (Gemini)
+- **Development environment:** Windows 11, Antigravity, MSYS2 UCRT64 (`c:\FrameFlow`)
+- **Project number:** Post-Roadmap Polish
+- **Project name:** Release Warning Cleanup
+- **Task assigned:** Eliminate Release-mode (`-DNDEBUG`) unused-variable compiler warnings in unit tests and re-verify both Debug and Release builds.
+- **Files created:** None
+- **Files modified:**
+  - `c:\FrameFlow\tests\BlockCharacterTests.cpp`
+  - `c:\FrameFlow\tests\FacialExpressionTests.cpp`
+  - `c:\FrameFlow\tests\DestructionTests.cpp`
+  - `c:\FrameFlow\FRAMEFLOW_MASTER.md`
+- **Files deleted:** None
+- **Libraries installed:** None.
+- **Features implemented:** Zero-warning Release test compilation (`(void)` guards on assert-only locals).
+- **Commands executed:**
+  - `cmake --build "c:\FrameFlow\build"` + `ctest --test-dir "c:\FrameFlow\build" --output-on-failure` (`32/32` passed in 1.58s)
+  - `cmake --build "c:\FrameFlow\build_release"` + `ctest --test-dir "c:\FrameFlow\build_release" --output-on-failure` (`32/32` passed in 1.41s)
+- **Build result:** Success (zero warnings, zero errors in both Debug and Release).
+- **Tests performed:** `32/32` Debug CTest suites + `32/32` Release CTest suites.
+- **Test results:** Passed (`100% tests passed out of 32` in both Debug and Release).
+- **Bugs discovered:** None.
+- **Bugs fixed:** Release-mode `-Wunused-variable` / `-Wunused-but-set-variable` warnings in 3 test files.
+- **Remaining issues:** None.
+- **Decisions made:** Kept `assert()` checks intact for Debug while silencing `-DNDEBUG` unused-variable warnings cleanly.
+- **Next recommended task:** Ready for user-directed features, content packs, or performance profiling.
+- **Overall task status:** COMPLETED (136 / 136 projects completed, 100.0%).
+
 ---
 
 ## 10. TECHNICAL DECISION LOG

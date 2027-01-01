@@ -28,6 +28,7 @@ int main() {
         const auto* obj = scene.FindObject(piece.objectId);
         assert(obj != nullptr);
         assert(obj->transform.GetPosition().y >= cfg.floorY);
+        (void)obj;
     }
 
     debris.Clear(scene);

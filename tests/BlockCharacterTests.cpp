@@ -35,6 +35,7 @@ int main() {
     assert(leftArm != nullptr);
     const auto rotDeg = leftArm->transform.GetRotationDegrees();
     assert(std::abs(rotDeg.x) > 10.0f);
+    (void)rotDeg;
 
     const auto waveClip = frameflow::procedural::BlockCharacterBuilder::BuildAnimationClip(
         rig, frameflow::procedural::BlockAnimationPreset::IdleWave, 1.5f);

@@ -37,6 +37,7 @@ int main() {
         const auto* hero = scene.FindObject(heroId);
         assert(hero != nullptr);
         assert(hero->transform.GetPosition().y > 1.5f);
+        (void)hero;
     }
 
     // 3. FacialAnimationTrack timeline lip-sync & emotion evaluation
@@ -48,6 +49,7 @@ int main() {
         assert(faceTrack.EvaluateAt(0.5f).mouthSmile > 0.8f);
         const auto speechWeights = faceTrack.EvaluateAt(1.25f, 6.0f);
         assert(speechWeights.mouthOpen >= 0.15f);
+        (void)speechWeights;
         assert(faceTrack.EvaluateAt(3.0f).mouthOpen < 0.05f);
     }
 
